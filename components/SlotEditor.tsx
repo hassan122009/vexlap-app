@@ -58,6 +58,20 @@ export default function SlotEditor() {
     if (!supabase || !school.schoolId || !groupId) return;
     setBusy(true);
     setError(null);
+    const { data: existing } = await supabase
+      .from("group_slots")
+      .select("id")
+      .eq("school_id", school.schoolId)
+      .eq("group_id", groupId)
+      .eq("weekday", weekday)
+      .eq("starts_at", `${joinTime(startTime.hour, startTime.minute, startTime.meridiem)}:00`)
+      .limit(1);
+    if (existing && existing.length > 0) {
+      setBusy(false);
+      setMessage(null);
+      setError("الموعد ده متضاف قبل كده لنفس الفصل في نفس اليوم والوقت. عدّله من اللستة تحت أو غيّر الوقت.");
+      return;
+    }
     const { error: insertError } = await supabase.from("group_slots").insert({
       school_id: school.schoolId,
       group_id: groupId,
