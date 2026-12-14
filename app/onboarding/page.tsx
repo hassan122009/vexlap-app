@@ -10,7 +10,7 @@ import { academicYearNow, slugify } from "@/lib/format";
 import { arabicAuthError } from "@/lib/auth-errors";
 import { ORG_LABELS, termsFor, type OrgType } from "@/lib/org";
 
-type Step = "loading" | "account" | "type" | "school";
+type Step = "loading" | "account" | "recovery" | "type" | "school";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -18,6 +18,7 @@ export default function OnboardingPage() {
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [recoveryCode, setRecoveryCode] = useState("");
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -53,29 +54,35 @@ export default function OnboardingPage() {
     const supabase = getSupabase();
     if (!supabase) return;
     setBusy(true);
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: fullName } },
+    // The account is created and confirmed on the server, so no confirmation mail is involved.
+    const { data: created, error: signUpError } = await supabase.rpc("public_signup", {
+      p_email: email.trim(),
+      p_password: password,
+      p_full_name: fullName.trim(),
     });
     if (signUpError) {
       setBusy(false);
       setError(arabicAuthError(signUpError.message));
       return;
     }
-    if (data.session) {
+    const result = created as { ok?: boolean; message?: string; recovery_code?: string } | null;
+    if (!result?.ok) {
       setBusy(false);
-      setStep("type");
+      setError(result?.message ?? "مش عارفين نعمل الحساب دلوقتي. جرّب تاني.");
       return;
     }
-    // Email confirmation is on: try a direct sign-in, otherwise ask for confirm.
-    const { data: signInData } = await supabase.auth.signInWithPassword({ email, password });
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
-    if (signInData?.session) {
-      setStep("type");
+    if (signInError) {
+      setError(arabicAuthError(signInError.message));
       return;
     }
-    setError("بعتنالك إيميل تأكيد. أكده وبعدها سجل دخول وكمّل تسجيل المدرسة. لو مفيش إيميل، الإدارة لازم تقفل تأكيد الإيميل.");
+    if (result.recovery_code) {
+      setRecoveryCode(result.recovery_code);
+      setStep("recovery");
+      return;
+    }
+    setStep("type");
   }
 
   async function createSchool(event: React.FormEvent) {
@@ -171,6 +178,23 @@ export default function OnboardingPage() {
               دخول
             </Link>
           </p>
+        </Card>
+      ) : step === "recovery" ? (
+        <Card>
+          <h1 className="text-xl font-extrabold text-fg">كود الاستعادة بتاعك</h1>
+          <p className="mt-1 text-sm leading-6 text-muted">
+            احفظ الكود ده في مكان آمن. لو نسيت كلمة السر، هو الطريقة الوحيدة ترجع بيها من غير إيميل.
+          </p>
+          <div className="mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-4 text-center text-2xl font-extrabold tracking-[0.2em] text-fg" dir="ltr">
+            {recoveryCode}
+          </div>
+          <button
+            type="button"
+            className={`${primaryButton} mt-4 w-full`}
+            onClick={() => setStep("type")}
+          >
+            حفظته، كمّل
+          </button>
         </Card>
       ) : step === "type" ? (
         <Card>

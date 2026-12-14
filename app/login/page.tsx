@@ -109,14 +109,9 @@ export default function LoginPage() {
           </div>
         ) : null}
 
-        <button
-          type="button"
-          onClick={sendReset}
-          disabled={busy}
-          className="mt-4 w-full text-xs font-bold text-accent"
-        >
+        <Link href="/recover" className="mt-4 block w-full text-center text-xs font-bold text-accent">
           نسيت كلمة السر؟
-        </button>
+        </Link>
         {resetSent ? (
           <div className="mt-3">
             <Notice tone="success">بعتنالك لينك تغيير كلمة السر على إيميلك.</Notice>
