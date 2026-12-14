@@ -607,9 +607,12 @@ export default function FinancePage() {
             </div>
             <ul className="mt-1 space-y-1">
               {lateJoins.map((row) => (
-                <li key={row.charge_id} className="flex items-center justify-between gap-2 text-[11px] text-fg">
-                  <span className="min-w-0 truncate">
-                    {row.student_name} · {row.group_name} · من {formatArabicDate(row.joined_at)}
+                <li key={row.charge_id} className="flex items-start justify-between gap-2 text-[11px] text-fg">
+                  <span className="min-w-0 leading-tight">
+                    <span className="block break-words">
+                      {row.student_name} · {row.group_name}
+                    </span>
+                    <span className="block text-[10px] text-muted">من {formatArabicDate(row.joined_at)}</span>
                   </span>
                   {lateEdit && lateEdit.id === row.charge_id ? (
                     <span className="flex shrink-0 items-center gap-1">
