@@ -87,10 +87,10 @@ export default function FamilyPage() {
       setError(loginError.message);
       return;
     }
-    const row = ((rows ?? []) as { token: string }[])[0];
+    const row = ((rows ?? []) as { token: string | null; message: string | null }[])[0];
     if (!row?.token) {
       setBusy(false);
-      setError("الكود أو الرقم السري مش صح");
+      setError(row?.message ?? "الكود أو الرقم السري مش صح");
       return;
     }
     window.localStorage.setItem(KEY, row.token);
