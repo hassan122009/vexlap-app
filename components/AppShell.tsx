@@ -82,9 +82,9 @@ export default function AppShell({
           <img
             src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo.png`}
             alt=""
-            className="h-8 w-8 rounded-lg"
+            className="h-8 w-8 shrink-0 rounded-lg"
           />
-          <h1 className="text-lg font-extrabold text-fg">{resolvedTitle}</h1>
+          <h1 className="min-w-0 flex-1 truncate text-lg font-extrabold text-fg">{resolvedTitle}</h1>
           <div className="ms-auto flex items-center gap-1.5">
             {actions}
             <button

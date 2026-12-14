@@ -167,14 +167,22 @@ export default function AttendancePage() {
       setError(cardError.message);
       return;
     }
-    if (!data) {
-      setFlash(`الكارت ${uid} مش مسجل.`);
-      return;
-    }
-    const student = students.find((row) => row.id === data.student_id);
+    let student = data ? students.find((row) => row.id === data.student_id) : undefined;
+
+    // a printed card may carry the student code itself; accept it when no card row exists
     if (!student) {
-      setFlash("الكارت مش تابع لفصل الحصة دي.");
-      return;
+      const byCode = students.find(
+        (row) => row.student_code.toLowerCase() === uid.toLowerCase(),
+      );
+      if (byCode) {
+        student = byCode;
+      } else if (data) {
+        setFlash("الكارت مش تابع لفصل الحصة دي.");
+        return;
+      } else {
+        setFlash(`الكارت ${uid} مش مسجل.`);
+        return;
+      }
     }
     setStatus(student.id, "present", "card");
     setFlash(`${student.full_name} حاضر بالكارت.`);

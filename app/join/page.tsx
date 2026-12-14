@@ -60,8 +60,11 @@ export default function JoinPage() {
           <>
             <h1 className="text-xl font-extrabold text-fg">تم ربط حسابك</h1>
             <p className="mt-2 text-sm leading-6 text-muted">
-              بقيت شايف حضور ابنك واشتراكاته. بوابة ولي الأمر لسه بتتبني، وهتوصلك أول ما تخلص.
+              بقيت شايف حضور ابنك واشتراكاته.
             </p>
+            <Link href="/child" className={`${primaryButton} mt-3 block w-full text-center`}>
+              افتح متابعة الطالب
+            </Link>
           </>
         ) : (
           <>
