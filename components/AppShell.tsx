@@ -79,6 +79,11 @@ export default function AppShell({
     <div className="min-h-screen bg-ink">
       <header className="sticky top-0 z-30 border-b border-line/40 bg-ink/85 backdrop-blur">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3">
+          <img
+            src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo.png`}
+            alt=""
+            className="h-8 w-8 rounded-lg"
+          />
           <h1 className="text-lg font-extrabold text-fg">{resolvedTitle}</h1>
           <div className="ms-auto flex items-center gap-1.5">
             {actions}
