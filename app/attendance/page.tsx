@@ -77,7 +77,7 @@ export default function AttendancePage() {
       setMarks({});
       setDirty(false);
       try {
-        const roster = await listStudents(supabase, school.schoolId as string, targetClassId);
+        const roster = await listStudents(supabase, school.schoolId as string, targetClassId, { activeOnly: true });
         setStudents(roster);
         setError(null);
       } catch (err) {

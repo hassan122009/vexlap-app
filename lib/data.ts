@@ -16,6 +16,7 @@ export async function listStudents(
   supabase: SupabaseClient,
   schoolId: string,
   classId?: string | null,
+  options: { activeOnly?: boolean } = {},
 ): Promise<Student[]> {
   let query = supabase
     .from("students")
@@ -23,6 +24,7 @@ export async function listStudents(
     .eq("school_id", schoolId)
     .order("full_name", { ascending: true });
   if (classId) query = query.eq("class_id", classId);
+  if (options.activeOnly) query = query.eq("active", true);
   const { data, error } = await query;
   if (error) throw new Error(error.message);
   return (data ?? []) as Student[];
