@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import DateField from "@/components/DateField";
 import SetupNotice from "@/components/SetupNotice";
-import { Card, EmptyState, Field, Notice, SectionTitle, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
+import { Card, EmptyState, Field, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
@@ -198,7 +198,9 @@ export default function ExamsPage() {
 
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
-      <SectionTitle hint="امتحان لكل مجموعة، ودرجة لكل طالب، والمتوسط يظهر مع النتيجة.">الامتحانات</SectionTitle>
+      <p className="mb-3 text-xs leading-6 text-muted">
+        امتحان لكل {t.unit}، ودرجة لكل طالب، والمتوسط يظهر مع النتيجة.
+      </p>
 
       {error ? (
         <div className="mb-3">
@@ -315,9 +317,11 @@ export default function ExamsPage() {
               <ul className="mt-3 space-y-2">
                 {students.map((student) => (
                   <li key={student.id} className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate text-xs font-bold text-fg">{student.full_name}</span>
+                    <span className="min-w-0 flex-1 basis-0 truncate text-xs font-bold text-fg">
+                      {student.full_name}
+                    </span>
                     <input
-                      className={`${inputClass} w-20 text-center`}
+                      className={`${inputClass} w-20 shrink-0 basis-20 text-center`}
                       dir="ltr"
                       inputMode="decimal"
                       placeholder="—"
