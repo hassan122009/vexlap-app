@@ -45,6 +45,7 @@ export default function FinancePage() {
   const [payAmount, setPayAmount] = useState("");
   const [payMethod, setPayMethod] = useState("cash");
   const [payNote, setPayNote] = useState("");
+  const [payPeriod, setPayPeriod] = useState("");
   const [historyFor, setHistoryFor] = useState<BalanceRow | null>(null);
   const [history, setHistory] = useState<
     { id: string; receipt_no: string | null; amount: number; method: string; paid_at: string; cancelled: boolean }[]
@@ -242,6 +243,22 @@ export default function FinancePage() {
     );
   }
 
+  /** The six months a payment can be booked against, newest first: "2026-12". */
+  function recentPeriods(): string[] {
+    const list: string[] = [];
+    const now = new Date();
+    for (let index = 0; index < 6; index += 1) {
+      const date = new Date(now.getFullYear(), now.getMonth() - index, 1);
+      list.push(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`);
+    }
+    return list;
+  }
+
+  function periodLabel(period: string): string {
+    const [year, month] = period.split("-").map((part) => Number(part));
+    return `${MONTHS[(month ?? 1) - 1] ?? ""} ${year}`;
+  }
+
   async function recordPayment(event: React.FormEvent) {
     event.preventDefault();
     const supabase = getSupabase();
@@ -261,6 +278,7 @@ export default function FinancePage() {
         amount,
         method: payMethod,
         note: payNote.trim() || null,
+        period: payPeriod || null,
       })
       .select("receipt_no, amount, paid_at")
       .single();
@@ -287,6 +305,7 @@ export default function FinancePage() {
     setPaying(null);
     setPayAmount("");
     setPayNote("");
+    setPayPeriod("");
     setReloadKey((value) => value + 1);
   }
 
@@ -634,6 +653,7 @@ export default function FinancePage() {
                       onClick={() => {
                         setPaying(row);
                         setPayAmount(row.balance > 0 ? String(row.balance) : "");
+                        setPayPeriod(recentPeriods()[0] ?? "");
                       }}
                     >
                       سجّل دفعة
@@ -774,6 +794,15 @@ export default function FinancePage() {
                   value={payAmount}
                   onChange={(event) => setPayAmount(toLatinDigits(event.target.value))}
                 />
+              </Field>
+              <Field label="الشهر اللي عليه الدفعة" hint="بيتسجل على كشف الشهر ده لولي الأمر.">
+                <select className={inputClass} value={payPeriod} onChange={(event) => setPayPeriod(event.target.value)}>
+                  {recentPeriods().map((period) => (
+                    <option key={period} value={period}>
+                      {periodLabel(period)}
+                    </option>
+                  ))}
+                </select>
               </Field>
               <Field label="طريقة الدفع">
                 <select className={inputClass} value={payMethod} onChange={(event) => setPayMethod(event.target.value)}>
