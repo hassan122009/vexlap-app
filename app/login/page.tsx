@@ -37,7 +37,7 @@ export default function LoginPage() {
         <img
           src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo.png`}
           alt="فيكس لاب"
-          className="mb-3 h-16 w-16 rounded-2xl"
+          className="mx-auto mb-3 block h-16 w-16 rounded-2xl"
         />
         <h1 className="text-xl font-extrabold text-fg">دخول لوحة المدرسة</h1>
         <p className="mt-1 text-sm text-muted">بإيميلك وكلمة السر اللي سجلت بيهم.</p>

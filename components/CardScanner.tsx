@@ -47,22 +47,31 @@ export default function CardScanner({
     [onCode],
   );
 
-  const getDetector = useCallback(async () => {
-    if (detectorRef.current !== null) return detectorRef.current;
-    const Native = (window as unknown as { BarcodeDetector?: new (options: { formats: string[] }) => { detect: (source: CanvasImageSource) => Promise<{ rawValue?: string }[]> } }).BarcodeDetector;
-    if (Native) {
-      try {
-        const formats = await (Native as unknown as { getSupportedFormats?: () => Promise<string[]> }).getSupportedFormats?.();
-        if (!formats || formats.includes("qr_code")) {
-          detectorRef.current = new Native({ formats: ["qr_code"] });
-          return detectorRef.current;
-        }
-      } catch {
-        // fall through to jsQR
-      }
-    }
-    detectorRef.current = false;
-    return detectorRef.current;
+  const readerRef = useRef<{ decodeFromCanvas: (canvas: HTMLCanvasElement) => unknown } | null>(null);
+
+  const getReader = useCallback(async () => {
+    if (readerRef.current) return readerRef.current;
+    const [{ BrowserMultiFormatReader }, { BarcodeFormat, DecodeHintType }] = await Promise.all([
+      import("@zxing/browser"),
+      import("@zxing/library"),
+    ]);
+    const hints = new Map();
+    hints.set(DecodeHintType.POSSIBLE_FORMATS, [
+      BarcodeFormat.QR_CODE,
+      BarcodeFormat.CODE_128,
+      BarcodeFormat.CODE_39,
+      BarcodeFormat.EAN_13,
+      BarcodeFormat.EAN_8,
+      BarcodeFormat.CODE_93,
+      BarcodeFormat.ITF,
+      BarcodeFormat.UPC_A,
+      BarcodeFormat.DATA_MATRIX,
+    ]);
+    hints.set(DecodeHintType.TRY_HARDER, true);
+    readerRef.current = new BrowserMultiFormatReader(hints) as unknown as {
+      decodeFromCanvas: (canvas: HTMLCanvasElement) => unknown;
+    };
+    return readerRef.current;
   }, []);
 
   const start = useCallback(async () => {
@@ -83,33 +92,31 @@ export default function CardScanner({
       await video.play();
       setStatus("scanning");
 
-      const detector = await getDetector();
+      const reader = await getReader();
+      let lastError = "";
       const tick = async () => {
         if (!streamRef.current) return;
         try {
           const element = videoRef.current;
           const canvas = canvasRef.current;
           if (element && canvas && element.readyState >= 2 && element.videoWidth > 0) {
-            if (detector) {
-              const found = await (detector as { detect: (source: CanvasImageSource) => Promise<{ rawValue?: string }[]> }).detect(element);
-              if (found?.length) emit(String(found[0].rawValue ?? ""));
-            } else {
-              canvas.width = element.videoWidth;
-              canvas.height = element.videoHeight;
-              const context = canvas.getContext("2d", { willReadFrequently: true });
-              if (context) {
-                context.drawImage(element, 0, 0, canvas.width, canvas.height);
-                const image = context.getImageData(0, 0, canvas.width, canvas.height);
-                const { default: jsQR } = await import("jsqr");
-                const result = jsQR(image.data, image.width, image.height, {
-                  inversionAttempts: "dontInvert",
-                });
-                if (result?.data) emit(result.data);
+            canvas.width = element.videoWidth;
+            canvas.height = element.videoHeight;
+            const context = canvas.getContext("2d", { willReadFrequently: true });
+            if (context) {
+              context.drawImage(element, 0, 0, canvas.width, canvas.height);
+              try {
+                const result = reader.decodeFromCanvas(canvas) as { getText?: () => string } | null;
+                const text = result?.getText?.() ?? "";
+                if (text) emit(text);
+              } catch (decodeError) {
+                // "no code in this frame" is the normal case; keep the reason for the UI
+                lastError = (decodeError as Error)?.name ?? "decode";
               }
             }
           }
-        } catch {
-          // keep scanning; a single bad frame is not fatal
+        } catch (error) {
+          lastError = (error as Error)?.message ?? "decode";
         }
         frameRef.current = requestAnimationFrame(tick);
       };
@@ -125,7 +132,7 @@ export default function CardScanner({
             : (error as Error).message || "مش قادر أشغل الكاميرا.",
       );
     }
-  }, [emit, getDetector]);
+  }, [emit, getReader]);
 
   function close() {
     stop();
