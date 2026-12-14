@@ -8,6 +8,7 @@ import { arabicCount } from "@/lib/format";
 import { canManage } from "@/lib/permissions";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
+import { arabicError } from "@/lib/errors";
 
 interface StaffRow {
   user_id: string;
