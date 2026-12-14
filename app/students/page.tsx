@@ -60,6 +60,7 @@ export default function StudentsPage() {
   const [search, setSearch] = useState("");
   const [showAdd, setShowAdd] = useState(false);
   const [pasteText, setPasteText] = useState("");
+  const [importResult, setImportResult] = useState<string | null>(null);
   const [preview, setPreview] = useState<
     { full_name: string; student_code: string; class_id: string | null; class_name: string | null; guardian_phone: string | null; ok: boolean; reason?: string }[] | null
   >(null);
@@ -432,6 +433,7 @@ export default function StudentsPage() {
       setError(arabicError(readError.message));
       return;
     }
+    setImportResult(null);
     const built = buildPreview(text, (data ?? []) as { full_name: string; student_code: string | null }[]);
     if (built.rows.length === 0) {
       setPreview(null);
@@ -452,7 +454,7 @@ export default function StudentsPage() {
     const usable = preview.filter((row) => row.ok);
     const skipped = preview.length - usable.length;
     if (usable.length === 0) {
-      setMessage(`مفيش حاجة تتحفظ. اتخطى ${studentsCount(skipped)}.`);
+      setImportResult(`مفيش حاجة تتحفظ. اتخطى ${studentsCount(skipped)}.`);
       return;
     }
     setBusy(true);
@@ -479,7 +481,7 @@ export default function StudentsPage() {
     setBusy(false);
     setPreview(null);
     setPasteText("");
-    setMessage(
+    setImportResult(
       skipped > 0 ? `اتضاف ${studentsCount(inserted)}. اتخطى ${studentsCount(skipped)}.` : `اتضاف ${studentsCount(inserted)}.`,
     );
     await reload();
@@ -1046,6 +1048,11 @@ export default function StudentsPage() {
             >
               راجع القائمة قبل الحفظ
             </button>
+            {importResult ? (
+              <div className="mt-2">
+                <Notice tone="success">{importResult}</Notice>
+              </div>
+            ) : null}
           </div>
           <p className="mt-2 text-[11px] text-muted/70">
             {t.unitDef} لازم يكون موجود بنفس الاسم عشان الطالب يتربط بيه.
