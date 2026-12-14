@@ -378,126 +378,97 @@ export default function StudentsPage() {
         ) : visible.length === 0 ? (
           <EmptyState title="مفيش طلبة" hint="ضيف طالب من الفورم فوق أو استورد ملف CSV." />
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-sm">
-            <table className="w-full text-sm">
-              <thead className="bg-surface-2 text-xs text-muted">
-                <tr>
-                  <th className="p-3 text-start font-semibold">الاسم</th>
-                  <th className="p-3 text-start font-semibold">الكود</th>
-                  <th className="p-3 text-start font-semibold">{t.unit}</th>
-                  <th className="p-3 text-start font-semibold">ولي الأمر</th>
-                  <th className="p-3 text-start font-semibold">الرقم</th>
-                  <th className="p-3 text-center font-semibold">تعديل</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((student) => {
-                  const editing = editingId === student.id;
-                  return (
-                    <tr key={student.id} className="border-t border-line/60">
-                      {editing ? (
-                        <>
-                          <td className="p-2">
-                            <input
-                              className={inputClass}
-                              value={editDraft.full_name}
-                              onChange={(event) =>
-                                setEditDraft({ ...editDraft, full_name: event.target.value })
-                              }
-                            />
-                          </td>
-                          <td className="p-2">
-                            <input
-                              className={inputClass}
-                              dir="ltr"
-                              value={editDraft.student_code}
-                              onChange={(event) =>
-                                setEditDraft({ ...editDraft, student_code: event.target.value })
-                              }
-                            />
-                          </td>
-                          <td className="p-2">
-                            <select
-                              className={inputClass}
-                              value={editDraft.class_id}
-                              onChange={(event) =>
-                                setEditDraft({ ...editDraft, class_id: event.target.value })
-                              }
-                            >
-                              <option value="">بدون {t.unit}</option>
-                              {classes.map((row) => (
-                                <option key={row.id} value={row.id}>
-                                  {row.name}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                          <td className="p-2">
-                            <input
-                              className={inputClass}
-                              value={editDraft.guardian_name}
-                              onChange={(event) =>
-                                setEditDraft({ ...editDraft, guardian_name: event.target.value })
-                              }
-                            />
-                          </td>
-                          <td className="p-2">
-                            <input
-                              className={inputClass}
-                              dir="ltr"
-                              value={editDraft.guardian_phone}
-                              onChange={(event) =>
-                                setEditDraft({ ...editDraft, guardian_phone: event.target.value })
-                              }
-                            />
-                          </td>
-                          <td className="p-2">
-                            <div className="flex justify-center gap-1">
-                              <button
-                                type="button"
-                                className="rounded-lg bg-accent px-2 py-1 text-xs font-semibold text-white"
-                                onClick={() => saveEdit(student.id)}
-                                disabled={busy}
-                              >
-                                حفظ
-                              </button>
-                              <button
-                                type="button"
-                                className="rounded-lg border border-line px-2 py-1 text-xs font-semibold text-muted"
-                                onClick={() => setEditingId(null)}
-                              >
-                                إلغاء
-                              </button>
-                            </div>
-                          </td>
-                        </>
-                      ) : (
-                        <>
-                          <td className="p-3 font-semibold text-fg">{student.full_name}</td>
-                          <td className="p-3 text-muted" dir="ltr">
-                            {student.student_code}
-                          </td>
-                          <td className="p-3 text-muted">{className(student.class_id)}</td>
-                          <td className="p-3 text-muted">{student.guardian_name ?? "—"}</td>
-                          <td className="p-3 text-muted" dir="ltr">
-                            {student.guardian_phone ?? "—"}
-                          </td>
-                          <td className="p-3 text-center">
-                            <button
-                              type="button"
-                              className="rounded-lg border border-line px-2 py-1 text-xs font-semibold text-muted hover:bg-surface-2"
-                              onClick={() => startEdit(student)}
-                            >
-                              تعديل
-                            </button>
-                          </td>
-                        </>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="space-y-2">
+            {visible.map((student) => {
+              const editing = editingId === student.id;
+              if (editing) {
+                return (
+                  <div key={student.id} className="rounded-2xl border border-accent/50 bg-surface p-3">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <input
+                        className={inputClass}
+                        value={editDraft.full_name}
+                        onChange={(event) => setEditDraft({ ...editDraft, full_name: event.target.value })}
+                      />
+                      <input
+                        className={inputClass}
+                        dir="ltr"
+                        value={editDraft.student_code}
+                        onChange={(event) => setEditDraft({ ...editDraft, student_code: event.target.value })}
+                      />
+                      <select
+                        className={inputClass}
+                        value={editDraft.class_id}
+                        onChange={(event) => setEditDraft({ ...editDraft, class_id: event.target.value })}
+                      >
+                        <option value="">بدون {t.unit}</option>
+                        {classes.map((row) => (
+                          <option key={row.id} value={row.id}>
+                            {row.name}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        className={inputClass}
+                        value={editDraft.guardian_name}
+                        onChange={(event) => setEditDraft({ ...editDraft, guardian_name: event.target.value })}
+                      />
+                      <input
+                        className={inputClass}
+                        dir="ltr"
+                        value={editDraft.guardian_phone}
+                        onChange={(event) => setEditDraft({ ...editDraft, guardian_phone: event.target.value })}
+                      />
+                    </div>
+                    <div className="mt-2 flex gap-2">
+                      <button
+                        type="button"
+                        className="rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-white"
+                        onClick={() => saveEdit(student.id)}
+                        disabled={busy}
+                      >
+                        حفظ
+                      </button>
+                      <button
+                        type="button"
+                        className="rounded-xl border border-line px-3 py-1.5 text-xs font-bold text-muted"
+                        onClick={() => setEditingId(null)}
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <div
+                  key={student.id}
+                  className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-3"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-2/25 text-sm font-extrabold text-fg">
+                    {student.full_name.trim().charAt(0)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-bold text-fg">{student.full_name}</div>
+                    <div className="truncate text-[11px] text-muted">
+                      {className(student.class_id)} · <span dir="ltr">{student.student_code}</span>
+                    </div>
+                    {student.guardian_phone ? (
+                      <div className="text-[11px] text-muted" dir="ltr">
+                        {student.guardian_phone}
+                      </div>
+                    ) : null}
+                  </div>
+                  <button
+                    type="button"
+                    className="shrink-0 rounded-xl border border-line px-2.5 py-1.5 text-[11px] font-bold text-muted"
+                    onClick={() => startEdit(student)}
+                  >
+                    تعديل
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
