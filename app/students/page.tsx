@@ -62,6 +62,7 @@ export default function StudentsPage() {
   const [csvName, setCsvName] = useState<string | null>(null);
   const [dupWarning, setDupWarning] = useState<string | null>(null);
   const [linkedStudents, setLinkedStudents] = useState<Set<string>>(new Set());
+  const [invite, setInvite] = useState<{ studentId: string; code: string } | null>(null);
   const dupConfirmed = useRef(false);
 
   const reload = useCallback(async () => {
@@ -213,6 +214,22 @@ export default function StudentsPage() {
     }
     setEditingId(null);
     await reload();
+  }
+
+  async function makeInvite(student: Student) {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setBusy(true);
+    setError(null);
+    const { data, error: rpcError } = await supabase.rpc("create_guardian_invite", {
+      p_student_id: student.id,
+    });
+    setBusy(false);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    setInvite({ studentId: student.id, code: String(data) });
   }
 
   async function toggleActive(student: Student) {
@@ -584,7 +601,43 @@ export default function StudentsPage() {
                     >
                       {student.active ? "إيقاف" : "تفعيل"}
                     </button>
+                    <button
+                      type="button"
+                      className="rounded-xl border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-accent"
+                      onClick={() => makeInvite(student)}
+                      disabled={busy}
+                    >
+                      كود ولي الأمر
+                    </button>
                   </div>
+                  {invite && invite.studentId === student.id ? (
+                    <div className="mt-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2">
+                      <div className="text-[11px] text-muted">كود دعوة ولي الأمر (صالح ٧ أيام، مرة واحدة)</div>
+                      <div className="mt-1 text-lg font-extrabold tracking-widest text-fg" dir="ltr">
+                        {invite.code}
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <a
+                          href={`https://wa.me/${(student.guardian_phone ?? "").replace(/[^0-9]/g, "").replace(/^0/, "2")}?text=${encodeURIComponent(
+                            `السلام عليكم، ده كود متابعة ${student.full_name} على فيكس لاب: ${invite.code}
+افتح اللينك وسجّل بالكود: https://hassan122009.github.io/vexlap-app/join/`,
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-xl bg-accent px-3 py-1.5 text-[11px] font-bold text-white"
+                        >
+                          ابعت على واتساب
+                        </a>
+                        <button
+                          type="button"
+                          className="rounded-xl border border-line px-3 py-1.5 text-[11px] font-bold text-muted"
+                          onClick={() => setInvite(null)}
+                        >
+                          إغلاق
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
                 </div>
               );
             })}
