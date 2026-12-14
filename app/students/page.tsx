@@ -61,6 +61,7 @@ export default function StudentsPage() {
   const fileInput = useRef<HTMLInputElement>(null);
   const [csvName, setCsvName] = useState<string | null>(null);
   const [dupWarning, setDupWarning] = useState<string | null>(null);
+  const [linkedStudents, setLinkedStudents] = useState<Set<string>>(new Set());
   const dupConfirmed = useRef(false);
 
   const reload = useCallback(async () => {
@@ -68,12 +69,16 @@ export default function StudentsPage() {
     if (!supabase || !school.schoolId) return;
     setLoading(true);
     try {
-      const [studentRows, classRows] = await Promise.all([
+      const [studentRows, classRows, linkRows] = await Promise.all([
         listStudents(supabase, school.schoolId),
         listClasses(supabase, school.schoolId),
+        supabase.from("guardian_links").select("student_id").eq("school_id", school.schoolId),
       ]);
       setStudents(studentRows);
       setClasses(classRows);
+      setLinkedStudents(
+        new Set(((linkRows.data ?? []) as { student_id: string }[]).map((row) => row.student_id)),
+      );
       setError(null);
     } catch (err) {
       setError((err as Error).message);
@@ -291,7 +296,12 @@ export default function StudentsPage() {
 
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
-      <SectionTitle hint={`${students.length} طالب`}>الطلبة</SectionTitle>
+      <div className="flex items-center justify-between">
+        <SectionTitle hint={`${students.length} طالب`}>الطلبة</SectionTitle>
+        <a href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/guardians/"} className="text-xs font-bold text-accent">
+          أولياء الأمور
+        </a>
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <Card>
@@ -552,6 +562,9 @@ export default function StudentsPage() {
                         {student.guardian_phone}
                       </div>
                     ) : null}
+                    <div className={`text-[10px] font-bold ${linkedStudents.has(student.id) ? "text-success" : "text-muted/70"}`}>
+                      {linkedStudents.has(student.id) ? "ولي أمر مربوط" : "مفيش ولي أمر مربوط"}
+                    </div>
                   </div>
                   <div className="flex shrink-0 flex-col gap-1">
                     <button

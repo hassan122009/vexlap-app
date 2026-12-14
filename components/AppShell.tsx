@@ -25,6 +25,7 @@ const TITLES: { match: string; title: string }[] = [
   { match: "/attendance/today", title: "حضور اليوم" },
   { match: "/attendance", title: "تسجيل الحضور" },
   { match: "/classes", title: "المجموعات" },
+  { match: "/guardians", title: "أولياء الأمور" },
 ];
 
 export default function AppShell({
