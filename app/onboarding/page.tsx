@@ -25,6 +25,7 @@ export default function OnboardingPage() {
   const [password, setPassword] = useState("");
 
   const [orgType, setOrgType] = useState<OrgType>("school");
+  const t = termsFor(orgType);
   const [schoolName, setSchoolName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -128,9 +129,9 @@ export default function OnboardingPage() {
         <Card>جاري التحميل...</Card>
       ) : step === "account" ? (
         <Card>
-          <h1 className="text-xl font-extrabold text-fg">اعمل حساب المدرسة</h1>
+          <h1 className="text-xl font-extrabold text-fg">{t.signupTitle}</h1>
           <p className="mt-1 text-sm text-muted">
-            الإيميل ده هو اللي هتدخل بيه، وهيبقى مالك المدرسة.
+            الإيميل ده هو اللي هتدخل بيه، وهيبقى {t.owner}.
           </p>
           <form onSubmit={createAccount} className="mt-5 space-y-3">
             <Field label="اسمك">
@@ -217,7 +218,7 @@ export default function OnboardingPage() {
         <Card>
           <h1 className="text-xl font-extrabold text-fg">إيه نوع حسابك؟</h1>
           <p className="mt-1 text-sm text-muted">
-            ده اللي بيحدد الكلمات في البرنامج: مدرسة بتشوف فصول، سنتر أو مدرس خصوصي بيشوف مجموعات.
+            ده اللي بيحدد الكلمات في البرنامج: المدرسة بتشوف فصول، والسنتر أو المدرس الخصوصي بيشوف مجموعات.
           </p>
           <div className="mt-4 space-y-2">
             {(Object.keys(ORG_LABELS) as OrgType[]).map((key) => {
@@ -252,18 +253,18 @@ export default function OnboardingPage() {
         </Card>
       ) : (
         <Card>
-          <h1 className="text-xl font-extrabold text-fg">بيانات {termsFor(orgType).screen}</h1>
+          <h1 className="text-xl font-extrabold text-fg">بيانات {t.orgDef}</h1>
           <p className="mt-1 text-sm text-muted">
-            خطوة واحدة كمان، وبعدها تضيف {termsFor(orgType).unitPlural} والطلبة.
+            خطوة واحدة كمان، وبعدها تضيف {t.unitPlural} والطلبة.
           </p>
           <form onSubmit={createSchool} className="mt-5 space-y-3">
-            <Field label={orgType === "school" ? "اسم المدرسة" : orgType === "centre" ? "اسم السنتر" : "اسمك"}>
+            <Field label={t.orgName}>
               <input
                 className={inputClass}
                 required
                 value={schoolName}
                 onChange={(event) => setSchoolName(event.target.value)}
-                placeholder={orgType === "school" ? "مثال: مدرسة النور الثانوية" : orgType === "centre" ? "مثال: سنتر النخبة" : "مثال: أ. حسن حجازي"}
+                placeholder={t.orgNamePlaceholder}
               />
             </Field>
             <Field label="رقم التواصل">
@@ -292,7 +293,7 @@ export default function OnboardingPage() {
               />
             </Field>
             <button type="submit" className={`${primaryButton} w-full`} disabled={busy}>
-              {busy ? "بيتحفظ..." : "افتح لوحة المدرسة"}
+              {busy ? "بيتحفظ..." : t.openBoard}
             </button>
           </form>
           {error ? (

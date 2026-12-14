@@ -7,7 +7,7 @@ export default function SetupNotice({ problem }: { problem: string }) {
       <Card>
         <h2 className="text-lg font-bold text-fg">محتاج تسجل دخول الأول</h2>
         <p className="mt-1 text-sm text-muted">
-          سجل دخول بحساب المدرسة، أو اعمل حساب جديد وربط مدرستك.
+          سجل دخول بحساب مؤسستك، أو اعمل حساب جديد واربط مؤسستك.
         </p>
         <div className="mt-4 flex gap-2">
           <Link
@@ -20,7 +20,7 @@ export default function SetupNotice({ problem }: { problem: string }) {
             href="/onboarding"
             className="rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg hover:bg-surface-2"
           >
-            تسجيل مدرسة
+            اعمل حساب
           </Link>
         </div>
       </Card>
@@ -30,13 +30,13 @@ export default function SetupNotice({ problem }: { problem: string }) {
   if (problem === "no-school") {
     return (
       <Card>
-        <h2 className="text-lg font-bold text-fg">الحساب مش مربوط بمدرسة</h2>
-        <p className="mt-1 text-sm text-muted">كمّل تسجيل المدرسة عشان تشوف الفصول والطلبة.</p>
+        <h2 className="text-lg font-bold text-fg">الحساب مش مربوط بمؤسسة</h2>
+        <p className="mt-1 text-sm text-muted">كمّل التسجيل عشان تشوف مجموعاتك وطلابك.</p>
         <Link
           href="/onboarding"
           className="mt-4 inline-flex rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white hover:brightness-110"
         >
-          تسجيل مدرسة
+          اعمل حساب
         </Link>
       </Card>
     );
@@ -64,7 +64,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ... or sb_publishable_...`}
 
   return (
     <Notice tone="error">
-      <p className="font-semibold">حصل خطأ في تحميل بيانات المدرسة</p>
+      <p className="font-semibold">حصل خطأ في تحميل بيانات المؤسسة</p>
       <p className="mt-1 text-xs">{problem}</p>
     </Notice>
   );

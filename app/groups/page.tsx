@@ -195,7 +195,7 @@ export default function GroupsPage() {
                     ))}
                   </select>
                 </Field>
-                <Field label="الفصل / الشعبة">
+                <Field label={t.unitField}>
                   <select className={inputClass} value={section} onChange={(event) => setSection(event.target.value)}>
                     {["أ", "ب", "ج", "د"].map((option) => (
                       <option key={option} value={option}>
@@ -204,7 +204,7 @@ export default function GroupsPage() {
                     ))}
                   </select>
                 </Field>
-                <Field label="المادة (اختياري)" hint="اسم المادة لو الفصل لمادة واحدة، مش جزء من اسم الفصل.">
+                <Field label="المادة (اختياري)" hint={`اسم المادة لو ${t.unitDef} لمادة واحدة، مش جزء من اسم ${t.unitDef}.`}>
                   <input className={inputClass} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="كيمياء" />
                 </Field>
               </>

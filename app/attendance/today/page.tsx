@@ -9,10 +9,12 @@ import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { getSessionSummary } from "@/lib/data";
 import { formatArabicDate, todayISO } from "@/lib/format";
+import { termsFor } from "@/lib/org";
 import type { SessionSummary } from "@/lib/types";
 
 export default function TodayPage() {
   const school = useSchool();
+  const t = termsFor(school.orgType);
   const [rows, setRows] = useState<SessionSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -66,13 +68,13 @@ export default function TodayPage() {
       {loading ? (
         <Spinner />
       ) : rows.length === 0 ? (
-        <EmptyState title="مفيش فصول" hint="ضيف فصل وطلبة الأول." />
+        <EmptyState title={`مفيش ${t.unitPlural}`} hint={`ضيف ${t.unit} وطلبة الأول.`} />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-sm">
           <table className="w-full text-sm">
             <thead className="bg-surface-2 text-xs text-muted">
               <tr>
-                <th className="p-3 text-start font-semibold">الفصل</th>
+                <th className="p-3 text-start font-semibold">{t.unitColumn}</th>
                 <th className="p-3 text-center font-semibold">طلبة</th>
                 <th className="p-3 text-center font-semibold">حاضر</th>
                 <th className="p-3 text-center font-semibold">غايب</th>

@@ -118,7 +118,7 @@ export default function StudentsPage() {
   );
 
   function exportCsv() {
-    const header = ["الاسم", "الكود", "الفصل", "اسم ولي الأمر", "رقم ولي الأمر", "الحالة"];
+    const header = ["الاسم", "الكود", t.unitColumn, "اسم ولي الأمر", "رقم ولي الأمر", "الحالة"];
     const lines = [header.join(",")];
     for (const student of students) {
       lines.push(
@@ -203,7 +203,7 @@ export default function StudentsPage() {
     if (insertError) {
       setError(
         insertError.code === "23505" && typedCode
-          ? `الكود ${baseCode} مستخدم بالفعل في المدرسة. غيّره، أو سيب خانة الكود فاضية وأنا أولّد واحد.`
+          ? `الكود ${baseCode} مستخدم بالفعل في ${t.orgDef}. غيّره، أو سيب خانة الكود فاضية وأنا أولّد واحد.`
           : insertError.message,
       );
       return;
@@ -249,7 +249,7 @@ export default function StudentsPage() {
     if (updateError) {
       setError(
         updateError.code === "23505"
-          ? `الكود ${editDraft.student_code.trim()} مستخدم بالفعل لطالب تاني في المدرسة.`
+          ? `الكود ${editDraft.student_code.trim()} مستخدم بالفعل لطالب تاني في ${t.orgDef}.`
           : updateError.message,
       );
       return;
@@ -559,7 +559,7 @@ export default function StudentsPage() {
         <Card>
           <h3 className="mb-3 text-sm font-bold text-fg">استيراد من CSV</h3>
           <p className="text-xs leading-6 text-muted">
-            الأعمدة: الاسم، الكود، الفصل، اسم ولي الأمر، رقم ولي الأمر. لو مفيش صف عناوين، الترتيب
+            الأعمدة: الاسم، الكود، {t.unitColumn}، اسم ولي الأمر، رقم ولي الأمر. لو مفيش صف عناوين، الترتيب
             ده هو اللي بيتقرأ.
           </p>
           <input
@@ -585,7 +585,7 @@ export default function StudentsPage() {
           </button>
           {csvName ? <div className="mt-2 text-[11px] text-muted">الملف: {csvName}</div> : null}
           <p className="mt-2 text-[11px] text-muted/70">
-            الفصل لازم يكون موجود بنفس الاسم عشان الطالب يتربط بيه.
+            {t.unitDef} لازم يكون موجود بنفس الاسم عشان الطالب يتربط بيه.
           </p>
         </Card>
       </div>

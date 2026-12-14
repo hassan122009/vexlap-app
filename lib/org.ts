@@ -9,8 +9,33 @@ export type OrgType = "school" | "centre" | "private";
 
 export interface Terms {
   orgType: OrgType;
+  /** bare noun for the org: مدرسة / سنتر / حساب */
+  org: string;
+  /** how the org type is named in a list: مدرسة / سنتر / مدرس خصوصي */
+  orgKind: string;
+  /** with the definite article: المدرسة / السنتر / الحساب */
+  orgDef: string;
+  /** "مالك المدرسة" / "مالك السنتر" / "صاحب الحساب" */
+  owner: string;
+  /** field label for the org name */
+  orgName: string;
+  orgNamePlaceholder: string;
+  /** "دخول لوحة المدرسة" */
+  loginTitle: string;
+  /** "اعمل حساب المدرسة" */
+  signupTitle: string;
+  /** "افتح لوحة المدرسة" */
+  openBoard: string;
   /** one group: فصل / مجموعة */
   unit: string;
+  /** with the article: الفصل / المجموعة */
+  unitDef: string;
+  /** table column and picker label: الفصل / المجموعة */
+  unitColumn: string;
+  /** "للفصل" / "للمجموعة" */
+  unitTo: string;
+  /** form label when the name is built from grade + section */
+  unitField: string;
   /** many groups: فصول / مجموعات */
   unitPlural: string;
   /** "add a group" */
@@ -28,7 +53,20 @@ export interface Terms {
 
 const SCHOOL: Terms = {
   orgType: "school",
+  org: "مدرسة",
+  orgKind: "مدرسة",
+  orgDef: "المدرسة",
+  owner: "مالك المدرسة",
+  orgName: "اسم المدرسة",
+  orgNamePlaceholder: "مثال: مدرسة النور الثانوية",
+  loginTitle: "دخول لوحة المدرسة",
+  signupTitle: "اعمل حساب المدرسة",
+  openBoard: "افتح لوحة المدرسة",
   unit: "فصل",
+  unitDef: "الفصل",
+  unitColumn: "الفصل",
+  unitTo: "للفصل",
+  unitField: "الفصل / الشعبة",
   unitPlural: "فصول",
   addUnit: "أضف فصل",
   screen: "الفصول",
@@ -40,7 +78,20 @@ const SCHOOL: Terms = {
 
 const CENTRE: Terms = {
   orgType: "centre",
+  org: "سنتر",
+  orgKind: "سنتر",
+  orgDef: "السنتر",
+  owner: "مالك السنتر",
+  orgName: "اسم السنتر",
+  orgNamePlaceholder: "مثال: سنتر النخبة",
+  loginTitle: "دخول لوحة السنتر",
+  signupTitle: "اعمل حساب السنتر",
+  openBoard: "افتح لوحة السنتر",
   unit: "مجموعة",
+  unitDef: "المجموعة",
+  unitColumn: "المجموعة",
+  unitTo: "للمجموعة",
+  unitField: "اسم المجموعة",
   unitPlural: "مجموعات",
   addUnit: "أضف مجموعة",
   screen: "المجموعات",
@@ -52,7 +103,20 @@ const CENTRE: Terms = {
 
 const PRIVATE: Terms = {
   orgType: "private",
+  org: "حساب",
+  orgKind: "مدرس خصوصي",
+  orgDef: "الحساب",
+  owner: "صاحب الحساب",
+  orgName: "اسمك",
+  orgNamePlaceholder: "مثال: أ. حسن حجازي",
+  loginTitle: "دخول لوحتك",
+  signupTitle: "اعمل حسابك",
+  openBoard: "افتح لوحتك",
   unit: "مجموعة",
+  unitDef: "المجموعة",
+  unitColumn: "المجموعة",
+  unitTo: "للمجموعة",
+  unitField: "اسم المجموعة",
   unitPlural: "مجموعات",
   addUnit: "أضف مجموعة",
   screen: "المجموعات",

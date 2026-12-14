@@ -20,6 +20,7 @@ import {
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { listClasses, listRecords, listStudents, markBulk, openSession } from "@/lib/data";
+import { termsFor } from "@/lib/org";
 import { STATUS_LABELS, STATUS_ORDER, STATUS_ACTIVE, formatArabicDate, todayISO } from "@/lib/format";
 import { ar } from "@/lib/org";
 import type { AttendanceStatus, ClassRow, Student } from "@/lib/types";
@@ -31,6 +32,7 @@ interface Mark {
 
 export default function AttendancePage() {
   const school = useSchool();
+  const t = termsFor(school.orgType);
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [classId, setClassId] = useState("");
@@ -178,7 +180,7 @@ export default function AttendancePage() {
       if (byCode) {
         student = byCode;
       } else if (data) {
-        setFlash("الكارت مش تابع لفصل الحصة دي.");
+        setFlash(`الكارت مش تابع ${t.unitTo} الحصة دي.`);
         return;
       } else {
         setFlash(`الكارت ${uid} مش مسجل.`);
@@ -241,13 +243,13 @@ export default function AttendancePage() {
 
       <Card className="mb-4">
         <div className="grid gap-3 sm:grid-cols-4">
-          <Field label="الفصل">
+          <Field label={t.unitColumn}>
             <select
               className={inputClass}
               value={classId}
               onChange={(event) => setClassId(event.target.value)}
             >
-              {classes.length === 0 ? <option value="">مفيش فصول</option> : null}
+              {classes.length === 0 ? <option value="">مفيش {t.unitPlural}</option> : null}
               {classes.map((row) => (
                 <option key={row.id} value={row.id}>
                   {row.name}
@@ -298,12 +300,12 @@ export default function AttendancePage() {
       {!sessionId ? (
         <EmptyState
           title="الحصة مفتوحة"
-          hint="اختار الفصل والتاريخ، واضغط «افتح الحصة» عشان تبدأ التسجيل."
+          hint={`اختار ${t.unitDef} والتاريخ، واضغط «افتح الحصة» عشان تبدأ التسجيل.`}
         />
       ) : loading ? (
         <Spinner />
       ) : students.length === 0 ? (
-        <EmptyState title="الفصل مفيش فيه طلبة" hint="ضيف الطلبة من صفحة الطلبة الأول." />
+        <EmptyState title={`${t.unitDef} مفيش فيه طلبة`} hint="ضيف الطلبة من صفحة الطلبة الأول." />
       ) : (
         <>
           <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">

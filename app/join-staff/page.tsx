@@ -91,7 +91,7 @@ export default function JoinStaffPage() {
       ) : !info?.ok ? (
         <Card>
           <div className="text-sm font-bold text-fg">الدعوة مش شغالة</div>
-          <p className="mt-1 text-xs text-muted">اطلب من المدرسة دعوة جديدة.</p>
+          <p className="mt-1 text-xs text-muted">اطلب من المالك دعوة جديدة.</p>
           <Link href="/login" className={`${primaryButton} mt-3 block w-full text-center`}>
             دخول
           </Link>
@@ -107,7 +107,7 @@ export default function JoinStaffPage() {
       ) : info.expired ? (
         <Card>
           <div className="text-sm font-bold text-fg">الدعوة انتهت</div>
-          <p className="mt-1 text-xs text-muted">اطلب من المدرسة دعوة جديدة.</p>
+          <p className="mt-1 text-xs text-muted">اطلب من المالك دعوة جديدة.</p>
         </Card>
       ) : (
         <Card>

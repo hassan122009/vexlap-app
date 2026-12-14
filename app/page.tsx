@@ -10,12 +10,12 @@ const FEATURES = [
     body: "لمسة واحدة لكل طالب: حاضر، غايب، متأخر، بإذن. وحفظ كله مرة واحدة.",
   },
   {
-    title: "فصول وطلبة",
+    title: "طلبة وحضور",
     body: "استيراد الطلبة من ملف CSV مرة واحدة، وتعديل أي بيانات بعد كده.",
   },
   {
     title: "حضور اليوم",
-    body: "كل فصل وحضوره النهاردة في جدول واحد، ومين لسه مااتسجلش.",
+    body: "كل حصة وحضورها النهاردة في جدول واحد، ومين لسه مااتسجلش.",
   },
 ];
 
@@ -37,18 +37,18 @@ export default function HomePage() {
             href="/onboarding"
             className="rounded-xl bg-accent px-4 py-2 font-semibold text-white hover:brightness-110"
           >
-            سجّل مدرستك
+            سجّل مؤسستك
           </Link>
         </nav>
       </header>
 
       <section className="mt-14 max-w-2xl">
-        <p className="text-sm font-semibold text-accent">إدارة حضور المدارس</p>
+        <p className="text-sm font-semibold text-accent">إدارة الحضور والاشتراكات</p>
         <h1 className="mt-3 text-4xl font-extrabold leading-tight text-fg">
           دقايق من كل حصة بتتضيع في نداء الأسماء
         </h1>
         <p className="mt-4 text-lg text-muted">
-          فيكس لاب بيسجل الحضور بالكارت أو بلمسة على الموبايل، وبيوصل الحضور والغياب للمدرسة
+          فيكس لاب بيسجل الحضور بالكارت أو بلمسة على الموبايل، وبيوصل الحضور والغياب لولي الأمر
           في تقرير واحد. من غير دفاتر، ومن غير غلط في الكتابة.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
@@ -56,13 +56,13 @@ export default function HomePage() {
             href="/onboarding"
             className="rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white hover:brightness-110"
           >
-            ابدأ بمدرستك
+            ابدأ دلوقتي
           </Link>
           <Link
             href="/dashboard"
             className="rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold text-fg hover:bg-surface-2"
           >
-            دخول لوحة المدرسة
+            دخول حسابك
           </Link>
         </div>
       </section>
@@ -80,11 +80,11 @@ export default function HomePage() {
         <h2 className="font-bold text-fg">إزاي بيشتغل</h2>
         <ol className="mt-3 grid gap-3 text-sm text-muted sm:grid-cols-3">
           <li className="rounded-xl bg-surface-2 p-4">
-            <span className="font-bold text-fg">١. سجّل المدرسة</span>
-            <p className="mt-1">اسم المدرسة ورقم التواصل، وحسابك بيبقى مالك المدرسة.</p>
+            <span className="font-bold text-fg">١. سجّل مؤسستك</span>
+            <p className="mt-1">اسم المؤسسة ورقم التواصل، وحسابك بيبقى المالك.</p>
           </li>
           <li className="rounded-xl bg-surface-2 p-4">
-            <span className="font-bold text-fg">٢. ضيف الفصول والطلبة</span>
+            <span className="font-bold text-fg">٢. ضيف حصصك والطلبة</span>
             <p className="mt-1">يدوي أو باستيراد ملف CSV فيه الأسماء والأكواد وأرقام أولياء الأمور.</p>
           </li>
           <li className="rounded-xl bg-surface-2 p-4">
@@ -95,7 +95,7 @@ export default function HomePage() {
       </section>
 
       <footer className="mt-14 border-t border-line pt-6 text-xs text-muted">
-        فيكس لاب — VexLap. الحضور المدرسي بالكارت.
+        فيكس لاب — VexLap. الحضور والاشتراكات في مكان واحد.
       </footer>
     </main>
   );

@@ -4,9 +4,9 @@ import ChunkReload from "@/components/ChunkReload";
 
 export const metadata: Metadata = {
   manifest: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/manifest.webmanifest`,
-  title: "فيكس لاب — حضور المدرسة في ثواني",
+  title: "فيكس لاب — الحضور والاشتراكات في ثواني",
   description:
-    "تسجيل حضور بالكارت أو يدوي، فصول وطلبة، وتقارير للمدرسة. فيكس لاب.",
+    "تسجيل حضور بالكارت أو يدوي، مجموعات وطلبة، واشتراكات وتقارير لولي الأمر. فيكس لاب.",
 };
 
 export default function RootLayout({

@@ -67,7 +67,7 @@ export default function LoginPage() {
           alt="فيكس لاب"
           className="mx-auto mb-3 block h-16 w-16 rounded-2xl"
         />
-        <h1 className="text-xl font-extrabold text-fg">دخول لوحة المدرسة</h1>
+        <h1 className="text-xl font-extrabold text-fg">دخول حسابك</h1>
         <p className="mt-1 text-sm text-muted">بإيميلك وكلمة السر اللي سجلت بيهم.</p>
 
         {!isSupabaseConfigured ? (

@@ -128,7 +128,7 @@ export default function FamilyPage() {
         <Card>
           <h1 className="text-lg font-extrabold text-fg">دخول ولي الأمر</h1>
           <p className="mt-1 text-xs leading-6 text-muted">
-            اكتب كود الطالب اللي على الكارت، والرقم السري اللي المدرسة بتبعته لك. مش محتاج إيميل.
+            اكتب كود الطالب اللي على الكارت، والرقم السري اللي المؤسسة بتبعته لك. مش محتاج إيميل.
           </p>
           <form onSubmit={login} className="mt-4 grid gap-3">
             <Field label="كود الطالب">
@@ -284,7 +284,7 @@ export default function FamilyPage() {
           </Card>
 
           <a href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/login/"} className={`${ghostButton} block w-full text-center`}>
-            دخول المدرسة
+            دخول المؤسسة
           </a>
         </div>
       )}

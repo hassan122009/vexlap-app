@@ -113,7 +113,7 @@ export default function AppShell({
           <div className="mx-auto w-full max-w-3xl px-4 pb-3">
             <div className="rounded-2xl border border-line bg-surface p-3">
               <div className="text-[11px] text-muted">
-                {terms.orgType === "school" ? "المدرسة" : terms.orgType === "centre" ? "السنتر" : "الحساب"}
+                {terms.orgDef}
               </div>
               <div className="text-sm font-bold text-fg">{schoolName ?? "—"}</div>
               {roleLabel ? <div className="mt-0.5 text-[11px] text-muted">{roleLabel}</div> : null}
@@ -136,7 +136,7 @@ export default function AppShell({
                         >
                           <span>{org.name}</span>
                           <span className="text-[10px] font-normal text-muted">
-                            {termsFor(org.orgType).orgType === "school" ? "مدرسة" : "مجموعات"}
+                            {termsFor(org.orgType).orgKind}
                           </span>
                         </button>
                       );

@@ -20,7 +20,8 @@ type Chip = "all" | "due" | "paid" | "extra";
 
 export default function FinancePage() {
   const school = useSchool();
-  const isSchool = termsFor(school.orgType).orgType === "school";
+  const t = termsFor(school.orgType);
+  const isSchool = t.orgType === "school";
   const [rows, setRows] = useState<BalanceRow[]>([]);
   const [expenses, setExpenses] = useState(0);
   const [month, setMonth] = useState(() => new Date().getMonth());
@@ -470,7 +471,7 @@ export default function FinancePage() {
           </span>
         </div>
         <div className="mt-1 text-[10px] text-muted">
-          {totals.due - totals.credit - expenses >= 0 ? "مستحق للمدرسة على الطلبة بعد المصاريف" : "مدفوع زيادة من الطلبة بعد المصاريف"}
+          {totals.due - totals.credit - expenses >= 0 ? `مستحق على ${t.orgDef} من الطلبة بعد المصاريف` : "مدفوع زيادة من الطلبة بعد المصاريف"}
         </div>
         {totals.credit > 0 ? (
           <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2 py-1 text-[11px] font-bold text-success">
@@ -488,7 +489,7 @@ export default function FinancePage() {
           </div>
           <div>
             <div className="text-sm font-extrabold text-warn">{egp(expenses)}</div>
-            <div className="text-[10px] text-muted">مصاريف المدرسة</div>
+            <div className="text-[10px] text-muted">{`مصاريف ${t.orgDef}`}</div>
           </div>
         </div>
       </div>
@@ -553,7 +554,7 @@ export default function FinancePage() {
                     ) : null}
                     {row.group_active === false ? (
                       <span className="shrink-0 rounded-full border border-line bg-surface-2 px-1.5 py-0.5 text-[9px] font-bold text-muted">
-                        {isSchool ? "فصل موقوف" : "مجموعة موقوفة"}
+                        {`${t.unit} موقوف${isSchool ? "" : "ة"}`}
                       </span>
                     ) : null}
                   </div>
