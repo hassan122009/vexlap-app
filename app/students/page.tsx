@@ -173,8 +173,9 @@ export default function StudentsPage() {
       }
     }
 
-    const baseCode =
-      draft.student_code.trim() || draft.full_name.trim().replace(/\s+/g, "-").slice(0, 24);
+    // A code has to be short enough to print on a card and type at the scanner, so it is digits, not the name.
+    const randomCode = () => String(Math.floor(100000 + Math.random() * 900000));
+    const baseCode = draft.student_code.trim() || randomCode();
     const payload = {
       school_id: school.schoolId,
       full_name: draft.full_name.trim(),
@@ -189,7 +190,7 @@ export default function StudentsPage() {
     const typedCode = draft.student_code.trim() !== "";
     let insertError: { code?: string; message: string } | null = null;
     for (let attempt = 0; attempt < 6; attempt += 1) {
-      const code = attempt === 0 ? baseCode : `${baseCode}-${attempt + 1}`;
+      const code = attempt === 0 ? baseCode : randomCode();
       const { error } = await supabase.from("students").insert({ ...payload, student_code: code });
       insertError = error;
       if (!error) break;

@@ -336,9 +336,9 @@ export default function FinancePage() {
               <span className="text-fg">{school.schoolName ?? "—"}</span>
             </div>
           </div>
-          <div className="mt-8 flex items-end justify-between text-[11px] text-muted">
-            <div>توقيع المستلم: ............................</div>
-            <div>توقيع ولي الأمر: ............................</div>
+          <div className="mt-8 flex flex-col gap-3 text-[11px] text-muted sm:flex-row sm:items-end sm:justify-between">
+            <div className="border-t border-dashed border-line pt-1">توقيع المستلم</div>
+            <div className="border-t border-dashed border-line pt-1">توقيع ولي الأمر</div>
           </div>
           <div className="mt-5 flex gap-2 print:hidden">
             <button type="button" className={`${primaryButton} flex-1`} onClick={() => window.print()}>
@@ -454,6 +454,15 @@ export default function FinancePage() {
       <div className="mt-3 rounded-[22px] border border-line/70 bg-gradient-to-br from-surface-2 to-surface p-4">
         <div className="text-[11px] text-muted">تم التحصيل (إجمالي)</div>
         <div className="mt-1 text-2xl font-extrabold text-success">{egp(totals.paid)}</div>
+        <div className="mt-2 flex items-center justify-between rounded-xl bg-surface-2 px-3 py-2">
+          <span className="text-[11px] font-bold text-muted">الصافي</span>
+          <span className={`text-sm font-extrabold ${totals.due - totals.credit - expenses >= 0 ? "text-danger" : "text-success"}`} dir="ltr">
+            {egp(Math.abs(totals.due - totals.credit - expenses))}
+          </span>
+        </div>
+        <div className="mt-1 text-[10px] text-muted">
+          {totals.due - totals.credit - expenses >= 0 ? "مستحق للمدرسة على الطلبة بعد المصاريف" : "مدفوع زيادة من الطلبة بعد المصاريف"}
+        </div>
         {totals.credit > 0 ? (
           <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2 py-1 text-[11px] font-bold text-success">
             رصيد دائن عند الطلبة {egp(totals.credit)}
@@ -462,15 +471,15 @@ export default function FinancePage() {
         <div className="mt-4 grid grid-cols-3 divide-x divide-line/60 text-center">
           <div>
             <div className="text-sm font-extrabold text-danger">{egp(totals.due)}</div>
-            <div className="text-[10px] text-muted">المتبقي (إجمالي)</div>
+            <div className="text-[10px] text-muted">مستحقات {MONTHS[month]}</div>
           </div>
           <div>
             <div className="text-sm font-extrabold text-fg">{egp(totals.charged)}</div>
-            <div className="text-[10px] text-muted">إجمالي المطلوب</div>
+            <div className="text-[10px] text-muted">إجمالي المستحقات</div>
           </div>
           <div>
             <div className="text-sm font-extrabold text-warn">{egp(expenses)}</div>
-            <div className="text-[10px] text-muted">مصاريف {MONTHS[month]}</div>
+            <div className="text-[10px] text-muted">مصاريف المدرسة</div>
           </div>
         </div>
       </div>

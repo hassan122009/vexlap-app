@@ -43,6 +43,8 @@ export default function ExamsPage() {
   const [openExam, setOpenExam] = useState<ExamRow | null>(null);
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [scores, setScores] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState<Record<string, string>>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     const supabase = getSupabase();
@@ -141,6 +143,8 @@ export default function ExamsPage() {
       existing[mark.student_id] = String(Number(mark.score ?? 0));
     }
     setScores(existing);
+    setSaved(existing);
+    setFieldErrors({});
   }
 
   async function saveMarks() {
@@ -148,6 +152,7 @@ export default function ExamsPage() {
     if (!supabase || !openExam) return;
     const max = Number(openExam.max_score) || 100;
     const payload: { exam_id: string; student_id: string; score: number }[] = [];
+    const problems: Record<string, string> = {};
     for (const student of students) {
       const raw = scores[student.id];
       if (raw === undefined) continue;
@@ -155,15 +160,21 @@ export default function ExamsPage() {
       if (trimmed === "") continue;
       const value = Number(trimmed);
       if (!Number.isFinite(value)) {
-        setError(`الدرجة اللي كتبتها لـ${student.full_name} مش رقم.`);
-        return;
+        problems[student.id] = "مش رقم";
+        continue;
       }
       if (value < 0 || value > max) {
-        setError(`درجة ${student.full_name} لازم تكون بين 0 و ${max}.`);
-        return;
+        problems[student.id] = `من 0 لـ ${max}`;
+        continue;
       }
       payload.push({ exam_id: openExam.id, student_id: student.id, score: value });
     }
+    setFieldErrors(problems);
+    if (Object.keys(problems).length > 0) {
+      setError("فيه درجات برّه المدى. صحّحها في الخانة اللي عليها علامة، والباقي هيتحفظ معاها.");
+      return;
+    }
+    setError(null);
     if (payload.length === 0) {
       setError("اكتب درجة طالب واحد على الأقل.");
       return;
@@ -211,14 +222,14 @@ export default function ExamsPage() {
 
   const summary = useMemo(() => {
     if (!openExam) return null;
-    const values = Object.values(scores)
+    const values = Object.values(saved)
       .map((value) => Number(value))
-      .filter((value) => !Number.isNaN(value) && value > 0);
+      .filter((value) => !Number.isNaN(value) && value >= 0);
     if (values.length === 0) return null;
     const average = values.reduce((sum, value) => sum + value, 0) / values.length;
     const top = Math.max(...values);
     return { average, top, count: values.length };
-  }, [openExam, scores]);
+  }, [openExam, saved]);
 
   if (school.loading) {
     return (
@@ -367,15 +378,27 @@ export default function ExamsPage() {
                     <span className="min-w-0 flex-1 basis-0 truncate text-xs font-bold text-fg">
                       {student.full_name}
                     </span>
-                    <input
-                      className={`${inputClass} w-20 shrink-0 basis-20 text-center`}
-                      dir="ltr"
-                      inputMode="decimal"
-                      placeholder="—"
-                      value={scores[student.id] ?? ""}
-                      onChange={(event) => setScores({ ...scores, [student.id]: toLatinDigits(event.target.value) })}
-                    />
-                    <span className="text-[10px] text-muted">/ {openExam.max_score}</span>
+                    <div className="shrink-0 text-end">
+                      <input
+                        className={`${inputClass} w-20 basis-20 text-center ${fieldErrors[student.id] ? "border-danger ring-1 ring-danger/40" : ""}`}
+                        dir="ltr"
+                        inputMode="decimal"
+                        placeholder="—"
+                        value={scores[student.id] ?? ""}
+                        onChange={(event) => {
+                          const value = toLatinDigits(event.target.value);
+                          setScores({ ...scores, [student.id]: value });
+                          if (fieldErrors[student.id]) {
+                            const next = { ...fieldErrors };
+                            delete next[student.id];
+                            setFieldErrors(next);
+                          }
+                        }}
+                      />
+                      <span className={`mt-0.5 block text-[10px] ${fieldErrors[student.id] ? "font-bold text-danger" : "text-muted"}`}>
+                        {fieldErrors[student.id] ?? `/ ${openExam.max_score}`}
+                      </span>
+                    </div>
                   </li>
                 ))}
               </ul>

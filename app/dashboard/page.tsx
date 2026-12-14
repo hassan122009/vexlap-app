@@ -163,7 +163,7 @@ export default function DashboardPage() {
         ) : sessions.length === 0 ? (
           <EmptyState
             title="لا توجد حصص متبقية اليوم"
-            hint={`أضف حصة من الجدول أو افتح الحضور لـ${t.unit} موجودة.`}
+            hint={t.orgType === "school" ? "أضف حصة من الجدول أو افتح الحضور لفصل موجود." : "أضف حصة من الجدول أو افتح الحضور لمجموعة موجودة."}
             action={
               <Link href="/schedule" className={primaryButton}>
                 <Icon name="plus" className="h-4 w-4" />
