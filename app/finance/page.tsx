@@ -36,6 +36,10 @@ export default function FinancePage() {
   const [history, setHistory] = useState<
     { id: string; receipt_no: string | null; amount: number; method: string; paid_at: string }[]
   >([]);
+  const [ledgerFor, setLedgerFor] = useState<BalanceRow | null>(null);
+  const [ledger, setLedger] = useState<
+    { key: string; kind: "charge" | "payment"; label: string; amount: number; date: string; running: number }[]
+  >([]);
   const [receipt, setReceipt] = useState<
     { no: string; name: string; group: string; amount: number; method: string; date: string } | null
   >(null);
@@ -88,6 +92,63 @@ export default function FinancePage() {
       return true;
     });
   }, [rows, chip, search]);
+
+  async function openLedger(row: BalanceRow) {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setLedgerFor(row);
+    setLedger([]);
+    const [charges, payments] = await Promise.all([
+      supabase
+        .from("charges")
+        .select("id, kind, amount, period, note, created_at")
+        .eq("enrolment_id", row.enrolment_id)
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("payments")
+        .select("id, amount, method, receipt_no, paid_at")
+        .eq("enrolment_id", row.enrolment_id)
+        .order("paid_at", { ascending: true }),
+    ]);
+    if (charges.error || payments.error) {
+      setError((charges.error ?? payments.error)?.message ?? null);
+      return;
+    }
+    const CHARGES: Record<string, string> = {
+      lesson: "اشتراك",
+      book: "كتاب",
+      notes: "مذكرات",
+      exam: "امتحان",
+      other: "أخرى",
+    };
+    const rows: { key: string; kind: "charge" | "payment"; label: string; amount: number; date: string }[] = [];
+    for (const item of (charges.data ?? []) as { id: string; kind: string; amount: number | string; period: string | null; note: string | null; created_at: string }[]) {
+      rows.push({
+        key: `c-${item.id}`,
+        kind: "charge",
+        label: `${CHARGES[item.kind] ?? item.kind}${item.period ? ` · ${item.period}` : ""}`,
+        amount: Number(item.amount ?? 0),
+        date: item.created_at,
+      });
+    }
+    for (const item of (payments.data ?? []) as { id: string; amount: number | string; method: string; receipt_no: string | null; paid_at: string }[]) {
+      rows.push({
+        key: `p-${item.id}`,
+        kind: "payment",
+        label: `دفعة · ${METHOD_LABELS[item.method] ?? item.method}${item.receipt_no ? ` · #${item.receipt_no}` : ""}`,
+        amount: Number(item.amount ?? 0),
+        date: item.paid_at,
+      });
+    }
+    rows.sort((a, b) => a.date.localeCompare(b.date));
+    let running = 0;
+    setLedger(
+      rows.map((row) => {
+        running += row.kind === "charge" ? row.amount : -row.amount;
+        return { ...row, running };
+      }),
+    );
+  }
 
   async function openHistory(row: BalanceRow) {
     const supabase = getSupabase();
@@ -395,6 +456,13 @@ export default function FinancePage() {
                     >
                       الدفعات
                     </button>
+                    <button
+                      type="button"
+                      className="rounded-lg border border-line px-2 py-1 text-[10px] font-bold text-muted"
+                      onClick={() => openLedger(row)}
+                    >
+                      كشف
+                    </button>
                   </div>
                 </div>
               </li>
@@ -402,6 +470,41 @@ export default function FinancePage() {
           </ul>
         )}
       </div>
+
+      {ledgerFor ? (
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 print:hidden">
+          <div className="max-h-[80vh] w-full overflow-y-auto rounded-2xl border border-line bg-surface p-4">
+            <div className="flex items-center justify-between">
+              <div className="text-sm font-bold text-fg">كشف حساب {ledgerFor.student_name}</div>
+              <button type="button" className="text-xs font-bold text-muted" onClick={() => setLedgerFor(null)}>
+                إغلاق
+              </button>
+            </div>
+            <div className="mt-1 text-[11px] text-muted">{ledgerFor.group_name}</div>
+            {ledger.length === 0 ? (
+              <div className="mt-3 text-xs text-muted">مفيش حركات على الحساب.</div>
+            ) : (
+              <ul className="mt-3 space-y-1.5">
+                {ledger.map((row) => (
+                  <li key={row.key} className="flex items-center justify-between rounded-lg border border-line/60 bg-surface-2 px-2 py-1.5">
+                    <div className="min-w-0">
+                      <div className="truncate text-[11px] font-bold text-fg">{row.label}</div>
+                      <div className="text-[10px] text-muted">{formatArabicDate(row.date.slice(0, 10))}</div>
+                    </div>
+                    <div className="text-end">
+                      <div className={`text-[11px] font-bold ${row.kind === "charge" ? "text-danger" : "text-success"}`}>
+                        {row.kind === "charge" ? "+" : "−"}
+                        {egp(row.amount)}
+                      </div>
+                      <div className="text-[10px] text-muted">الرصيد {egp(row.running)}</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      ) : null}
 
       {historyFor ? (
         <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 print:hidden">
