@@ -620,7 +620,7 @@ export default function StudentsPage() {
                         <a
                           href={`https://wa.me/${(student.guardian_phone ?? "").replace(/[^0-9]/g, "").replace(/^0/, "2")}?text=${encodeURIComponent(
                             `السلام عليكم، ده كود متابعة ${student.full_name} على فيكس لاب: ${invite.code}
-افتح اللينك وسجّل بالكود: https://hassan122009.github.io/vexlap-app/join/`,
+افتح اللينك وسجّل بالكود: https://hassan122009.github.io/vexlap-app/join/?code=${invite.code}`,
                           )}`}
                           target="_blank"
                           rel="noreferrer"
