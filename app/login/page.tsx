@@ -109,7 +109,20 @@ export default function LoginPage() {
           </div>
         ) : null}
 
-        <p className="mt-5 text-sm text-muted">
+        <button
+          type="button"
+          onClick={sendReset}
+          disabled={busy}
+          className="mt-4 w-full text-xs font-bold text-accent"
+        >
+          نسيت كلمة السر؟
+        </button>
+        {resetSent ? (
+          <div className="mt-3">
+            <Notice tone="success">بعتنالك لينك تغيير كلمة السر على إيميلك.</Notice>
+          </div>
+        ) : null}
+        <p className="mt-4 text-sm text-muted">
           مفيش حساب؟{" "}
           <Link href="/onboarding" className="font-semibold text-accent">
             سجّل مدرستك
