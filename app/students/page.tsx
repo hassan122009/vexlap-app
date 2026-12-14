@@ -711,6 +711,9 @@ export default function StudentsPage() {
                       <div className="mt-1 break-all text-[11px] text-fg" dir="ltr">
                         {report.url}
                       </div>
+                      <div className="mt-2 text-[11px] text-muted" dir="ltr">
+                        {waNumber(student.guardian_phone) ? `wa.me/${waNumber(student.guardian_phone)}` : "مفيش رقم ولي أمر مسجل"}
+                      </div>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <a
                           href={`https://wa.me/${waNumber(student.guardian_phone)}?text=${encodeURIComponent(`تقرير ${student.full_name}: ${report.url}`)}`}
@@ -754,6 +757,9 @@ export default function StudentsPage() {
                       <div className="text-[11px] text-muted">كود دعوة ولي الأمر (صالح ٧ أيام، مرة واحدة)</div>
                       <div className="mt-1 text-lg font-extrabold tracking-widest text-fg" dir="ltr">
                         {invite.code}
+                      </div>
+                      <div className="mt-2 text-[11px] text-muted" dir="ltr">
+                        {waNumber(student.guardian_phone) ? `wa.me/${waNumber(student.guardian_phone)}` : "مفيش رقم ولي أمر مسجل"}
                       </div>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <a
