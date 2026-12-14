@@ -216,7 +216,7 @@ export default function SchedulePage() {
 
           {formOpen ? (
             <form onSubmit={addSession} className="mt-3 space-y-3 rounded-[22px] border border-line/70 bg-surface p-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label="المجموعة">
                   <select className={inputClass} value={groupId} onChange={(event) => setGroupId(event.target.value)}>
                     {groups.length === 0 ? <option value="">مفيش مجموعات</option> : null}
