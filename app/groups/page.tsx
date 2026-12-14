@@ -10,6 +10,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
 import { arabicError } from "@/lib/errors";
+import { studentsCount } from "@/lib/format";
 import { PLAN_LABELS, SCHOOL_GRADES, createGroup, egp, listGroups, type GroupSummary, type PaymentPlan } from "@/lib/groups";
 import { academicYearNow, toLatinDigits } from "@/lib/format";
 
@@ -320,6 +321,32 @@ export default function GroupsPage() {
                   <span className="text-[10px] text-muted">
                     {group.active ? "بتستقبل طلبة وحضور" : "موقوفة — مش هتظهر في الحضور"}
                   </span>
+                  <button
+                    type="button"
+                    className="text-[10px] font-bold text-accent"
+                    disabled={busy}
+                    onClick={async () => {
+                      const supabase = getSupabase();
+                      if (!supabase || !school.schoolId) return;
+                      setBusy(true);
+                      setFlash(null);
+                      const { data, error: rpcError } = await supabase.rpc("apply_class_fee", { p_class_id: group.group_id });
+                      setBusy(false);
+                      if (rpcError) {
+                        setError(arabicError(rpcError.message));
+                        return;
+                      }
+                      const n = Number(data ?? 0);
+                      setFlash(
+                        n === 0
+                          ? `مفيش طلبة في ${group.group_name} عشان السعر يتطبق عليهم.`
+                          : `اتظبط سعر ${studentsCount(n)} على ${egp(group.price)} في ${group.group_name}.`,
+                      );
+                      await reload();
+                    }}
+                  >
+                    طبّق السعر على الطلبة
+                  </button>
                   <button
                     type="button"
                     className={`rounded-lg border px-2 py-1 text-[10px] font-bold ${group.active ? "border-line text-muted" : "border-success/50 text-success"}`}

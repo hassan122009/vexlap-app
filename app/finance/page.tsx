@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
 import { Avatar, EmptyState, Field, Notice, SearchField, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
@@ -10,6 +10,8 @@ import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
 import { arabicError } from "@/lib/errors";
 import { egp, listBalances, type BalanceRow } from "@/lib/groups";
+import { canManage } from "@/lib/permissions";
+import { studentsCount } from "@/lib/format";
 import { formatArabicDate, toLatinDigits, waNumber } from "@/lib/format";
 
 const MONTHS = [
@@ -59,6 +61,9 @@ export default function FinancePage() {
   >(null);
 
   const [reloadKey, setReloadKey] = useState(0);
+  const [monthCharged, setMonthCharged] = useState(0);
+  const [monthPaid, setMonthPaid] = useState(0);
+  const autoRan = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -83,8 +88,19 @@ export default function FinancePage() {
     const year = new Date().getFullYear();
     const monthStart = new Date(year, month, 1).toISOString().slice(0, 10);
     const monthEnd = new Date(year, month + 1, 1).toISOString().slice(0, 10);
+    const period = `${year}-${String(month + 1).padStart(2, "0")}`;
     Promise.all([
       listBalances(supabase, school.schoolId),
+      supabase
+        .from("charges")
+        .select("amount")
+        .eq("school_id", school.schoolId)
+        .eq("period", period),
+      supabase
+        .from("payments")
+        .select("amount")
+        .eq("school_id", school.schoolId)
+        .eq("period", period),
       supabase
         .from("expenses")
         .select("amount, spent_at")
@@ -92,8 +108,14 @@ export default function FinancePage() {
         .gte("spent_at", monthStart)
         .lt("spent_at", monthEnd),
     ])
-      .then(([balances, expenseRows]) => {
+      .then(([balances, monthChargeRows, monthPaymentRows, expenseRows]) => {
         setRows(balances);
+        setMonthCharged(
+          ((monthChargeRows.data ?? []) as { amount: number | string }[]).reduce((sum, row) => sum + Number(row.amount ?? 0), 0),
+        );
+        setMonthPaid(
+          ((monthPaymentRows.data ?? []) as { amount: number | string }[]).reduce((sum, row) => sum + Number(row.amount ?? 0), 0),
+        );
         const total = ((expenseRows.data ?? []) as { amount: number | string }[]).reduce(
           (sum, row) => sum + Number(row.amount ?? 0),
           0,
@@ -104,6 +126,29 @@ export default function FinancePage() {
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, [school.schoolId, month, reloadKey]);
+
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId || school.loading) return;
+    if (!canManage(school)) return;
+    const year = new Date().getFullYear();
+    const period = `${year}-${String(month + 1).padStart(2, "0")}`;
+    const key = `${school.schoolId}:${period}`;
+    if (autoRan.current.has(key)) return;
+    autoRan.current.add(key);
+    const from = new Date(year, month, 1).toISOString().slice(0, 10);
+    const to = new Date(year, month + 1, 0).toISOString().slice(0, 10);
+    supabase
+      .rpc("run_charges", { p_school_id: school.schoolId, p_from: from, p_to: to, p_period: period })
+      .then(({ data, error: rpcError }) => {
+        if (rpcError) return;
+        const made = Number(data ?? 0);
+        if (made > 0) {
+          setMessage(`اتولدت مستحقات ${MONTHS[month]} لـ ${studentsCount(made)}.`);
+          setReloadKey((value) => value + 1);
+        }
+      });
+  }, [school, month]);
 
   const totals = useMemo(() => {
     const charged = rows.reduce((sum, row) => sum + row.charged, 0);
@@ -531,6 +576,20 @@ export default function FinancePage() {
             رصيد دائن عند الطلبة {egp(totals.credit)}
           </div>
         ) : null}
+        <div className="mt-3 rounded-xl bg-surface-2 px-3 py-2">
+          <div className="text-[11px] font-bold text-muted">مستحقات {MONTHS[month]}</div>
+          <div className="mt-1 flex items-center justify-between text-[11px]">
+            <span className="text-fg">
+              متوقع <span className="font-extrabold">{egp(monthCharged)}</span>
+            </span>
+            <span className="text-success">
+              اتحصل <span className="font-extrabold">{egp(monthPaid)}</span>
+            </span>
+            <span className={monthCharged - monthPaid > 0 ? "text-danger" : "text-success"}>
+              الباقي <span className="font-extrabold">{egp(Math.max(monthCharged - monthPaid, 0))}</span>
+            </span>
+          </div>
+        </div>
         <div className="mt-4 grid grid-cols-3 divide-x divide-line/60 text-center">
           <div>
             <div className="text-sm font-extrabold text-danger">{egp(totals.due)}</div>
