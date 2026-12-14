@@ -64,6 +64,7 @@ export default function StudentsPage() {
   const [dupWarning, setDupWarning] = useState<string | null>(null);
   const [linkedStudents, setLinkedStudents] = useState<Set<string>>(new Set());
   const [invite, setInvite] = useState<{ studentId: string; code: string } | null>(null);
+  const [guardianPin, setGuardianPin] = useState<{ studentId: string; pin: string } | null>(null);
   const [report, setReport] = useState<{ studentId: string; url: string } | null>(null);
   const [detail, setDetail] = useState<{ student: Student } | null>(null);
   const [detailRows, setDetailRows] = useState<
@@ -318,6 +319,24 @@ export default function StudentsPage() {
     }
     const base = `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/report/`;
     setReport({ studentId: student.id, url: `${base}?token=${data}` });
+  }
+
+  async function makeGuardianPin(student: Student) {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    const ok = window.confirm(
+      `هيتعمل رقم سري جديد لولي أمر ${student.full_name}، والرقم القديم والجلسات المفتوحة بيه هتبطل. نكمل؟`,
+    );
+    if (!ok) return;
+    setBusy(true);
+    setError(null);
+    const { data, error: rpcError } = await supabase.rpc("set_guardian_pin", { p_student_id: student.id });
+    setBusy(false);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    setGuardianPin({ studentId: student.id, pin: String(data ?? "") });
   }
 
   async function makeInvite(student: Student) {
@@ -738,6 +757,14 @@ export default function StudentsPage() {
                     >
                       كود ولي الأمر
                     </button>
+                    <button
+                      type="button"
+                      className="rounded-xl border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-accent"
+                      onClick={() => makeGuardianPin(student)}
+                      disabled={busy}
+                    >
+                      رقم ولي الأمر
+                    </button>
                   </div>
                   {report && report.studentId === student.id ? (
                     <div className="mt-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2">
@@ -780,6 +807,34 @@ export default function StudentsPage() {
                           type="button"
                           className="rounded-xl border border-line px-3 py-1.5 text-[11px] font-bold text-muted"
                           onClick={() => setReport(null)}
+                        >
+                          إغلاق
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                  {guardianPin && guardianPin.studentId === student.id ? (
+                    <div className="mt-2 rounded-xl border border-success/40 bg-success/10 px-3 py-2">
+                      <div className="text-[11px] text-muted">الرقم السري لولي الأمر (٦ أرقام، بيتغير لو عملت واحد جديد)</div>
+                      <div className="mt-1 text-lg font-extrabold tracking-[0.3em] text-fg" dir="ltr">
+                        {guardianPin.pin}
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <a
+                          href={`https://wa.me/${waNumber(student.guardian_phone)}?text=${encodeURIComponent(
+                            `السلام عليكم، ده كود متابعة ${student.full_name} على فيكس لاب: كود الطالب ${student.student_code} والرقم السري ${guardianPin.pin}
+افتح اللينك: https://hassan122009.github.io/vexlap-app/family/`,
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-xl bg-accent px-3 py-1.5 text-[11px] font-bold text-white"
+                        >
+                          ابعت على واتساب
+                        </a>
+                        <button
+                          type="button"
+                          className="rounded-xl border border-line px-3 py-1.5 text-[11px] font-bold text-muted"
+                          onClick={() => setGuardianPin(null)}
                         >
                           إغلاق
                         </button>

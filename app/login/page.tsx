@@ -122,6 +122,12 @@ export default function LoginPage() {
             <Notice tone="success">بعتنالك لينك تغيير كلمة السر على إيميلك.</Notice>
           </div>
         ) : null}
+        <Link
+          href="/family"
+          className="mt-4 block w-full rounded-xl border border-line px-4 py-2 text-center text-xs font-bold text-fg"
+        >
+          دخول ولي الأمر — كود الطالب والرقم السري
+        </Link>
         <p className="mt-4 text-sm text-muted">
           مفيش حساب؟{" "}
           <Link href="/onboarding" className="font-semibold text-accent">
