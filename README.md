@@ -80,6 +80,31 @@ school's rows.
 | `mark_attendance_bulk(session_id, records jsonb)` | attendance save + card scan |
 | `session_summary(school_id, date)` | dashboard, today |
 
+## Verifying against a real project
+
+The browser-safe key cannot create tables, so the schema goes in through the
+Management API with a personal access token (`sbp_...`), or by hand in the SQL
+editor:
+
+```bash
+SUPABASE_PAT=sbp_xxx SUPABASE_PROJECT_REF=yourref ./scripts/supabase-sql.sh supabase/schema.sql
+SUPABASE_PAT=sbp_xxx SUPABASE_PROJECT_REF=yourref ./scripts/supabase-sql.sh supabase/0002_functions.sql
+```
+
+Then prove the row level security actually isolates schools:
+
+```bash
+SUPABASE_URL=https://yourref.supabase.co SUPABASE_ANON_KEY=sb_publishable_xxx SUPABASE_PAT=sbp_xxx SUPABASE_PROJECT_REF=yourref node scripts/verify-rls.mjs
+```
+
+It signs up two throwaway users, gives each a school, adds a class, two
+students, an attendance session and two marks for school A, then asserts that
+school B sees only its own school, reads zero students and zero attendance
+rows, cannot insert into school A, and that session_summary refuses another
+school id. Every request runs as a real user with the browser-safe key, never
+with the service key. If the project requires email confirmation, the two test
+users are confirmed through the Management API so the test can still run.
+
 ## Not built yet
 
 - Guardian notifications (`notifications` table exists, nothing sends).

@@ -34,6 +34,23 @@ function newClient() {
   });
 }
 
+// When the project requires email confirmation (mailer_autoconfirm is false),
+// a sign-up returns no session. With a Management API token we can confirm the
+// throwaway test user ourselves and sign in properly, which keeps the RLS test
+// honest: every request still runs as that user with the browser-safe key.
+async function confirmTestUser(email) {
+  const pat = process.env.SUPABASE_PAT;
+  const ref = process.env.SUPABASE_PROJECT_REF;
+  if (!pat || !ref) return false;
+  const query = `update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()), confirmed_at = coalesce(confirmed_at, now()) where email = '${email.replace(/'/g, "''")}'`;
+  const response = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${pat}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ query }),
+  });
+  return response.ok;
+}
+
 async function signUpUser(label) {
   const client = newClient();
   const email = `vexlap-verify-${label}-${stamp}@example.com`;
@@ -44,18 +61,29 @@ async function signUpUser(label) {
     options: { data: { full_name: `Verify ${label}` } },
   });
   if (error) throw new Error(`signUp ${label}: ${error.message}`);
-  if (!data.session) {
+  if (data.session) {
+    return { client, email, password, userId: data.user?.id, confirmed: false };
+  }
+  const confirmed = await confirmTestUser(email);
+  if (!confirmed) {
     throw new Error(
-      "EMAIL_CONFIRMATION_ON: sign-up returned no session. Turn off Authentication -> Email -> Confirm email, or use the service role key to create confirmed users.",
+      "EMAIL_CONFIRMATION_ON: sign-up returned no session and no SUPABASE_PAT/SUPABASE_PROJECT_REF was available to confirm the test user. Nothing was tested.",
     );
   }
-  return { client, email, password, userId: data.user?.id };
+  const { data: signIn, error: signInError } = await client.auth.signInWithPassword({ email, password });
+  if (signInError || !signIn?.session) {
+    throw new Error(`sign-in after confirming the test user failed: ${signInError?.message ?? "no session"}`);
+  }
+  return { client, email, password, userId: signIn.user?.id, confirmed: true };
 }
 
 async function main() {
   const a = await signUpUser("a");
   const b = await signUpUser("b");
   check("two test users signed in", Boolean(a.userId && b.userId));
+  if (a.confirmed || b.confirmed) {
+    console.log("note  email confirmation was on, so the throwaway test users were confirmed through the Management API");
+  }
 
   // ---------- school A ----------
   const { data: schoolA, error: schoolAError } = await a.client.rpc("create_school_with_owner", {
