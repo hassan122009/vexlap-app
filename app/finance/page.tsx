@@ -31,6 +31,10 @@ export default function FinancePage() {
   const [payAmount, setPayAmount] = useState("");
   const [payMethod, setPayMethod] = useState("cash");
   const [payNote, setPayNote] = useState("");
+  const [historyFor, setHistoryFor] = useState<BalanceRow | null>(null);
+  const [history, setHistory] = useState<
+    { id: string; receipt_no: string | null; amount: number; method: string; paid_at: string }[]
+  >([]);
   const [receipt, setReceipt] = useState<
     { no: string; name: string; group: string; amount: number; method: string; date: string } | null
   >(null);
@@ -83,6 +87,33 @@ export default function FinancePage() {
       return true;
     });
   }, [rows, chip, search]);
+
+  async function openHistory(row: BalanceRow) {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setHistoryFor(row);
+    setHistory([]);
+    const { data, error: readError } = await supabase
+      .from("payments")
+      .select("id, receipt_no, amount, method, paid_at")
+      .eq("enrolment_id", row.enrolment_id)
+      .order("paid_at", { ascending: false });
+    if (readError) {
+      setError(readError.message);
+      return;
+    }
+    setHistory(
+      ((data ?? []) as { id: string; receipt_no: string | null; amount: number | string; method: string; paid_at: string }[]).map(
+        (item) => ({
+          id: item.id,
+          receipt_no: item.receipt_no,
+          amount: Number(item.amount ?? 0),
+          method: item.method,
+          paid_at: item.paid_at,
+        }),
+      ),
+    );
+  }
 
   async function recordPayment(event: React.FormEvent) {
     event.preventDefault();
@@ -350,22 +381,79 @@ export default function FinancePage() {
                   <div className={`text-sm font-extrabold ${row.balance > 0 ? "text-danger" : row.balance < 0 ? "text-success" : "text-muted"}`}>
                     {egp(Math.abs(row.balance))}
                   </div>
-                  <button
-                    type="button"
-                    className="mt-1 rounded-lg border border-accent/40 px-2 py-1 text-[10px] font-bold text-accent"
-                    onClick={() => {
-                      setPaying(row);
-                      setPayAmount(row.balance > 0 ? String(row.balance) : "");
-                    }}
-                  >
-                    سجّل دفعة
-                  </button>
+                  <div className="mt-1 flex gap-1">
+                    <button
+                      type="button"
+                      className="rounded-lg border border-accent/40 px-2 py-1 text-[10px] font-bold text-accent"
+                      onClick={() => {
+                        setPaying(row);
+                        setPayAmount(row.balance > 0 ? String(row.balance) : "");
+                      }}
+                    >
+                      سجّل دفعة
+                    </button>
+                    <button
+                      type="button"
+                      className="rounded-lg border border-line px-2 py-1 text-[10px] font-bold text-muted"
+                      onClick={() => openHistory(row)}
+                    >
+                      الدفعات
+                    </button>
+                  </div>
                 </div>
               </li>
             ))}
           </ul>
         )}
       </div>
+
+      {historyFor ? (
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 print:hidden">
+          <div className="w-full rounded-2xl border border-line bg-surface p-4">
+            <div className="flex items-center justify-between">
+              <div className="text-sm font-bold text-fg">دفعات {historyFor.student_name}</div>
+              <button type="button" className="text-xs font-bold text-muted" onClick={() => setHistoryFor(null)}>
+                إغلاق
+              </button>
+            </div>
+            {history.length === 0 ? (
+              <div className="mt-3 text-xs text-muted">مفيش دفعات مسجلة.</div>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {history.map((item) => (
+                  <li key={item.id} className="flex items-center justify-between rounded-xl border border-line bg-surface-2 px-3 py-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-fg" dir="ltr">
+                        #{item.receipt_no ?? "—"} · {item.amount} ج.م
+                      </div>
+                      <div className="text-[10px] text-muted">
+                        {new Date(item.paid_at).toLocaleDateString("en-GB")} · {METHOD_LABELS[item.method] ?? item.method}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="rounded-lg border border-accent/40 px-2 py-1 text-[10px] font-bold text-accent"
+                      onClick={() => {
+                        setReceipt({
+                          no: item.receipt_no ?? "—",
+                          name: historyFor.student_name,
+                          group: historyFor.group_name,
+                          amount: item.amount,
+                          method: item.method,
+                          date: item.paid_at,
+                        });
+                        setHistoryFor(null);
+                      }}
+                    >
+                      الإيصال
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      ) : null}
 
       {paying ? (
         <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 print:hidden">
