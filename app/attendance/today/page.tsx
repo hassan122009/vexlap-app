@@ -57,7 +57,7 @@ export default function TodayPage() {
 
       {error ? <Notice tone="error">{error}</Notice> : null}
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+      <div className="mb-5 grid grid-cols-3 gap-3">
         <StatCard label="حاضر" value={present} tone="emerald" />
         <StatCard label="غايب" value={absent} tone="rose" />
         <StatCard label="متأخر" value={late} tone="amber" />

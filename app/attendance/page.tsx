@@ -290,7 +290,7 @@ export default function AttendancePage() {
         <EmptyState title="الفصل مفيش فيه طلبة" hint="ضيف الطلبة من صفحة الطلبة الأول." />
       ) : (
         <>
-          <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
             {STATUS_ORDER.map((status) => (
               <div key={status} className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
                 <div className="text-xs text-slate-500">{STATUS_LABELS[status]}</div>

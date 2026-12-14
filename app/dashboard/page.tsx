@@ -61,7 +61,7 @@ export default function DashboardPage() {
         <p className="mt-1 text-sm text-slate-500">{today ? formatArabicDate(today) : ""}</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="فصول" value={rows.length} tone="indigo" />
         <StatCard label="طلبة" value={totalStudents} />
         <StatCard label="حاضر النهاردة" value={present} tone="emerald" />
