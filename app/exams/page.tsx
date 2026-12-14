@@ -7,7 +7,7 @@ import SetupNotice from "@/components/SetupNotice";
 import { Card, EmptyState, Field, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
-import { termsFor } from "@/lib/org";
+import { ar, termsFor } from "@/lib/org";
 import { formatArabicDate, toLatinDigits, todayISO } from "@/lib/format";
 
 interface ExamRow {
@@ -308,7 +308,7 @@ export default function ExamsPage() {
                       <div className="text-sm font-extrabold text-accent">
                         {exam.average === null ? "—" : Math.round(exam.average * 10) / 10}
                       </div>
-                      <div className="text-[10px] text-muted">متوسط · {exam.marks} طالب</div>
+                      <div className="text-[10px] text-muted">متوسط · {ar(exam.marks)} طالب</div>
                     </div>
                   </div>
                 </button>

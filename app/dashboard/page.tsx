@@ -8,7 +8,7 @@ import { EmptyState, Spinner, primaryButton } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
-import { termsFor } from "@/lib/org";
+import { ar, termsFor } from "@/lib/org";
 import { listGroups, listSessionsForDay, type DaySession, type GroupSummary } from "@/lib/groups";
 import { formatArabicDate, todayISO, waNumber } from "@/lib/format";
 
@@ -153,7 +153,7 @@ export default function DashboardPage() {
           </div>
         </div>
         <p className="mb-3 text-[11px] text-muted">
-          {today ? formatArabicDate(today) : ""} · {t.count(groups.length)} · {students} طالب
+          {today ? formatArabicDate(today) : ""} · {t.count(groups.length)} · {ar(students)} طالب
         </p>
 
         {error ? <p className="mb-3 rounded-2xl bg-danger/10 px-3 py-2 text-xs text-danger">{error}</p> : null}

@@ -16,7 +16,7 @@ import {
 } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
-import { termsFor } from "@/lib/org";
+import { ar, termsFor } from "@/lib/org";
 import { formatArabicDate, waNumber } from "@/lib/format";
 import { listClasses, listStudents } from "@/lib/data";
 import { parseStudentsCsv } from "@/lib/csv";
@@ -392,8 +392,8 @@ export default function StudentsPage() {
     setBusy(false);
     setMessage(
       skipped > 0
-        ? `اتضاف ${inserted} طالب. ${skipped} صف اتخطى لأن ${t.unit} بتاعه مش موجود.`
-        : `اتضاف ${inserted} طالب من الملف.`,
+        ? `اتضاف ${ar(inserted)} طالب. ${ar(skipped)} صف اتخطى لأن ${t.unit} بتاعه مش موجود.`
+        : `اتضاف ${ar(inserted)} طالب من الملف.`,
     );
     if (fileInput.current) fileInput.current.value = "";
     await reload();
@@ -417,7 +417,7 @@ export default function StudentsPage() {
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
       <div className="flex items-center justify-between">
-        <SectionTitle hint={`${students.length} طالب`}>الطلبة</SectionTitle>
+        <SectionTitle hint={`${ar(students.length)} طالب`}>الطلبة</SectionTitle>
         <a href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/guardians/"} className="text-xs font-bold text-accent">
           أولياء الأمور
         </a>
