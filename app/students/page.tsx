@@ -205,14 +205,16 @@ export default function StudentsPage() {
       setError(
         insertError.code === "23505" && typedCode
           ? `الكود ${baseCode} مستخدم بالفعل في ${t.orgDef}. غيّره، أو سيب خانة الكود فاضية وأنا أولّد واحد.`
-          : insertError.message,
+          : arabicError(insertError.message),
       );
       return;
     }
     setDupWarning(null);
     dupConfirmed.current = false;
+    const addedName = draft.full_name.trim();
     setDraft({ ...EMPTY_DRAFT, class_id: draft.class_id });
     await reload();
+    setMessage(`اتضاف ${addedName} — تقدر تسجله حاضر من صفحة الحضور.`);
   }
 
   function startEdit(student: Student) {
@@ -251,12 +253,13 @@ export default function StudentsPage() {
       setError(
         updateError.code === "23505"
           ? `الكود ${editDraft.student_code.trim()} مستخدم بالفعل لطالب تاني في ${t.orgDef}.`
-          : updateError.message,
+          : arabicError(updateError.message),
       );
       return;
     }
     setEditingId(null);
     await reload();
+    setMessage("التعديلات اتحفظت.");
   }
 
   async function openDetail(student: Student) {
@@ -406,7 +409,7 @@ export default function StudentsPage() {
       const chunk = usable.slice(index, index + 100);
       const { error: insertError } = await supabase.from("students").insert(chunk);
       if (insertError) {
-        setError(insertError.message);
+        setError(arabicError(insertError.message));
         break;
       }
       inserted += chunk.length;

@@ -8,6 +8,7 @@ import { Card, EmptyState, Field, Notice, Spinner, ghostButton, inputClass, prim
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { ar, termsFor } from "@/lib/org";
+import { arabicError } from "@/lib/errors";
 import { formatArabicDate, toLatinDigits, todayISO } from "@/lib/format";
 
 interface ExamRow {
@@ -34,6 +35,7 @@ export default function ExamsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
   const [groupId, setGroupId] = useState("");
   const [title, setTitle] = useState("");
@@ -60,7 +62,7 @@ export default function ExamsPage() {
       supabase.from("exam_marks").select("exam_id, score"),
     ]);
     if (groupRows.error || examRows.error || markRows.error) {
-      setError((groupRows.error ?? examRows.error ?? markRows.error)?.message ?? null);
+      setError(arabicError((groupRows.error ?? examRows.error ?? markRows.error)?.message ?? null));
       setLoading(false);
       return;
     }
@@ -117,11 +119,13 @@ export default function ExamsPage() {
     });
     setBusy(false);
     if (insertError) {
-      setError(insertError.message);
+      setError(arabicError(insertError.message));
       return;
     }
+    const created = title.trim();
     setTitle("");
     await load();
+    setMessage(`اتضاف امتحان "${created}" — سجّل الدرجات من تحته.`);
   }
 
   async function openMarks(exam: ExamRow) {
@@ -134,7 +138,7 @@ export default function ExamsPage() {
       supabase.from("exam_marks").select("student_id, score").eq("exam_id", exam.id),
     ]);
     if (studentRows.error) {
-      setError(studentRows.error.message);
+      setError(arabicError(studentRows.error.message));
       return;
     }
     setStudents((studentRows.data ?? []) as StudentRow[]);
@@ -185,7 +189,7 @@ export default function ExamsPage() {
       .upsert(payload, { onConflict: "exam_id,student_id" });
     if (upsertError) {
       setBusy(false);
-      setError(upsertError.message);
+      setError(arabicError(upsertError.message));
       return;
     }
     // A saved sheet has to show its marks when it is opened again.
@@ -202,6 +206,7 @@ export default function ExamsPage() {
     }
     setOpenExam(null);
     await load();
+    setMessage("الدرجات اتحفظت.");
   }
 
   async function deleteExam(exam: ExamRow) {
@@ -255,6 +260,11 @@ export default function ExamsPage() {
       {error ? (
         <div className="mb-3">
           <Notice tone="error">{error}</Notice>
+        </div>
+      ) : null}
+      {message ? (
+        <div className="mt-2">
+          <Notice tone="success">{message}</Notice>
         </div>
       ) : null}
 

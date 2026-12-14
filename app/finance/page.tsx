@@ -8,8 +8,9 @@ import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
+import { arabicError } from "@/lib/errors";
 import { egp, listBalances, type BalanceRow } from "@/lib/groups";
-import { formatArabicDate, toLatinDigits } from "@/lib/format";
+import { formatArabicDate, toLatinDigits, waNumber } from "@/lib/format";
 
 const MONTHS = [
   "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
@@ -23,9 +24,18 @@ export default function FinancePage() {
   const t = termsFor(school.orgType);
   const isSchool = t.orgType === "school";
   const [rows, setRows] = useState<BalanceRow[]>([]);
+
+  const owing = useMemo(() => {
+    const owingRows = rows.filter((row) => row.balance > 0);
+    return { count: owingRows.length, total: owingRows.reduce((sum, row) => sum + row.balance, 0) };
+  }, [rows]);
   const [expenses, setExpenses] = useState(0);
   const [month, setMonth] = useState(() => new Date().getMonth());
-  const [chip, setChip] = useState<Chip>("all");
+  const [chip, setChip] = useState<Chip>(() => {
+    if (typeof window === "undefined") return "all";
+    return new URLSearchParams(window.location.search).get("chip") === "due" ? "due" : "all";
+  });
+  const [phones, setPhones] = useState<Record<string, string | null>>({});
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +58,22 @@ export default function FinancePage() {
   >(null);
 
   const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId) return;
+    supabase
+      .from("students")
+      .select("id, guardian_phone")
+      .eq("school_id", school.schoolId)
+      .then(({ data }) => {
+        const map: Record<string, string | null> = {};
+        for (const row of (data ?? []) as { id: string; guardian_phone: string | null }[]) {
+          map[row.id] = row.guardian_phone;
+        }
+        setPhones(map);
+      });
+  }, [school.schoolId]);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -86,6 +112,14 @@ export default function FinancePage() {
     return { charged, paid, due, credit };
   }, [rows]);
 
+  function reminderHref(row: BalanceRow): string | null {
+    const phone = waNumber(phones[row.student_id]);
+    if (!phone) return null;
+    const groupPhrase = row.group_name.trim().startsWith(t.unit) ? row.group_name.trim() : `${t.unitTo} ${row.group_name}`;
+    const text = `السلام عليكم، مع حضرتك ${school.schoolName ?? ""}. متبقي على ${row.student_name} ${egp(row.balance)} ${groupPhrase} عن شهر ${MONTHS[month]}. لو تحب نبعت تفاصيل الحساب أو تحدد ميعاد، أنا تحت أمرك.`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  }
+
   const visible = useMemo(() => {
     const term = search.trim();
     return rows.filter((row) => {
@@ -114,7 +148,7 @@ export default function FinancePage() {
     });
     setBusy(false);
     if (rpcError) {
-      setError(rpcError.message);
+      setError(arabicError(rpcError.message));
       return;
     }
     const row = ((data ?? []) as { balance_after?: number }[])[0];
@@ -232,7 +266,7 @@ export default function FinancePage() {
       .single();
     setBusy(false);
     if (insertError) {
-      setError(insertError.message);
+      setError(arabicError(insertError.message));
       return;
     }
     const saved = data as { receipt_no?: string; amount?: number; paid_at?: string };
@@ -430,7 +464,7 @@ export default function FinancePage() {
             });
             setBusy(false);
             if (rpcError) {
-              setError(rpcError.message);
+              setError(arabicError(rpcError.message));
               return;
             }
             const made = Number(data ?? 0);
@@ -530,6 +564,21 @@ export default function FinancePage() {
         </div>
       ) : null}
 
+      {owing.count > 0 ? (
+        <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-danger/40 bg-danger/10 px-3 py-2">
+          <span className="text-[11px] font-bold text-danger">
+            {owing.count} طلبة عليهم متأخرات بإجمالي {egp(owing.total)}
+          </span>
+          <button
+            type="button"
+            className={`rounded-lg border border-danger/40 px-2 py-1 text-[10px] font-bold text-danger ${chip === "due" ? "bg-danger/15" : ""}`}
+            onClick={() => setChip(chip === "due" ? "all" : "due")}
+          >
+            {chip === "due" ? "اعرض الكل" : "اعرضهم"}
+          </button>
+        </div>
+      ) : null}
+
       <div className="mt-3">
         {loading ? (
           <Spinner />
@@ -559,6 +608,20 @@ export default function FinancePage() {
                     ) : null}
                   </div>
                   <div className="truncate text-[11px] text-muted">{row.group_name}</div>
+                  {row.balance > 0 ? (
+                    reminderHref(row) ? (
+                      <a
+                        href={reminderHref(row) as string}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-1 inline-flex items-center gap-1 rounded-lg border border-success/50 bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success"
+                      >
+                        واتساب تذكير
+                      </a>
+                    ) : (
+                      <div className="mt-1 text-[10px] text-muted">مفيش رقم ولي أمر</div>
+                    )
+                  ) : null}
                 </div>
                 <div className="text-end">
                   <div className={`text-sm font-extrabold ${row.balance > 0 ? "text-danger" : row.balance < 0 ? "text-success" : "text-muted"}`}>

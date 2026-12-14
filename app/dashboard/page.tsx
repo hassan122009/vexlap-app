@@ -18,6 +18,7 @@ const QUICK = [
   { label: "حصة جديدة", icon: "calendarPlus", href: "/schedule" },
   { label: "التقارير", icon: "chart", href: "/attendance/today" },
   { label: "تقارير أولياء الأمور", icon: "guardians", href: "/students" },
+  { label: "طلاب عليهم متأخرات", icon: "wallet", href: "/finance/?chip=due" },
 ];
 
 function formatTime(iso: string): string {
@@ -85,7 +86,7 @@ export default function DashboardPage() {
     <AppShell schoolName={school.schoolName} role={school.role}>
       <section>
         <h2 className="mb-3 text-sm font-bold text-muted">إجراءات سريعة</h2>
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {QUICK.map((action) => (
             <Link
               key={action.label}
