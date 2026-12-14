@@ -141,7 +141,21 @@ export default function AppShell({
                   </div>
                 </div>
               ) : null}
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a
+                  href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/staff/`}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-fg"
+                >
+                  الموظفون
+                </a>
+                <a
+                  href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/guardians/`}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-fg"
+                >
+                  أولياء الأمور
+                </a>
+              </div>
+              <div className="mt-2 flex gap-2">
                 <button
                   type="button"
                   onClick={signOut}

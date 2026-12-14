@@ -712,6 +712,25 @@ export default function StudentsPage() {
                         </a>
                         <button
                           type="button"
+                          className="rounded-xl border border-danger/50 px-3 py-1.5 text-[11px] font-bold text-danger"
+                          onClick={async () => {
+                            const supabase = getSupabase();
+                            if (!supabase) return;
+                            const { error: rpcError } = await supabase.rpc("revoke_report_link", {
+                              p_student_id: student.id,
+                            });
+                            if (rpcError) {
+                              setError(rpcError.message);
+                              return;
+                            }
+                            setReport(null);
+                            setMessage("اتلغى لينك التقرير.");
+                          }}
+                        >
+                          إلغاء اللينك
+                        </button>
+                        <button
+                          type="button"
                           className="rounded-xl border border-line px-3 py-1.5 text-[11px] font-bold text-muted"
                           onClick={() => setReport(null)}
                         >
