@@ -9,7 +9,7 @@ import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
-import { PLAN_LABELS, createGroup, egp, listGroups, type GroupSummary, type PaymentPlan } from "@/lib/groups";
+import { PLAN_LABELS, SCHOOL_GRADES, createGroup, egp, listGroups, type GroupSummary, type PaymentPlan } from "@/lib/groups";
 import { academicYearNow, toLatinDigits } from "@/lib/format";
 
 export default function GroupsPage() {
@@ -71,9 +71,7 @@ export default function GroupsPage() {
     if (!supabase || !school.schoolId) return;
     setBusy(true);
     try {
-      const groupName = isSchool
-        ? `${grade} - ${section}${subject.trim() ? ` (${subject.trim()})` : ""}`
-        : name.trim();
+      const groupName = isSchool ? `${grade} - ${section}` : name.trim();
       await createGroup(supabase, {
         schoolId: school.schoolId,
         name: groupName,
@@ -168,7 +166,7 @@ export default function GroupsPage() {
               <>
                 <Field label="الصف">
                   <select className={inputClass} value={grade} onChange={(event) => setGrade(event.target.value)}>
-                    {["الصف الأول الثانوي", "الصف الثاني الثانوي", "الصف الثالث الثانوي", "الصف الأول الإعدادي", "الصف الثاني الإعدادي", "الصف الثالث الإعدادي"].map((option) => (
+                    {SCHOOL_GRADES.map((option) => (
                       <option key={option} value={option}>
                         {option}
                       </option>
@@ -184,7 +182,7 @@ export default function GroupsPage() {
                     ))}
                   </select>
                 </Field>
-                <Field label="المادة (اختياري)" hint="لو الفصل لمادة واحدة.">
+                <Field label="المادة (اختياري)" hint="اسم المادة لو الفصل لمادة واحدة، مش جزء من اسم الفصل.">
                   <input className={inputClass} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="كيمياء" />
                 </Field>
               </>

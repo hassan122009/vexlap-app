@@ -1,5 +1,26 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+/** Egyptian school ladder, KG through technical secondary. */
+export const SCHOOL_GRADES: string[] = [
+  "KG1 - رياض أطفال ١",
+  "KG2 - رياض أطفال ٢",
+  "الصف الأول الابتدائي",
+  "الصف الثاني الابتدائي",
+  "الصف الثالث الابتدائي",
+  "الصف الرابع الابتدائي",
+  "الصف الخامس الابتدائي",
+  "الصف السادس الابتدائي",
+  "الصف الأول الإعدادي",
+  "الصف الثاني الإعدادي",
+  "الصف الثالث الإعدادي",
+  "الصف الأول الثانوي",
+  "الصف الثاني الثانوي",
+  "الصف الثالث الثانوي",
+  "الصف الأول الفني",
+  "الصف الثاني الفني",
+  "الصف الثالث الفني",
+];
+
 export type PaymentPlan = "monthly" | "per_session" | "prepaid" | "postpaid";
 
 export const PLAN_LABELS: Record<PaymentPlan, string> = {

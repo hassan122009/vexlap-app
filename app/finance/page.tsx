@@ -81,7 +81,8 @@ export default function FinancePage() {
     const charged = rows.reduce((sum, row) => sum + row.charged, 0);
     const paid = rows.reduce((sum, row) => sum + row.paid, 0);
     const due = rows.reduce((sum, row) => sum + Math.max(row.balance, 0), 0);
-    return { charged, paid, due };
+    const credit = rows.reduce((sum, row) => sum + Math.max(-row.balance, 0), 0);
+    return { charged, paid, due, credit };
   }, [rows]);
 
   const visible = useMemo(() => {
@@ -215,6 +216,10 @@ export default function FinancePage() {
       method: payMethod,
       date: saved.paid_at ?? new Date().toISOString(),
     });
+    const over = amount - paying.balance;
+    if (over > 0.001) {
+      setMessage(`اتسجلت الدفعة. ${egp(over)} زيادة عن المتبقي، محفوظة رصيد دائن للطالب.`);
+    }
     setPaying(null);
     setPayAmount("");
     setPayNote("");
@@ -337,16 +342,12 @@ export default function FinancePage() {
             const period = `${year}-${String(month + 1).padStart(2, "0")}`;
             const from = new Date(year, month, 1).toISOString().slice(0, 10);
             const to = new Date(year, month + 1, 0).toISOString().slice(0, 10);
-            const { data, error: rpcError } = isSchool
-              ? await supabase.rpc("run_session_charges", {
-                  p_school_id: school.schoolId,
-                  p_from: from,
-                  p_to: to,
-                })
-              : await supabase.rpc("run_monthly_charges", {
-                  p_school_id: school.schoolId,
-                  p_period: period,
-                });
+            const { data, error: rpcError } = await supabase.rpc("run_charges", {
+              p_school_id: school.schoolId,
+              p_from: from,
+              p_to: to,
+              p_period: period,
+            });
             setBusy(false);
             if (rpcError) {
               setError(rpcError.message);
@@ -383,6 +384,11 @@ export default function FinancePage() {
       <div className="mt-3 rounded-[22px] border border-line/70 bg-gradient-to-br from-surface-2 to-surface p-4">
         <div className="text-[11px] text-muted">تم التحصيل (إجمالي)</div>
         <div className="mt-1 text-2xl font-extrabold text-success">{egp(totals.paid)}</div>
+        {totals.credit > 0 ? (
+          <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2 py-1 text-[11px] font-bold text-success">
+            رصيد دائن عند الطلبة {egp(totals.credit)}
+          </div>
+        ) : null}
         <div className="mt-4 grid grid-cols-3 divide-x divide-line/60 text-center">
           <div>
             <div className="text-sm font-extrabold text-danger">{egp(totals.due)}</div>
