@@ -176,9 +176,20 @@ export default function SchedulePage() {
             })}
           </div>
 
-          <div className="mt-5 flex items-center justify-between">
+          <div className="mt-5 flex items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-fg">حصص اليوم</h2>
-            <span className="text-[11px] text-muted">{selected === today ? "النهاردة" : selected}</span>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] text-muted">{selected === today ? "النهاردة" : selected}</span>
+              {!formOpen ? (
+                <button
+                  type="button"
+                  onClick={() => setFormOpen(true)}
+                  className="rounded-xl border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-accent"
+                >
+                  + حصة
+                </button>
+              ) : null}
+            </div>
           </div>
 
           {error ? (
