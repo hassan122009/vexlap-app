@@ -9,6 +9,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { listGroups, listSessionsForDay, type DaySession, type GroupSummary } from "@/lib/groups";
 import { todayISO } from "@/lib/format";
+import { termsFor } from "@/lib/org";
 import SlotEditor from "@/components/SlotEditor";
 import TimePicker from "@/components/TimePicker";
 import { joinTime, splitTime } from "@/lib/format";
@@ -51,6 +52,7 @@ function formatTime(iso: string): string {
 
 export default function SchedulePage() {
   const school = useSchool();
+  const t = termsFor(school.orgType);
   const [today, setToday] = useState("");
   const [selected, setSelected] = useState("");
   const [tab, setTab] = useState<"agenda" | "fixed">("agenda");
@@ -103,6 +105,20 @@ export default function SchedulePage() {
     try {
       const startsAt = new Date(`${selected}T${time}:00`);
       const endsAt = new Date(startsAt.getTime() + 60 * 60 * 1000);
+      const { data: clash } = await supabase
+        .from("sessions")
+        .select("id, classes(name)")
+        .eq("school_id", school.schoolId)
+        .eq("group_id", groupId)
+        .eq("starts_at", startsAt.toISOString())
+        .limit(1);
+      if (clash && clash.length > 0) {
+        const joined = (clash[0] as { classes?: { name?: string } | { name?: string }[] | null }).classes;
+        const className = (Array.isArray(joined) ? joined[0]?.name : joined?.name) ?? groups.find((g) => g.group_id === groupId)?.group_name ?? "";
+        setError(`فيه حصة للفصل ده في نفس الوقت: ${className} — ${formatTime(startsAt.toISOString())}. غيّر الوقت أو اختار ${t.unit} تاني.`);
+        setBusy(false);
+        return;
+      }
       const { error: insertError } = await supabase.from("sessions").insert({
         school_id: school.schoolId,
         group_id: groupId,
