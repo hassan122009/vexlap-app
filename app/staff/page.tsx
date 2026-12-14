@@ -31,6 +31,7 @@ export default function StaffPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("assistant");
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const supabase = getSupabase();
@@ -149,7 +150,7 @@ export default function StaffPage() {
       <Card>
         <h3 className="mb-3 text-sm font-bold text-fg">إضافة عضو</h3>
         <form onSubmit={invite} className="grid gap-3 sm:grid-cols-2">
-          <Field label="إيميل الحساب" hint="لازم يكون عامل حساب في التطبيق الأول.">
+          <Field label="إيميل الحساب" hint="لو معندوش حساب، ابعتله دعوة بلينك من تحت.">
             <input
               className={inputClass}
               dir="ltr"
@@ -172,6 +173,54 @@ export default function StaffPage() {
             </button>
           </div>
         </form>
+      </Card>
+
+      <Card>
+        <h3 className="mb-2 text-sm font-bold text-fg">دعوة بلينك</h3>
+        <p className="text-xs leading-6 text-muted">
+          لو المدرس معندوش حساب، اعمل دعوة بلينك وابعتهاله على واتساب. هيفتح اللينك، يكتب اسمه وإيميله وكلمة سر،
+          ويدخل بالصلاحيات اللي مختارة هنا من غير أي تأكيد إيميل.
+        </p>
+        <button
+          type="button"
+          className={`${ghostButton} mt-3 w-full`}
+          disabled={busy}
+          onClick={async () => {
+            const supabase = getSupabase();
+            if (!supabase || !school.schoolId) return;
+            setBusy(true);
+            setError(null);
+            const { data, error: rpcError } = await supabase.rpc("create_staff_invite", {
+              p_school_id: school.schoolId,
+              p_role: role,
+              p_permissions: { attendance: true, students: true, finance: false },
+            });
+            setBusy(false);
+            if (rpcError) {
+              setError(rpcError.message);
+              return;
+            }
+            const base = `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/join-staff/`;
+            setInviteLink(`${base}?token=${data}`);
+          }}
+        >
+          اعمل دعوة بلينك
+        </button>
+        {inviteLink ? (
+          <div className="mt-3 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2">
+            <div className="text-[10px] text-muted">ابعت اللينك ده للمدرس (صالح ٧ أيام، مرة واحدة)</div>
+            <div className="mt-1 break-all text-[11px] font-bold text-accent" dir="ltr">
+              {inviteLink}
+            </div>
+            <button
+              type="button"
+              className="mt-2 rounded-lg border border-line px-2 py-1 text-[10px] font-bold text-muted"
+              onClick={() => setInviteLink(null)}
+            >
+              إغلاق
+            </button>
+          </div>
+        ) : null}
       </Card>
 
       <div className="mt-4">
@@ -231,6 +280,32 @@ export default function StaffPage() {
                             </button>
                           );
                         })}
+                        <button
+                          type="button"
+                          className={`${ghostButton}`}
+                          disabled={busy}
+                          onClick={async () => {
+                            const supabase = getSupabase();
+                            if (!supabase || !school.schoolId) return;
+                            const next = window.prompt(`كلمة سر جديدة لـ${row.full_name} (٨ حروف على الأقل):`);
+                            if (!next) return;
+                            setBusy(true);
+                            setError(null);
+                            const { error: rpcError } = await supabase.rpc("set_member_password", {
+                              p_school_id: school.schoolId,
+                              p_user_id: row.user_id,
+                              p_new_password: next,
+                            });
+                            setBusy(false);
+                            if (rpcError) {
+                              setError(rpcError.message);
+                              return;
+                            }
+                            setMessage(`اتغيرت كلمة سر ${row.full_name}. ابعتهاله وقوله يدخل بيها.`);
+                          }}
+                        >
+                          كلمة سر جديدة
+                        </button>
                         <button
                           type="button"
                           className={`${ghostButton} ms-auto text-danger`}

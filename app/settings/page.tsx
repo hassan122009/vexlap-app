@@ -15,6 +15,10 @@ export default function SettingsPage() {
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [timezone, setTimezone] = useState("Africa/Cairo");
+  const [currency, setCurrency] = useState("EGP");
+  const [logo, setLogo] = useState<string | null>(null);
+  const [newRecovery, setNewRecovery] = useState<string | null>(null);
+  const [currentPassword, setCurrentPassword] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,18 +30,27 @@ export default function SettingsPage() {
     setLoading(true);
     supabase
       .from("schools")
-      .select("name, phone, address, timezone")
+      .select("name, phone, address, timezone, currency, logo_url")
       .eq("id", school.schoolId)
       .single()
       .then(({ data, error: readError }) => {
         if (readError) {
           setError(readError.message);
         } else if (data) {
-          const row = data as { name: string; phone: string | null; address: string | null; timezone: string | null };
+          const row = data as {
+            name: string;
+            phone: string | null;
+            address: string | null;
+            timezone: string | null;
+            currency: string | null;
+            logo_url: string | null;
+          };
           setName(row.name ?? "");
           setPhone(row.phone ?? "");
           setAddress(row.address ?? "");
           setTimezone(row.timezone ?? "Africa/Cairo");
+          setCurrency(row.currency ?? "EGP");
+          setLogo(row.logo_url ?? null);
         }
         setLoading(false);
       });
@@ -61,6 +74,8 @@ export default function SettingsPage() {
         phone: phone.trim() || null,
         address: address.trim() || null,
         timezone,
+        currency,
+        logo_url: logo,
       })
       .eq("id", school.schoolId);
     setBusy(false);
@@ -106,6 +121,40 @@ export default function SettingsPage() {
           <Field label="العنوان">
             <input className={inputClass} value={address} onChange={(event) => setAddress(event.target.value)} />
           </Field>
+          <Field label="العملة">
+            <select className={inputClass} value={currency} onChange={(event) => setCurrency(event.target.value)}>
+              <option value="EGP">جنيه مصري (ج.م)</option>
+              <option value="SAR">ريال سعودي (ر.س)</option>
+              <option value="AED">درهم إماراتي (د.إ)</option>
+              <option value="USD">دولار ($)</option>
+            </select>
+          </Field>
+          <Field label="لوجو المؤسسة" hint="صورة صغيرة، أقل من ١٥٠ كيلو.">
+            <div className="flex items-center gap-2">
+              {logo ? <img src={logo} alt="" className="h-10 w-10 rounded-lg object-cover" /> : null}
+              <input
+                type="file"
+                accept="image/*"
+                className="text-xs"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  if (file.size > 150 * 1024) {
+                    setError("الصورة كبيرة. اختار صورة أقل من ١٥٠ كيلو.");
+                    return;
+                  }
+                  const reader = new FileReader();
+                  reader.onload = () => setLogo(String(reader.result ?? ""));
+                  reader.readAsDataURL(file);
+                }}
+              />
+              {logo ? (
+                <button type="button" className="text-[11px] font-bold text-danger" onClick={() => setLogo(null)}>
+                  شيل اللوجو
+                </button>
+              ) : null}
+            </div>
+          </Field>
           <Field label="التوقيت">
             <select className={inputClass} value={timezone} onChange={(event) => setTimezone(event.target.value)}>
               <option value="Africa/Cairo">القاهرة</option>
@@ -120,6 +169,54 @@ export default function SettingsPage() {
         </form>
         {error ? <div className="mt-3"><Notice tone="error">{error}</Notice></div> : null}
         {message ? <div className="mt-3"><Notice tone="info">{message}</Notice></div> : null}
+      </Card>
+
+      <Card>
+        <div className="text-sm font-bold text-fg">كود الاستعادة</div>
+        <p className="mt-1 text-xs leading-6 text-muted">
+          الكود ده هو طريقك ترجع لحسابك لو نسيت كلمة السر، من غير إيميل. لو ضاع منك، اعمل واحد جديد هنا؛
+          الكود القديم هيبطل.
+        </p>
+        {newRecovery ? (
+          <div className="mt-3 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-center text-xl font-extrabold tracking-[0.2em] text-fg" dir="ltr">
+            {newRecovery}
+          </div>
+        ) : (
+          <div className="mt-3 grid gap-2">
+            <Field label="كلمة السر الحالية">
+              <input
+                className={inputClass}
+                dir="ltr"
+                type="password"
+                value={currentPassword}
+                onChange={(event) => setCurrentPassword(event.target.value)}
+              />
+            </Field>
+            <button
+              type="button"
+              className={`${ghostButton} w-full`}
+              disabled={busy || currentPassword.length < 1}
+              onClick={async () => {
+                const supabase = getSupabase();
+                if (!supabase) return;
+                setBusy(true);
+                setError(null);
+                const { data, error: rpcError } = await supabase.rpc("regenerate_recovery_code", {
+                  p_current_password: currentPassword,
+                });
+                setBusy(false);
+                if (rpcError) {
+                  setError(rpcError.message);
+                  return;
+                }
+                setNewRecovery(String(data ?? ""));
+                setCurrentPassword("");
+              }}
+            >
+              كود استعادة جديد
+            </button>
+          </div>
+        )}
       </Card>
 
       <Card>
