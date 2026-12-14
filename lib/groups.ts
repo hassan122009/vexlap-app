@@ -75,13 +75,18 @@ export interface DaySession {
   price: number;
 }
 
-export async function listSessionsForDay(supabase: SupabaseClient, day: string): Promise<DaySession[]> {
+export async function listSessionsForDay(
+  supabase: SupabaseClient,
+  schoolId: string,
+  day: string,
+): Promise<DaySession[]> {
   const start = new Date(`${day}T00:00:00`);
   const end = new Date(start);
   end.setDate(end.getDate() + 1);
   const { data, error } = await supabase
     .from("sessions")
     .select("id, starts_at, ends_at, status, classes(name)")
+    .eq("school_id", schoolId)
     .gte("starts_at", start.toISOString())
     .lt("starts_at", end.toISOString())
     .order("starts_at", { ascending: true });

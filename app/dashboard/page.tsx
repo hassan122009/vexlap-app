@@ -46,7 +46,7 @@ export default function DashboardPage() {
     const supabase = getSupabase();
     if (!supabase || !school.schoolId || !today) return;
     setLoading(true);
-    Promise.all([listSessionsForDay(supabase, today), listGroups(supabase, school.schoolId)])
+    Promise.all([listSessionsForDay(supabase, school.schoolId, today), listGroups(supabase, school.schoolId)])
       .then(([sessionRows, groupRows]) => {
         setSessions(sessionRows);
         setGroups(groupRows);

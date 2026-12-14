@@ -77,7 +77,7 @@ export default function SchedulePage() {
     setLoading(true);
     try {
       const [sessionRows, groupRows] = await Promise.all([
-        listSessionsForDay(supabase, selected),
+        listSessionsForDay(supabase, school.schoolId, selected),
         listGroups(supabase, school.schoolId),
       ]);
       setSessions(sessionRows);

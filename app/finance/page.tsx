@@ -30,9 +30,17 @@ export default function FinancePage() {
     const supabase = getSupabase();
     if (!supabase || !school.schoolId) return;
     setLoading(true);
+    const year = new Date().getFullYear();
+    const monthStart = new Date(year, month, 1).toISOString().slice(0, 10);
+    const monthEnd = new Date(year, month + 1, 1).toISOString().slice(0, 10);
     Promise.all([
       listBalances(supabase, school.schoolId),
-      supabase.from("expenses").select("amount, spent_at"),
+      supabase
+        .from("expenses")
+        .select("amount, spent_at")
+        .eq("school_id", school.schoolId)
+        .gte("spent_at", monthStart)
+        .lt("spent_at", monthEnd),
     ])
       .then(([balances, expenseRows]) => {
         setRows(balances);
@@ -45,7 +53,7 @@ export default function FinancePage() {
       })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [school.schoolId]);
+  }, [school.schoolId, month]);
 
   const totals = useMemo(() => {
     const charged = rows.reduce((sum, row) => sum + row.charged, 0);

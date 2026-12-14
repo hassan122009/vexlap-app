@@ -18,7 +18,7 @@ export async function listStudents(
 ): Promise<Student[]> {
   let query = supabase
     .from("students")
-    .select("id, school_id, class_id, full_name, student_code, guardian_name, guardian_phone, active")
+    .select("id, school_id, class_id, full_name, student_code, guardian_name, guardian_phone, student_phone, father_phone, mother_phone, active")
     .eq("school_id", schoolId)
     .order("full_name", { ascending: true });
   if (classId) query = query.eq("class_id", classId);

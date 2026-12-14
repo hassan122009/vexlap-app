@@ -196,9 +196,13 @@ export default function StudentsPage() {
       guardian_phone: row.guardian_phone,
     }));
 
+    // a student with no matching group cannot be saved: skip those rows and say so
+    const usable = payload.filter((row) => row.class_id);
+    const skipped = payload.length - usable.length;
+
     let inserted = 0;
-    for (let index = 0; index < payload.length; index += 100) {
-      const chunk = payload.slice(index, index + 100);
+    for (let index = 0; index < usable.length; index += 100) {
+      const chunk = usable.slice(index, index + 100);
       const { error: insertError } = await supabase.from("students").insert(chunk);
       if (insertError) {
         setError(insertError.message);
@@ -207,7 +211,11 @@ export default function StudentsPage() {
       inserted += chunk.length;
     }
     setBusy(false);
-    setMessage(`اتضاف ${inserted} طالب من الملف.`);
+    setMessage(
+      skipped > 0
+        ? `اتضاف ${inserted} طالب. ${skipped} صف اتخطى لأن ${t.unit} بتاعه مش موجود.`
+        : `اتضاف ${inserted} طالب من الملف.`,
+    );
     if (fileInput.current) fileInput.current.value = "";
     await reload();
   }
