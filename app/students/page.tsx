@@ -59,6 +59,10 @@ export default function StudentsPage() {
   const [classFilter, setClassFilter] = useState("");
   const [search, setSearch] = useState("");
   const [showAdd, setShowAdd] = useState(false);
+  const [pasteText, setPasteText] = useState("");
+  const [preview, setPreview] = useState<
+    { full_name: string; student_code: string; class_id: string | null; class_name: string | null; guardian_phone: string | null; ok: boolean; reason?: string }[] | null
+  >(null);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -378,51 +382,104 @@ export default function StudentsPage() {
     await reload();
   }
 
-  async function importCsv(file: File) {
+  function buildPreview(text: string, existing: { full_name: string; student_code: string | null }[]) {
+    const parsed = parseStudentsCsv(text);
+    const classByName = new Map(classes.map((row) => [row.name.trim().toLowerCase(), row.id]));
+    const existingCodes = new Set(existing.map((row) => (row.student_code ?? "").trim().toLowerCase()).filter(Boolean));
+    const existingNames = new Set(existing.map((row) => row.full_name.trim().toLowerCase()));
+    const seenCodes = new Set<string>();
+    const seenNames = new Set<string>();
+    const rows = parsed.rows.map((row) => {
+      const code = row.student_code.trim();
+      const nameKey = row.full_name.trim().toLowerCase();
+      const codeKey = code.toLowerCase();
+      const classId = row.class_name ? classByName.get(row.class_name.trim().toLowerCase()) ?? null : null;
+      let reason: string | undefined;
+      if (!classId) reason = row.class_name ? `${t.unit} "${row.class_name}" مش موجود` : `${t.unit} مش محدد`;
+      else if (existingCodes.has(codeKey)) reason = "الكود موجود عندك بالفعل";
+      else if (existingNames.has(nameKey)) reason = "الاسم موجود عندك بالفعل";
+      else if (seenCodes.has(codeKey)) reason = "الكود مكرر جوه القائمة";
+      else if (seenNames.has(nameKey)) reason = "الاسم مكرر جوه القائمة";
+      if (!reason) {
+        seenCodes.add(codeKey);
+        seenNames.add(nameKey);
+      }
+      return {
+        full_name: row.full_name,
+        student_code: code,
+        class_id: classId,
+        class_name: row.class_name,
+        guardian_phone: row.guardian_phone,
+        ok: !reason,
+        reason,
+      };
+    });
+    return { rows, errors: parsed.errors };
+  }
+
+  async function reviewImport(text: string) {
     const supabase = getSupabase();
     if (!supabase || !school.schoolId) return;
     setBusy(true);
     setError(null);
     setMessage(null);
-    const text = await file.text();
-    const parsed = parseStudentsCsv(text);
-    if (parsed.rows.length === 0) {
-      setBusy(false);
-      setError(parsed.errors[0] ?? "مفيش صفوف في الملف.");
+    const { data, error: readError } = await supabase
+      .from("students")
+      .select("full_name, student_code")
+      .eq("school_id", school.schoolId);
+    setBusy(false);
+    if (readError) {
+      setError(arabicError(readError.message));
       return;
     }
+    const built = buildPreview(text, (data ?? []) as { full_name: string; student_code: string | null }[]);
+    if (built.rows.length === 0) {
+      setPreview(null);
+      setError(built.errors[0] ?? "مفيش صفوف في القائمة.");
+      return;
+    }
+    setPreview(built.rows);
+  }
 
-    const classByName = new Map(classes.map((row) => [row.name.trim().toLowerCase(), row.id]));
-    const payload = parsed.rows.map((row) => ({
+  async function importCsv(file: File) {
+    await reviewImport(await file.text());
+    if (fileInput.current) fileInput.current.value = "";
+  }
+
+  async function commitPreview() {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId || !preview) return;
+    const usable = preview.filter((row) => row.ok);
+    const skipped = preview.length - usable.length;
+    if (usable.length === 0) {
+      setMessage(`مفيش حاجة تتحفظ. ${skipped} صف اتخطى.`);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const payload = usable.map((row) => ({
       school_id: school.schoolId as string,
       full_name: row.full_name,
       student_code: row.student_code,
-      class_id: row.class_name ? classByName.get(row.class_name.trim().toLowerCase()) ?? null : null,
-      guardian_name: row.guardian_name,
+      class_id: row.class_id,
       guardian_phone: row.guardian_phone,
     }));
-
-    // a student with no matching group cannot be saved: skip those rows and say so
-    const usable = payload.filter((row) => row.class_id);
-    const skipped = payload.length - usable.length;
-
     let inserted = 0;
-    for (let index = 0; index < usable.length; index += 100) {
-      const chunk = usable.slice(index, index + 100);
+    for (let index = 0; index < payload.length; index += 100) {
+      const chunk = payload.slice(index, index + 100);
       const { error: insertError } = await supabase.from("students").insert(chunk);
       if (insertError) {
         setError(arabicError(insertError.message));
-        break;
+        setBusy(false);
+        await reload();
+        return;
       }
       inserted += chunk.length;
     }
     setBusy(false);
-    setMessage(
-      skipped > 0
-        ? `اتضاف ${studentsCount(inserted)}. ${skipped} صف اتخطى لأن ${t.unit} بتاعه مش موجود.`
-        : `اتضاف ${studentsCount(inserted)} من الملف.`,
-    );
-    if (fileInput.current) fileInput.current.value = "";
+    setPreview(null);
+    setPasteText("");
+    setMessage(skipped > 0 ? `اتضاف ${studentsCount(inserted)}. اتخطى ${skipped} صف.` : `اتضاف ${studentsCount(inserted)}.`);
     await reload();
   }
 
@@ -966,11 +1023,71 @@ export default function StudentsPage() {
             اختار ملف CSV
           </button>
           {csvName ? <div className="mt-2 text-[11px] text-muted">الملف: {csvName}</div> : null}
+
+          <div className="mt-3 border-t border-line/60 pt-3">
+            <Field label="أو الصق قائمة الطلبة">
+              <textarea
+                className={`${inputClass} min-h-24`}
+                placeholder={"الاسم، الكود، الفصل، اسم ولي الأمر، رقم ولي الأمر"}
+                value={pasteText}
+                onChange={(event) => setPasteText(event.target.value)}
+              />
+            </Field>
+            <p className="mt-1 text-[10px] leading-5 text-muted">
+              كل سطر طالب. الفصل مطلوب، والكود لو مش موجود بيتعمل من الاسم.
+            </p>
+            <button
+              type="button"
+              className={`${ghostButton} mt-2 w-full`}
+              disabled={busy || pasteText.trim() === ""}
+              onClick={() => reviewImport(pasteText)}
+            >
+              راجع القائمة قبل الحفظ
+            </button>
+          </div>
           <p className="mt-2 text-[11px] text-muted/70">
             {t.unitDef} لازم يكون موجود بنفس الاسم عشان الطالب يتربط بيه.
           </p>
         </Card>
       </div>
+
+      {preview ? (
+        <Card className="mt-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-fg">مراجعة قبل الحفظ</h3>
+            <button type="button" className="text-xs font-bold text-muted" onClick={() => setPreview(null)}>
+              إلغاء
+            </button>
+          </div>
+          <p className="mt-1 text-[11px] text-muted">
+            هيتضاف {studentsCount(preview.filter((row) => row.ok).length)} · هيتخطى {preview.filter((row) => !row.ok).length} صف
+          </p>
+          <ul className="mt-2 space-y-1">
+            {preview.map((row, index) => (
+              <li key={`${row.student_code}-${index}`} className="flex items-start justify-between gap-2 rounded-xl border border-line/60 px-2 py-1.5">
+                <div className="min-w-0">
+                  <div className="truncate text-[11px] font-bold text-fg">{row.full_name}</div>
+                  <div className="truncate text-[10px] text-muted" dir="ltr">
+                    {row.student_code}
+                  </div>
+                  <div className="truncate text-[10px] text-muted">{row.class_name ?? "—"}</div>
+                </div>
+                <span className={`shrink-0 text-[10px] font-bold ${row.ok ? "text-success" : "text-danger"}`}>
+                  {row.ok ? "هيتضاف" : row.reason}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className={`${primaryButton} mt-3 w-full`}
+            disabled={busy || preview.every((row) => !row.ok)}
+            onClick={commitPreview}
+          >
+            أضف {preview.filter((row) => row.ok).length} طالب
+          </button>
+        </Card>
+      ) : null}
     </AppShell>
   );
 }
