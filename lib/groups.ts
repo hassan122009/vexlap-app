@@ -136,6 +136,7 @@ export interface BalanceRow {
   charged: number;
   paid: number;
   balance: number;
+  student_code: string;
   student_active: boolean;
   group_active: boolean;
 }
@@ -150,6 +151,7 @@ export async function listBalances(supabase: SupabaseClient, schoolId: string): 
     group_name: String(row.group_name ?? ""),
     charged: Number(row.charged ?? 0),
     paid: Number(row.paid ?? 0),
+    student_code: String(row.student_code ?? ""),
     student_active: row.student_active !== false,
     group_active: row.group_active !== false,
     balance: Number(row.balance ?? 0),

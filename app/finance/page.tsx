@@ -43,7 +43,7 @@ export default function FinancePage() {
     { key: string; kind: "charge" | "payment"; label: string; amount: number; date: string; running: number }[]
   >([]);
   const [receipt, setReceipt] = useState<
-    { no: string; name: string; group: string; amount: number; method: string; date: string } | null
+    { no: string; name: string; group: string; amount: number; method: string; date: string; code?: string; remaining?: number } | null
   >(null);
 
   const [reloadKey, setReloadKey] = useState(0);
@@ -242,6 +242,8 @@ export default function FinancePage() {
       amount: Number(saved.amount ?? amount),
       method: payMethod,
       date: saved.paid_at ?? new Date().toISOString(),
+      code: paying.student_code,
+      remaining: paying.balance - amount,
     });
     const over = amount - paying.balance;
     if (over > 0.001) {
@@ -293,9 +295,25 @@ export default function FinancePage() {
               <span className="text-fg">{formatArabicDate(receipt.date.slice(0, 10))}</span>
             </div>
             <div className="flex justify-between">
+              <span className="text-muted">كود الطالب</span>
+              <span className="font-bold text-fg" dir="ltr">{receipt.code || "—"}</span>
+            </div>
+            {typeof receipt.remaining === "number" ? (
+              <div className="flex justify-between">
+                <span className="text-muted">الباقي بعد الدفعة</span>
+                <span className={`font-bold ${receipt.remaining > 0 ? "text-danger" : "text-success"}`} dir="ltr">
+                  {receipt.remaining > 0 ? egp(receipt.remaining) : receipt.remaining < 0 ? `رصيد دائن ${egp(-receipt.remaining)}` : "خلاص سدد"}
+                </span>
+              </div>
+            ) : null}
+            <div className="flex justify-between">
               <span className="text-muted">المؤسسة</span>
               <span className="text-fg">{school.schoolName ?? "—"}</span>
             </div>
+          </div>
+          <div className="mt-8 flex items-end justify-between text-[11px] text-muted">
+            <div>توقيع المستلم: ............................</div>
+            <div>توقيع ولي الأمر: ............................</div>
           </div>
           <div className="mt-5 flex gap-2 print:hidden">
             <button type="button" className={`${primaryButton} flex-1`} onClick={() => window.print()}>
@@ -602,6 +620,7 @@ export default function FinancePage() {
                           amount: item.amount,
                           method: item.method,
                           date: item.paid_at,
+                          code: historyFor.student_code,
                         });
                         setHistoryFor(null);
                       }}
