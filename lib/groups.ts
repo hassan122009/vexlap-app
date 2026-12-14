@@ -40,6 +40,7 @@ export interface GroupSummary {
   payment_plan: PaymentPlan;
   student_count: number;
   online: boolean;
+  active: boolean;
 }
 
 export async function listGroups(supabase: SupabaseClient, schoolId: string): Promise<GroupSummary[]> {
@@ -55,6 +56,7 @@ export async function listGroups(supabase: SupabaseClient, schoolId: string): Pr
     payment_plan: ((row.payment_plan as PaymentPlan) ?? "monthly"),
     student_count: Number(row.student_count ?? 0),
     online: Boolean(row.online),
+    active: row.active !== false,
   }));
 }
 

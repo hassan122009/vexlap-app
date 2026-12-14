@@ -65,6 +65,28 @@ export default function GroupsPage() {
   const students = groups.reduce((sum, group) => sum + group.student_count, 0);
   const onlineCount = groups.filter((group) => group.online).length;
 
+  async function toggleActive(group: GroupSummary) {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    if (group.active) {
+      const ok = window.confirm(
+        `هتوقف ${group.group_name}؟ مش هتظهر في الحضور ولا في اختيار ${t.unit}، وحسابات طلبتها تفضل في المالية.`,
+      );
+      if (!ok) return;
+    }
+    setBusy(true);
+    const { error: updateError } = await supabase
+      .from("classes")
+      .update({ active: !group.active })
+      .eq("id", group.group_id);
+    setBusy(false);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    await reload();
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     const supabase = getSupabase();
@@ -238,11 +260,18 @@ export default function GroupsPage() {
               <li key={group.group_id}>
                 <Link
                   href={`/attendance?class=${group.group_id}`}
-                  className="block overflow-hidden rounded-[22px] border border-line/60 bg-surface transition hover:brightness-110"
+                  className={`block overflow-hidden rounded-[22px] border border-line/60 bg-surface transition hover:brightness-110 ${group.active ? "" : "opacity-60"}`}
                 >
                   <div className="flex items-center gap-3 px-4 pt-4">
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-base font-extrabold text-fg">{group.group_name}</div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-base font-extrabold text-fg">{group.group_name}</span>
+                        {group.active ? null : (
+                          <span className="shrink-0 rounded-full border border-warn/50 bg-warn/10 px-1.5 py-0.5 text-[9px] font-bold text-warn">
+                            موقوف
+                          </span>
+                        )}
+                      </div>
                       <div className="mt-0.5 text-[11px] text-muted">{group.grade ?? "بدون صف"}</div>
                     </div>
                     <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-2/20 text-sm font-extrabold text-fg">
@@ -266,6 +295,16 @@ export default function GroupsPage() {
                     </div>
                   </div>
                 </Link>
+                <div className="mt-1 flex justify-end">
+                  <button
+                    type="button"
+                    className={`rounded-lg border px-2 py-1 text-[10px] font-bold ${group.active ? "border-line text-muted" : "border-success/50 text-success"}`}
+                    disabled={busy}
+                    onClick={() => toggleActive(group)}
+                  >
+                    {group.active ? "إيقاف" : "تفعيل"}
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
