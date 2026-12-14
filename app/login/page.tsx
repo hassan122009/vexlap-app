@@ -1,0 +1,88 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
+import { Notice, inputClass, primaryButton } from "@/components/ui";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    const supabase = getSupabase();
+    if (!supabase) {
+      setError("مشروع Supabase لسه مش مربوط. ضيف المتغيرات في .env.local الأول.");
+      return;
+    }
+    setBusy(true);
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (signInError) {
+      setError(signInError.message);
+      return;
+    }
+    router.push("/dashboard");
+  }
+
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h1 className="text-xl font-extrabold text-slate-900">دخول لوحة المدرسة</h1>
+        <p className="mt-1 text-sm text-slate-600">بإيميلك وكلمة السر اللي سجلت بيهم.</p>
+
+        {!isSupabaseConfigured ? (
+          <div className="mt-4">
+            <Notice tone="warn">
+              Supabase لسه مش مربوط. ضيف <code>NEXT_PUBLIC_SUPABASE_URL</code> و
+              <code> NEXT_PUBLIC_SUPABASE_ANON_KEY</code> في <code>.env.local</code>.
+            </Notice>
+          </div>
+        ) : null}
+
+        <form onSubmit={submit} className="mt-5 space-y-3">
+          <input
+            className={inputClass}
+            type="email"
+            required
+            placeholder="الإيميل"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            dir="ltr"
+          />
+          <input
+            className={inputClass}
+            type="password"
+            required
+            placeholder="كلمة السر"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            dir="ltr"
+          />
+          <button type="submit" className={`${primaryButton} w-full`} disabled={busy}>
+            {busy ? "بيدخل..." : "دخول"}
+          </button>
+        </form>
+
+        {error ? (
+          <div className="mt-4">
+            <Notice tone="error">{error}</Notice>
+          </div>
+        ) : null}
+
+        <p className="mt-5 text-sm text-slate-600">
+          مفيش حساب؟{" "}
+          <Link href="/onboarding" className="font-semibold text-indigo-600">
+            سجّل مدرستك
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}

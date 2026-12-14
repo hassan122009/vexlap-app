@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "فيكس لاب — حضور المدرسة في ثواني",
+  description:
+    "تسجيل حضور بالكارت أو يدوي، فصول وطلبة، وتقارير للمدرسة. فيكس لاب.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="ar" dir="rtl">
+      <body className="min-h-screen antialiased">{children}</body>
+    </html>
+  );
+}

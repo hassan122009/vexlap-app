@@ -1,0 +1,386 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import AppShell from "@/components/AppShell";
+import SetupNotice from "@/components/SetupNotice";
+import {
+  Card,
+  EmptyState,
+  Field,
+  Notice,
+  SectionTitle,
+  Spinner,
+  StatusPill,
+  ghostButton,
+  inputClass,
+  primaryButton,
+} from "@/components/ui";
+import { getSupabase } from "@/lib/supabase/client";
+import { useSchool } from "@/lib/use-school";
+import { listClasses, listRecords, listStudents, markBulk, openSession } from "@/lib/data";
+import { STATUS_LABELS, STATUS_ORDER, STATUS_ACTIVE, formatArabicDate, todayISO } from "@/lib/format";
+import type { AttendanceStatus, ClassRow, Student } from "@/lib/types";
+
+interface Mark {
+  status: AttendanceStatus;
+  method: "card" | "manual";
+}
+
+export default function AttendancePage() {
+  const school = useSchool();
+  const [classes, setClasses] = useState<ClassRow[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [classId, setClassId] = useState("");
+  const [date, setDate] = useState("");
+  const [period, setPeriod] = useState("morning");
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [marks, setMarks] = useState<Record<string, Mark>>({});
+  const [dirty, setDirty] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [cardUid, setCardUid] = useState("");
+
+  useEffect(() => {
+    setDate(todayISO());
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get("class");
+    if (fromUrl) setClassId(fromUrl);
+  }, []);
+
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId) return;
+    setLoading(true);
+    listClasses(supabase, school.schoolId)
+      .then((rows) => {
+        setClasses(rows);
+        setClassId((current) => current || rows[0]?.id || "");
+      })
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [school.schoolId]);
+
+  const loadRoster = useCallback(
+    async (targetClassId: string) => {
+      const supabase = getSupabase();
+      if (!supabase) return;
+      setLoading(true);
+      setSessionId(null);
+      setMarks({});
+      setDirty(false);
+      try {
+        const roster = await listStudents(supabase, school.schoolId as string, targetClassId);
+        setStudents(roster);
+        setError(null);
+      } catch (err) {
+        setError((err as Error).message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [school.schoolId],
+  );
+
+  useEffect(() => {
+    if (classId) loadRoster(classId);
+  }, [classId, loadRoster]);
+
+  async function startSession() {
+    const supabase = getSupabase();
+    if (!supabase || !classId || !date) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const id = await openSession(supabase, classId, date, period);
+      setSessionId(id);
+      const existing = await listRecords(supabase, id);
+      const nextMarks: Record<string, Mark> = {};
+      existing.forEach((record) => {
+        nextMarks[record.student_id] = { status: record.status, method: record.method };
+      });
+      setMarks(nextMarks);
+      setDirty(false);
+      setFlash(`الحصة مفتوحة. ${existing.length} طالب متسجل قبل كده.`);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function setStatus(studentId: string, status: AttendanceStatus, method: "card" | "manual" = "manual") {
+    setMarks((current) => ({ ...current, [studentId]: { status, method } }));
+    setDirty(true);
+  }
+
+  function markAllPresent() {
+    const next: Record<string, Mark> = { ...marks };
+    students.forEach((student) => {
+      if (!next[student.id]) next[student.id] = { status: "present", method: "manual" };
+    });
+    setMarks(next);
+    setDirty(true);
+  }
+
+  async function save() {
+    const supabase = getSupabase();
+    if (!supabase || !sessionId) return;
+    const records = Object.entries(marks).map(([studentId, mark]) => ({
+      student_id: studentId,
+      status: mark.status,
+      method: mark.method,
+    }));
+    if (records.length === 0) {
+      setFlash("مفيش حد متسجل لسه.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const saved = await markBulk(supabase, sessionId, records);
+      setDirty(false);
+      setFlash(`اتحفظ حضور ${saved} طالب.`);
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function scanCard(event: React.FormEvent) {
+    event.preventDefault();
+    const supabase = getSupabase();
+    const uid = cardUid.trim();
+    if (!supabase || !school.schoolId || !uid) return;
+    setCardUid("");
+    const { data, error: cardError } = await supabase
+      .from("cards")
+      .select("student_id, status")
+      .eq("school_id", school.schoolId)
+      .eq("uid", uid)
+      .maybeSingle();
+    if (cardError) {
+      setError(cardError.message);
+      return;
+    }
+    if (!data) {
+      setFlash(`الكارت ${uid} مش مسجل.`);
+      return;
+    }
+    const student = students.find((row) => row.id === data.student_id);
+    if (!student) {
+      setFlash("الكارت مش تابع لفصل الحصة دي.");
+      return;
+    }
+    setStatus(student.id, "present", "card");
+    setFlash(`${student.full_name} حاضر بالكارت.`);
+    if (sessionId) {
+      markBulk(supabase, sessionId, [{ student_id: student.id, status: "present", method: "card" }]).catch(
+        (err: Error) => setError(err.message),
+      );
+    }
+  }
+
+  const counts = useMemo(() => {
+    const base: Record<AttendanceStatus | "none", number> = {
+      present: 0,
+      absent: 0,
+      late: 0,
+      excused: 0,
+      none: 0,
+    };
+    students.forEach((student) => {
+      const mark = marks[student.id];
+      base[mark ? mark.status : "none"] += 1;
+    });
+    return base;
+  }, [students, marks]);
+
+  if (school.loading) {
+    return (
+      <AppShell>
+        <Spinner />
+      </AppShell>
+    );
+  }
+  if (school.problem) {
+    return (
+      <AppShell>
+        <SetupNotice problem={school.problem} />
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell schoolName={school.schoolName} role={school.role}>
+      <SectionTitle hint={date ? formatArabicDate(date) : ""}>تسجيل الحضور</SectionTitle>
+
+      <Card className="mb-4">
+        <div className="grid gap-3 sm:grid-cols-4">
+          <Field label="الفصل">
+            <select
+              className={inputClass}
+              value={classId}
+              onChange={(event) => setClassId(event.target.value)}
+            >
+              {classes.length === 0 ? <option value="">مفيش فصول</option> : null}
+              {classes.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="التاريخ">
+            <input
+              className={inputClass}
+              type="date"
+              dir="ltr"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+            />
+          </Field>
+          <Field label="الحصة">
+            <select
+              className={inputClass}
+              value={period}
+              onChange={(event) => setPeriod(event.target.value)}
+            >
+              <option value="morning">الصبح</option>
+              <option value="1">الحصة الأولى</option>
+              <option value="2">الحصة الثانية</option>
+              <option value="3">الحصة الثالثة</option>
+              <option value="4">الحصة الرابعة</option>
+            </select>
+          </Field>
+          <div className="flex items-end">
+            <button
+              type="button"
+              className={`${primaryButton} w-full`}
+              onClick={startSession}
+              disabled={busy || !classId}
+            >
+              {sessionId ? "افتح تاني" : "افتح الحصة"}
+            </button>
+          </div>
+        </div>
+      </Card>
+
+      {error ? (
+        <div className="mb-4">
+          <Notice tone="error">{error}</Notice>
+        </div>
+      ) : null}
+      {flash ? (
+        <div className="mb-4">
+          <Notice tone="info">{flash}</Notice>
+        </div>
+      ) : null}
+
+      {!sessionId ? (
+        <EmptyState
+          title="الحصة لسه مفتوحة لسه"
+          hint="اختار الفصل والتاريخ، واضغط «افتح الحصة» عشان تبدأ التسجيل."
+        />
+      ) : loading ? (
+        <Spinner />
+      ) : students.length === 0 ? (
+        <EmptyState title="الفصل مفيش فيه طلبة" hint="ضيف الطلبة من صفحة الطلبة الأول." />
+      ) : (
+        <>
+          <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {STATUS_ORDER.map((status) => (
+              <div key={status} className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
+                <div className="text-xs text-slate-500">{STATUS_LABELS[status]}</div>
+                <div className="text-xl font-extrabold text-slate-900">{counts[status]}</div>
+              </div>
+            ))}
+            <div className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
+              <div className="text-xs text-slate-500">لسه</div>
+              <div className="text-xl font-extrabold text-slate-900">{counts.none}</div>
+            </div>
+          </div>
+
+          <Card className="mb-4">
+            <form onSubmit={scanCard} className="flex flex-wrap items-end gap-2">
+              <Field label="مسح كارت (NFC / QR)">
+                <input
+                  className={`${inputClass} min-w-[240px]`}
+                  dir="ltr"
+                  value={cardUid}
+                  onChange={(event) => setCardUid(event.target.value)}
+                  placeholder="امسح الكارت أو اكتب الكود + Enter"
+                />
+              </Field>
+              <button type="submit" className={ghostButton}>
+                سجّل بالكارت
+              </button>
+              <button type="button" className={ghostButton} onClick={markAllPresent}>
+                الباقي حاضر
+              </button>
+              <button type="button" className={primaryButton} onClick={save} disabled={busy || !dirty}>
+                {busy ? "بيحفظ..." : "حفظ"}
+              </button>
+            </form>
+          </Card>
+
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-xs text-slate-500">
+                <tr>
+                  <th className="p-3 text-start font-semibold">الطالب</th>
+                  <th className="p-3 text-start font-semibold">الكود</th>
+                  <th className="p-3 text-center font-semibold">الحالة</th>
+                  <th className="p-3 text-center font-semibold">التسجيل</th>
+                </tr>
+              </thead>
+              <tbody>
+                {students.map((student) => {
+                  const mark = marks[student.id];
+                  return (
+                    <tr key={student.id} className="border-t border-slate-100">
+                      <td className="p-3 font-semibold text-slate-800">{student.full_name}</td>
+                      <td className="p-3 text-slate-500" dir="ltr">
+                        {student.student_code}
+                      </td>
+                      <td className="p-3 text-center">
+                        {mark ? <StatusPill status={mark.status} /> : <span className="text-xs text-slate-400">لسه</span>}
+                      </td>
+                      <td className="p-3">
+                        <div className="flex flex-wrap justify-center gap-1">
+                          {STATUS_ORDER.map((status) => {
+                            const active = mark?.status === status;
+                            return (
+                              <button
+                                key={status}
+                                type="button"
+                                onClick={() => setStatus(student.id, status)}
+                                className={`rounded-lg border px-2 py-1 text-xs font-semibold transition ${
+                                  active
+                                    ? STATUS_ACTIVE[status]
+                                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                }`}
+                              >
+                                {STATUS_LABELS[status]}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {dirty ? (
+            <p className="mt-3 text-xs font-semibold text-amber-700">فيه تغييرات لسه مااتحفظتش.</p>
+          ) : null}
+        </>
+      )}
+    </AppShell>
+  );
+}
