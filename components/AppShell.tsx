@@ -13,6 +13,7 @@ const TABS = [
   { href: "/groups", label: "المجموعات", icon: "groups" },
   { href: "/students", label: "الطلاب", icon: "students" },
   { href: "/schedule", label: "الجدول", icon: "calendar" },
+  { href: "/exams", label: "الامتحانات", icon: "chart" },
   { href: "/finance", label: "المالية", icon: "wallet" },
 ];
 
