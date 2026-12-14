@@ -1,0 +1,241 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import AppShell from "@/components/AppShell";
+import SetupNotice from "@/components/SetupNotice";
+import { EmptyState, Field, FilterChip, Notice, SearchField, Spinner, inputClass, primaryButton } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { getSupabase } from "@/lib/supabase/client";
+import { useSchool } from "@/lib/use-school";
+import { PLAN_LABELS, createGroup, egp, listGroups, type GroupSummary, type PaymentPlan } from "@/lib/groups";
+import { academicYearNow } from "@/lib/format";
+
+export default function GroupsPage() {
+  const school = useSchool();
+  const [groups, setGroups] = useState<GroupSummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [onlineOnly, setOnlineOnly] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [name, setName] = useState("");
+  const [price, setPrice] = useState("80");
+  const [plan, setPlan] = useState<PaymentPlan>("monthly");
+
+  const reload = useCallback(async () => {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId) return;
+    setLoading(true);
+    try {
+      setGroups(await listGroups(supabase, school.schoolId));
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, [school.schoolId]);
+
+  useEffect(() => {
+    if (school.schoolId) reload();
+  }, [school.schoolId, reload]);
+
+  const visible = useMemo(() => {
+    const term = search.trim();
+    return groups.filter((group) => {
+      if (onlineOnly && !group.online) return false;
+      if (!term) return true;
+      return group.group_name.includes(term) || (group.grade ?? "").includes(term);
+    });
+  }, [groups, search, onlineOnly]);
+
+  const students = groups.reduce((sum, group) => sum + group.student_count, 0);
+  const onlineCount = groups.filter((group) => group.online).length;
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId) return;
+    setBusy(true);
+    try {
+      await createGroup(supabase, {
+        schoolId: school.schoolId,
+        name: name.trim(),
+        subject: null,
+        grade: null,
+        term: null,
+        price: Number(price) || 0,
+        paymentPlan: plan,
+        online: false,
+        academicYear: academicYearNow(),
+      });
+      setName("");
+      setFormOpen(false);
+      await reload();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (school.loading) {
+    return (
+      <AppShell schoolName={school.schoolName} role={school.role}>
+        <Spinner />
+      </AppShell>
+    );
+  }
+  if (school.problem) {
+    return (
+      <AppShell schoolName={school.schoolName} role={school.role}>
+        <SetupNotice problem={school.problem} />
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell
+      schoolName={school.schoolName}
+      role={school.role}
+      actions={
+        <button
+          type="button"
+          onClick={() => setFormOpen((open) => !open)}
+          aria-label="إضافة مجموعة"
+          className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent"
+        >
+          <Icon name="plus" className="h-5 w-5" />
+        </button>
+      }
+    >
+      <div className="rounded-[22px] border border-line/70 bg-gradient-to-br from-surface-2 to-surface p-4">
+        <div className="text-[11px] text-muted">مساحة مجموعاتك</div>
+        <div className="mt-1 text-2xl font-extrabold text-fg">
+          {groups.length === 1 ? "مجموعة واحدة" : `${groups.length} مجموعات`}
+        </div>
+        <div className="mt-4 grid grid-cols-3 divide-x divide-line/60 text-center">
+          <div>
+            <div className="text-lg font-extrabold text-fg">{students}</div>
+            <div className="text-[11px] text-muted">طالب</div>
+          </div>
+          <div>
+            <div className="text-lg font-extrabold text-fg">{groups.length}</div>
+            <div className="text-[11px] text-muted">مجموعة</div>
+          </div>
+          <div>
+            <div className="text-lg font-extrabold text-fg">{onlineCount}</div>
+            <div className="text-[11px] text-muted">أونلاين</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4 flex items-center gap-2">
+        <SearchField value={search} onChange={setSearch} placeholder="ابحث عن مجموعة..." />
+        <FilterChip active={onlineOnly} onClick={() => setOnlineOnly((value) => !value)}>
+          الفلاتر
+        </FilterChip>
+      </div>
+
+      {error ? (
+        <div className="mt-3">
+          <Notice tone="error">{error}</Notice>
+        </div>
+      ) : null}
+
+      {formOpen ? (
+        <form onSubmit={submit} className="mt-4 space-y-3 rounded-[22px] border border-line/70 bg-surface p-4">
+          <div className="text-sm font-bold text-fg">مجموعة جديدة</div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="اسم المجموعة">
+              <input className={inputClass} required value={name} onChange={(event) => setName(event.target.value)} placeholder="كيمياء ٣ ث" />
+            </Field>
+            <Field label="سعر الحصة">
+              <input className={inputClass} type="number" min="0" value={price} onChange={(event) => setPrice(event.target.value)} dir="ltr" />
+            </Field>
+            <Field label="نظام الدفع">
+              <select className={inputClass} value={plan} onChange={(event) => setPlan(event.target.value as PaymentPlan)}>
+                {(Object.keys(PLAN_LABELS) as PaymentPlan[]).map((key) => (
+                  <option key={key} value={key}>
+                    {PLAN_LABELS[key]}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <button type="submit" className={`${primaryButton} w-full`} disabled={busy}>
+            {busy ? "بيتحفظ..." : "حفظ المجموعة"}
+          </button>
+        </form>
+      ) : null}
+
+      <div className="mt-4">
+        {loading ? (
+          <Spinner />
+        ) : visible.length === 0 ? (
+          <EmptyState
+            title={groups.length === 0 ? "مفيش مجموعات لسه" : "مفيش نتائج"}
+            hint={groups.length === 0 ? "أضف أول مجموعة وابدأ تسجيل الطلبة والحضور." : "جرّب كلمة بحث تانية أو شيل الفلتر."}
+            illustration="people"
+            action={
+              groups.length === 0 ? (
+                <button type="button" className={primaryButton} onClick={() => setFormOpen(true)}>
+                  <Icon name="plus" className="h-4 w-4" />
+                  أضف مجموعة
+                </button>
+              ) : null
+            }
+          />
+        ) : (
+          <ul className="space-y-3">
+            {visible.map((group) => (
+              <li key={group.group_id}>
+                <Link
+                  href={`/attendance?class=${group.group_id}`}
+                  className="block overflow-hidden rounded-[22px] border border-line/60 bg-surface transition hover:brightness-110"
+                >
+                  <div className="flex items-center gap-3 px-4 pt-4">
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-base font-extrabold text-fg">{group.group_name}</div>
+                      <div className="mt-0.5 text-[11px] text-muted">{group.grade ?? "بدون صف"}</div>
+                    </div>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-2/20 text-sm font-extrabold text-fg">
+                      {group.group_name.trim().charAt(0)}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-center gap-2 px-4">
+                    {group.online ? (
+                      <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold text-accent">أونلاين</span>
+                    ) : null}
+                    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-muted">{PLAN_LABELS[group.payment_plan]}</span>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between border-t border-line/60 px-4 py-3">
+                    <div className="flex items-center gap-1.5 text-sm font-bold text-fg">
+                      <Icon name="students" className="h-4 w-4 text-muted" />
+                      {group.student_count} <span className="text-[11px] font-normal text-muted">الطلاب</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-sm font-bold text-fg">
+                      <Icon name="camera" className="h-4 w-4 text-muted" />
+                      {egp(group.price)} <span className="text-[11px] font-normal text-muted">للحصة</span>
+                    </div>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setFormOpen((open) => !open)}
+        aria-label="إضافة مجموعة"
+        className="fixed bottom-28 z-20 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-white shadow-[0_16px_30px_-12px_rgba(74,125,255,0.9)] end-5"
+      >
+        <Icon name="userPlus" className="h-6 w-6" strokeWidth={1.9} />
+      </button>
+    </AppShell>
+  );
+}
