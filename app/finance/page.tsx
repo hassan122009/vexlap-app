@@ -302,8 +302,13 @@ export default function FinancePage() {
         >
           <Icon name="chevronRight" className="h-4 w-4" />
         </button>
-        <div className="text-sm font-bold text-fg">
-          {MONTHS[month]} {new Date().getFullYear()}
+        <div className="text-center">
+          <div className="text-sm font-bold text-fg">
+            {MONTHS[month]} {new Date().getFullYear()}
+          </div>
+          <div className="text-[10px] text-muted">
+            المصاريف لشهر {MONTHS[month]} · التحصيل والمطلوب إجمالي كل الفترات
+          </div>
         </div>
         <button
           type="button"
