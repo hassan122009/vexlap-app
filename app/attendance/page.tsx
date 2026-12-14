@@ -230,7 +230,7 @@ export default function AttendancePage() {
 
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
-      <SectionTitle hint={date ? formatArabicDate(date) : ""}>تسجيل الحضور</SectionTitle>
+      <SectionTitle hint={date ? formatArabicDate(date) : ""}>الحصة</SectionTitle>
 
       <Card className="mb-4">
         <div className="grid gap-3 sm:grid-cols-4">
@@ -290,7 +290,7 @@ export default function AttendancePage() {
 
       {!sessionId ? (
         <EmptyState
-          title="الحصة لسه مفتوحة لسه"
+          title="الحصة مفتوحة"
           hint="اختار الفصل والتاريخ، واضغط «افتح الحصة» عشان تبدأ التسجيل."
         />
       ) : loading ? (

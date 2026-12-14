@@ -247,7 +247,7 @@ export default function ExamsPage() {
           <Field label="اسم الامتحان">
             <input className={inputClass} required value={title} onChange={(event) => setTitle(event.target.value)} />
           </Field>
-          <Field label="الدرجة من">
+          <Field label="الدرجة الكاملة">
             <input
               className={inputClass}
               dir="ltr"

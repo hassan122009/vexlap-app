@@ -168,7 +168,7 @@ export default function SlotEditor() {
 
           <div className="mt-4 space-y-2">
             {mine.length === 0 ? (
-              <div className="text-xs text-muted">مفيش مواعيد لـ{t.unit} دي لسه.</div>
+              <div className="text-xs text-muted">{t.orgType === "school" ? "مفيش مواعيد للفصل ده لسه." : "مفيش مواعيد للمجموعة دي لسه."}</div>
             ) : (
               mine.map((slot) => (
                 <div key={slot.id} className="flex items-center justify-between rounded-xl border border-line bg-surface-2 px-3 py-2">

@@ -227,7 +227,7 @@ export default function GroupsPage() {
               groups.length === 0 ? (
                 <button type="button" className={primaryButton} onClick={() => setFormOpen(true)}>
                   <Icon name="plus" className="h-4 w-4" />
-                  أضف مجموعة
+                  {t.addUnit}
                 </button>
               ) : null
             }
