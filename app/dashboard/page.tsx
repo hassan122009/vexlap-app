@@ -11,7 +11,7 @@ import { useSchool } from "@/lib/use-school";
 import { ar, termsFor } from "@/lib/org";
 import { listGroups, listSessionsForDay, type DaySession, type GroupSummary } from "@/lib/groups";
 import { formatArabicDate, studentsCount, todayISO, waNumber } from "@/lib/format";
-import { canUse } from "@/lib/permissions";
+import { canManage, canUse } from "@/lib/permissions";
 
 const QUICK: { label: string; icon: string; href: string; needs?: "attendance" | "students" | "finance" }[] = [
   { label: "تسجيل الحضور", icon: "check", href: "/attendance", needs: "attendance" },
@@ -145,12 +145,16 @@ export default function DashboardPage() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold text-fg">حصص اليوم</h2>
           <div className="flex items-center gap-3">
-            <Link href="/register" className="text-xs font-bold text-accent">
-              سجل الحضور
-            </Link>
-            <Link href="/settings" className="text-xs font-bold text-muted">
-              الإعدادات
-            </Link>
+            {canUse(school, "attendance") ? (
+              <Link href="/register" className="text-xs font-bold text-accent">
+                سجل الحضور
+              </Link>
+            ) : null}
+            {canManage(school) ? (
+              <Link href="/settings" className="text-xs font-bold text-muted">
+                الإعدادات
+              </Link>
+            ) : null}
             <Link href="/schedule" className="flex items-center gap-1 text-xs font-bold text-accent">
               الكل
               <Icon name="chevronLeft" className="h-3.5 w-3.5" />
