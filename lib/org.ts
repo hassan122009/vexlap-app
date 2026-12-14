@@ -48,6 +48,8 @@ export interface Terms {
   unitDual: string;
   /** "3 فصول", "فصل واحد", "فصلين" */
   count: (n: number) => string;
+  /** same, with Latin digits so a headline number can never be misread */
+  countLatin: (n: number) => string;
   hasStaff: boolean;
 }
 
@@ -73,6 +75,7 @@ const SCHOOL: Terms = {
   unitName: "اسم الفصل",
   unitDual: "فصلين",
   count: (n) => (n === 0 ? "مفيش فصول" : n === 1 ? "فصل واحد" : n === 2 ? "فصلين" : `${ar(n)} فصول`),
+  countLatin: (n) => (n === 0 ? "مفيش فصول" : n === 1 ? "فصل واحد" : n === 2 ? "فصلين" : `${n} فصول`),
   hasStaff: true,
 };
 
@@ -98,6 +101,7 @@ const CENTRE: Terms = {
   unitName: "اسم المجموعة",
   unitDual: "مجموعتين",
   count: (n) => (n === 0 ? "مفيش مجموعات" : n === 1 ? "مجموعة واحدة" : n === 2 ? "مجموعتين" : `${ar(n)} مجموعات`),
+  countLatin: (n) => (n === 0 ? "مفيش مجموعات" : n === 1 ? "مجموعة واحدة" : n === 2 ? "مجموعتين" : `${n} مجموعات`),
   hasStaff: true,
 };
 
@@ -123,6 +127,7 @@ const PRIVATE: Terms = {
   unitName: "اسم المجموعة",
   unitDual: "مجموعتين",
   count: (n) => (n === 0 ? "مفيش مجموعات" : n === 1 ? "مجموعة واحدة" : n === 2 ? "مجموعتين" : `${ar(n)} مجموعات`),
+  countLatin: (n) => (n === 0 ? "مفيش مجموعات" : n === 1 ? "مجموعة واحدة" : n === 2 ? "مجموعتين" : `${n} مجموعات`),
   hasStaff: false,
 };
 
