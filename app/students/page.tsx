@@ -16,6 +16,7 @@ import {
 } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
+import { termsFor } from "@/lib/org";
 import { listClasses, listStudents } from "@/lib/data";
 import { parseStudentsCsv } from "@/lib/csv";
 import type { ClassRow, Student } from "@/lib/types";
@@ -24,6 +25,9 @@ interface Draft {
   full_name: string;
   student_code: string;
   class_id: string;
+  student_phone: string;
+  father_phone: string;
+  mother_phone: string;
   guardian_name: string;
   guardian_phone: string;
 }
@@ -32,12 +36,16 @@ const EMPTY_DRAFT: Draft = {
   full_name: "",
   student_code: "",
   class_id: "",
+  student_phone: "",
+  father_phone: "",
+  mother_phone: "",
   guardian_name: "",
   guardian_phone: "",
 };
 
 export default function StudentsPage() {
   const school = useSchool();
+  const t = termsFor(school.orgType);
   const [students, setStudents] = useState<Student[]>([]);
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -97,13 +105,20 @@ export default function StudentsPage() {
     event.preventDefault();
     const supabase = getSupabase();
     if (!supabase || !school.schoolId) return;
+    if (!draft.class_id) {
+      setError(`اختار ${t.unit} الطالب الأول.`);
+      return;
+    }
     setBusy(true);
     setMessage(null);
     const { error: insertError } = await supabase.from("students").insert({
       school_id: school.schoolId,
       full_name: draft.full_name.trim(),
       student_code: draft.student_code.trim() || draft.full_name.trim().replace(/\s+/g, "-").slice(0, 24),
-      class_id: draft.class_id || null,
+      class_id: draft.class_id,
+      student_phone: draft.student_phone.trim() || null,
+      father_phone: draft.father_phone.trim() || null,
+      mother_phone: draft.mother_phone.trim() || null,
       guardian_name: draft.guardian_name.trim() || null,
       guardian_phone: draft.guardian_phone.trim() || null,
     });
@@ -122,6 +137,9 @@ export default function StudentsPage() {
       full_name: student.full_name,
       student_code: student.student_code,
       class_id: student.class_id ?? "",
+      student_phone: student.student_phone ?? "",
+      father_phone: student.father_phone ?? "",
+      mother_phone: student.mother_phone ?? "",
       guardian_name: student.guardian_name ?? "",
       guardian_phone: student.guardian_phone ?? "",
     });
@@ -137,6 +155,9 @@ export default function StudentsPage() {
         full_name: editDraft.full_name.trim(),
         student_code: editDraft.student_code.trim(),
         class_id: editDraft.class_id || null,
+        student_phone: editDraft.student_phone.trim() || null,
+        father_phone: editDraft.father_phone.trim() || null,
+        mother_phone: editDraft.mother_phone.trim() || null,
         guardian_name: editDraft.guardian_name.trim() || null,
         guardian_phone: editDraft.guardian_phone.trim() || null,
       })
@@ -229,19 +250,47 @@ export default function StudentsPage() {
                 onChange={(event) => setDraft({ ...draft, student_code: event.target.value })}
               />
             </Field>
-            <Field label="الفصل">
+            <Field label={t.unitName} hint={classes.length === 0 ? `اعمل ${t.unit} الأول من شاشة ${t.screen}.` : undefined}>
               <select
                 className={inputClass}
+                required
                 value={draft.class_id}
                 onChange={(event) => setDraft({ ...draft, class_id: event.target.value })}
               >
-                <option value="">بدون فصل</option>
+                <option value="">اختار {t.unit}</option>
                 {classes.map((row) => (
                   <option key={row.id} value={row.id}>
                     {row.name}
                   </option>
                 ))}
               </select>
+            </Field>
+            <Field label="رقم الطالب" hint="لو الطالب معاه موبايل.">
+              <input
+                className={inputClass}
+                dir="ltr"
+                inputMode="tel"
+                value={draft.student_phone}
+                onChange={(event) => setDraft({ ...draft, student_phone: event.target.value })}
+              />
+            </Field>
+            <Field label="رقم الأب">
+              <input
+                className={inputClass}
+                dir="ltr"
+                inputMode="tel"
+                value={draft.father_phone}
+                onChange={(event) => setDraft({ ...draft, father_phone: event.target.value })}
+              />
+            </Field>
+            <Field label="رقم الأم">
+              <input
+                className={inputClass}
+                dir="ltr"
+                inputMode="tel"
+                value={draft.mother_phone}
+                onChange={(event) => setDraft({ ...draft, mother_phone: event.target.value })}
+              />
             </Field>
             <Field label="اسم ولي الأمر">
               <input
@@ -302,7 +351,7 @@ export default function StudentsPage() {
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <input
           className={`${inputClass} max-w-xs`}
-          placeholder="بحث بالاسم أو الكود"
+          placeholder="بحث بالاسم أو الكود أو الرقم"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
@@ -311,7 +360,7 @@ export default function StudentsPage() {
           value={classFilter}
           onChange={(event) => setClassFilter(event.target.value)}
         >
-          <option value="">كل الفصول</option>
+          <option value="">كل {t.unitPlural}</option>
           {classes.map((row) => (
             <option key={row.id} value={row.id}>
               {row.name}
@@ -335,7 +384,7 @@ export default function StudentsPage() {
                 <tr>
                   <th className="p-3 text-start font-semibold">الاسم</th>
                   <th className="p-3 text-start font-semibold">الكود</th>
-                  <th className="p-3 text-start font-semibold">الفصل</th>
+                  <th className="p-3 text-start font-semibold">{t.unit}</th>
                   <th className="p-3 text-start font-semibold">ولي الأمر</th>
                   <th className="p-3 text-start font-semibold">الرقم</th>
                   <th className="p-3 text-center font-semibold">تعديل</th>
@@ -375,7 +424,7 @@ export default function StudentsPage() {
                                 setEditDraft({ ...editDraft, class_id: event.target.value })
                               }
                             >
-                              <option value="">بدون فصل</option>
+                              <option value="">بدون {t.unit}</option>
                               {classes.map((row) => (
                                 <option key={row.id} value={row.id}>
                                   {row.name}

@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 import { Icon } from "./icons";
+import { useSchool } from "@/lib/use-school";
+import { termsFor } from "@/lib/org";
 
 const TABS = [
   { href: "/dashboard", label: "لوحة التحكم", icon: "home" },
@@ -40,8 +42,14 @@ export default function AppShell({
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const school = useSchool();
+  const terms = termsFor(school.orgType);
+  const tabs = TABS.map((tab) => (tab.href === "/groups" ? { ...tab, label: terms.screen } : tab));
   const resolvedTitle =
-    title ?? TITLES.find((entry) => pathname.startsWith(entry.match))?.title ?? "فيكس لاب";
+    title ??
+    (pathname.startsWith("/groups") || pathname.startsWith("/classes")
+      ? terms.screen
+      : TITLES.find((entry) => pathname.startsWith(entry.match))?.title ?? "فيكس لاب");
   const roleLabel =
     role === "owner" ? "مالك" : role === "admin" ? "أدمن" : role === "teacher" ? "مدرس" : "";
 
@@ -123,7 +131,7 @@ export default function AppShell({
       <nav className="fixed inset-x-0 bottom-0 z-30 pb-3">
         <div className="mx-auto w-full max-w-3xl px-3">
           <div className="flex items-stretch justify-between gap-1 rounded-[24px] border border-line/60 bg-surface/95 px-2 py-2 shadow-[0_-10px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur">
-            {TABS.map((tab) => {
+            {tabs.map((tab) => {
               const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
               return (
                 <Link

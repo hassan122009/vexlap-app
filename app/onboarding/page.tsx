@@ -7,8 +7,9 @@ import { getSupabase } from "@/lib/supabase/client";
 import SetupNotice from "@/components/SetupNotice";
 import { Card, Field, Notice, inputClass, primaryButton } from "@/components/ui";
 import { academicYearNow, slugify } from "@/lib/format";
+import { ORG_LABELS, termsFor, type OrgType } from "@/lib/org";
 
-type Step = "loading" | "account" | "school";
+type Step = "loading" | "account" | "type" | "school";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -21,6 +22,7 @@ export default function OnboardingPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  const [orgType, setOrgType] = useState<OrgType>("school");
   const [schoolName, setSchoolName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -37,7 +39,7 @@ export default function OnboardingPage() {
     supabase.auth.getUser().then(({ data }) => {
       if (data?.user) {
         setFullName((current) => current || (data.user.user_metadata?.full_name as string) || "");
-        setStep("school");
+        setStep("type");
       } else {
         setStep("account");
       }
@@ -62,14 +64,14 @@ export default function OnboardingPage() {
     }
     if (data.session) {
       setBusy(false);
-      setStep("school");
+      setStep("type");
       return;
     }
     // Email confirmation is on: try a direct sign-in, otherwise ask for confirm.
     const { data: signInData } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (signInData?.session) {
-      setStep("school");
+      setStep("type");
       return;
     }
     setError("بعتنالك إيميل تأكيد. أكده وبعدها سجل دخول وكمّل تسجيل المدرسة.");
@@ -87,6 +89,7 @@ export default function OnboardingPage() {
       p_phone: phone.trim() || null,
       p_address: address.trim() || null,
       p_full_name: fullName.trim() || null,
+      p_org_type: orgType,
     });
     setBusy(false);
     if (rpcError) {
@@ -168,20 +171,57 @@ export default function OnboardingPage() {
             </Link>
           </p>
         </Card>
+      ) : step === "type" ? (
+        <Card>
+          <h1 className="text-xl font-extrabold text-fg">إيه نوع حسابك؟</h1>
+          <p className="mt-1 text-sm text-muted">
+            ده اللي بيحدد الكلمات في البرنامج: مدرسة بتشوف فصول، سنتر أو مدرس خصوصي بيشوف مجموعات.
+          </p>
+          <div className="mt-4 space-y-2">
+            {(Object.keys(ORG_LABELS) as OrgType[]).map((key) => {
+              const active = orgType === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setOrgType(key)}
+                  className={`w-full rounded-2xl border p-4 text-start transition ${
+                    active ? "border-accent bg-accent/10" : "border-line bg-surface-2"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className={`text-sm font-extrabold ${active ? "text-accent" : "text-fg"}`}>
+                      {ORG_LABELS[key].title}
+                    </span>
+                    {active ? <span className="text-xs text-accent">مختار</span> : null}
+                  </div>
+                  <div className="mt-1 text-xs leading-5 text-muted">{ORG_LABELS[key].body}</div>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            className={`${primaryButton} mt-4 w-full`}
+            onClick={() => setStep("school")}
+          >
+            التالي
+          </button>
+        </Card>
       ) : (
         <Card>
-          <h1 className="text-xl font-extrabold text-fg">بيانات المدرسة</h1>
+          <h1 className="text-xl font-extrabold text-fg">بيانات {termsFor(orgType).screen}</h1>
           <p className="mt-1 text-sm text-muted">
-            خطوة واحدة كمان، وبعدها تضيف الفصول والطلبة.
+            خطوة واحدة كمان، وبعدها تضيف {termsFor(orgType).unitPlural} والطلبة.
           </p>
           <form onSubmit={createSchool} className="mt-5 space-y-3">
-            <Field label="اسم المدرسة">
+            <Field label={orgType === "school" ? "اسم المدرسة" : orgType === "centre" ? "اسم السنتر" : "اسمك"}>
               <input
                 className={inputClass}
                 required
                 value={schoolName}
                 onChange={(event) => setSchoolName(event.target.value)}
-                placeholder="مثال: مدرسة النور الثانوية"
+                placeholder={orgType === "school" ? "مثال: مدرسة النور الثانوية" : orgType === "centre" ? "مثال: سنتر النخبة" : "مثال: أ. حسن حجازي"}
               />
             </Field>
             <Field label="رقم التواصل">

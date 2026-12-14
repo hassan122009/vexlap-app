@@ -11,6 +11,8 @@ export interface SchoolContextState {
   schoolId: string | null;
   schoolName: string | null;
   role: Role | null;
+  orgType: string | null;
+  permissions: { attendance?: boolean; students?: boolean; finance?: boolean };
   /** "not-configured" | "signed-out" | "no-school" | error message */
   problem: string | null;
 }
@@ -22,6 +24,8 @@ const INITIAL: SchoolContextState = {
   schoolId: null,
   schoolName: null,
   role: null,
+  orgType: null,
+  permissions: { attendance: true, students: true, finance: false },
   problem: null,
 };
 
@@ -51,7 +55,7 @@ export function useSchool(): SchoolContextState {
 
       const { data, error } = await supabase
         .from("memberships")
-        .select("role, school_id, schools(name)")
+        .select("role, school_id, permissions, schools(name, org_type)")
         .eq("user_id", user.id)
         .limit(1)
         .maybeSingle();
@@ -80,8 +84,10 @@ export function useSchool(): SchoolContextState {
         return;
       }
 
-      const joined = (data as { schools?: { name?: string } | { name?: string }[] }).schools;
-      const schoolName = Array.isArray(joined) ? joined[0]?.name ?? null : joined?.name ?? null;
+      const joined = (data as { schools?: { name?: string; org_type?: string } | { name?: string; org_type?: string }[] }).schools;
+      const row = Array.isArray(joined) ? joined[0] : joined;
+      const schoolName = row?.name ?? null;
+      const orgType = row?.org_type ?? "school";
 
       setState({
         loading: false,
@@ -90,6 +96,10 @@ export function useSchool(): SchoolContextState {
         schoolId: (data as { school_id: string }).school_id,
         schoolName,
         role: ((data as { role?: Role }).role ?? null) as Role | null,
+        orgType,
+        permissions:
+          (data as { permissions?: { attendance?: boolean; students?: boolean; finance?: boolean } }).permissions ??
+          { attendance: true, students: true, finance: false },
         problem: null,
       });
     }

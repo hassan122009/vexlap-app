@@ -8,11 +8,13 @@ import { EmptyState, Field, FilterChip, Notice, SearchField, Spinner, inputClass
 import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
+import { termsFor } from "@/lib/org";
 import { PLAN_LABELS, createGroup, egp, listGroups, type GroupSummary, type PaymentPlan } from "@/lib/groups";
 import { academicYearNow } from "@/lib/format";
 
 export default function GroupsPage() {
   const school = useSchool();
+  const t = termsFor(school.orgType);
   const [groups, setGroups] = useState<GroupSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -104,7 +106,7 @@ export default function GroupsPage() {
         <button
           type="button"
           onClick={() => setFormOpen((open) => !open)}
-          aria-label="إضافة مجموعة"
+          aria-label={t.addUnit}
           className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent"
         >
           <Icon name="plus" className="h-5 w-5" />
@@ -112,9 +114,9 @@ export default function GroupsPage() {
       }
     >
       <div className="rounded-[22px] border border-line/70 bg-gradient-to-br from-surface-2 to-surface p-4">
-        <div className="text-[11px] text-muted">مساحة مجموعاتك</div>
+        <div className="text-[11px] text-muted">مساحة {t.unitPlural}ك</div>
         <div className="mt-1 text-2xl font-extrabold text-fg">
-          {groups.length === 1 ? "مجموعة واحدة" : `${groups.length} مجموعات`}
+          {groups.length === 1 ? `${t.unit} واحدة` : `${groups.length} ${t.unitPlural}`}
         </div>
         <div className="mt-4 grid grid-cols-3 divide-x divide-line/60 text-center">
           <div>
@@ -123,7 +125,7 @@ export default function GroupsPage() {
           </div>
           <div>
             <div className="text-lg font-extrabold text-fg">{groups.length}</div>
-            <div className="text-[11px] text-muted">مجموعة</div>
+            <div className="text-[11px] text-muted">{t.unit}</div>
           </div>
           <div>
             <div className="text-lg font-extrabold text-fg">{onlineCount}</div>
@@ -133,7 +135,7 @@ export default function GroupsPage() {
       </div>
 
       <div className="mt-4 flex items-center gap-2">
-        <SearchField value={search} onChange={setSearch} placeholder="ابحث عن مجموعة..." />
+        <SearchField value={search} onChange={setSearch} placeholder={`ابحث عن ${t.unit}...`} />
         <FilterChip active={onlineOnly} onClick={() => setOnlineOnly((value) => !value)}>
           الفلاتر
         </FilterChip>
@@ -147,9 +149,9 @@ export default function GroupsPage() {
 
       {formOpen ? (
         <form onSubmit={submit} className="mt-4 space-y-3 rounded-[22px] border border-line/70 bg-surface p-4">
-          <div className="text-sm font-bold text-fg">مجموعة جديدة</div>
+          <div className="text-sm font-bold text-fg">{t.unit} جديدة</div>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="اسم المجموعة">
+            <Field label={t.unitName}>
               <input className={inputClass} required value={name} onChange={(event) => setName(event.target.value)} placeholder="كيمياء ٣ ث" />
             </Field>
             <Field label="سعر الحصة">
@@ -166,7 +168,7 @@ export default function GroupsPage() {
             </Field>
           </div>
           <button type="submit" className={`${primaryButton} w-full`} disabled={busy}>
-            {busy ? "بيتحفظ..." : "حفظ المجموعة"}
+            {busy ? "بيتحفظ..." : `حفظ ${t.unit}`}
           </button>
         </form>
       ) : null}
@@ -176,8 +178,8 @@ export default function GroupsPage() {
           <Spinner />
         ) : visible.length === 0 ? (
           <EmptyState
-            title={groups.length === 0 ? "مفيش مجموعات لسه" : "مفيش نتائج"}
-            hint={groups.length === 0 ? "أضف أول مجموعة وابدأ تسجيل الطلبة والحضور." : "جرّب كلمة بحث تانية أو شيل الفلتر."}
+            title={groups.length === 0 ? `مفيش ${t.unitPlural} لسه` : "مفيش نتائج"}
+            hint={groups.length === 0 ? `أضف أول ${t.unit} وابدأ تسجيل الطلبة والحضور.` : "جرّب كلمة بحث تانية أو شيل الفلتر."}
             illustration="people"
             action={
               groups.length === 0 ? (
@@ -231,7 +233,7 @@ export default function GroupsPage() {
       <button
         type="button"
         onClick={() => setFormOpen((open) => !open)}
-        aria-label="إضافة مجموعة"
+        aria-label={t.addUnit}
         className="fixed bottom-28 z-20 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-white shadow-[0_16px_30px_-12px_rgba(74,125,255,0.9)] end-5"
       >
         <Icon name="userPlus" className="h-6 w-6" strokeWidth={1.9} />

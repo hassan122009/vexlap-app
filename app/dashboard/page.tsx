@@ -8,6 +8,7 @@ import { EmptyState, Spinner, primaryButton } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
+import { termsFor } from "@/lib/org";
 import { listGroups, listSessionsForDay, type DaySession, type GroupSummary } from "@/lib/groups";
 import { formatArabicDate, todayISO } from "@/lib/format";
 
@@ -30,6 +31,7 @@ function formatTime(iso: string): string {
 
 export default function DashboardPage() {
   const school = useSchool();
+  const t = termsFor(school.orgType);
   const [today, setToday] = useState("");
   const [sessions, setSessions] = useState<DaySession[]>([]);
   const [groups, setGroups] = useState<GroupSummary[]>([]);
@@ -100,7 +102,7 @@ export default function DashboardPage() {
           </Link>
         </div>
         <p className="mb-3 text-[11px] text-muted">
-          {today ? formatArabicDate(today) : ""} · {groups.length} مجموعة · {students} طالب
+          {today ? formatArabicDate(today) : ""} · {groups.length} {t.unit} · {students} طالب
         </p>
 
         {error ? <p className="mb-3 rounded-2xl bg-danger/10 px-3 py-2 text-xs text-danger">{error}</p> : null}
@@ -110,7 +112,7 @@ export default function DashboardPage() {
         ) : sessions.length === 0 ? (
           <EmptyState
             title="لا توجد حصص متبقية اليوم"
-            hint="أضف حصة من الجدول أو افتح الحضور لمجموعة موجودة."
+            hint={`أضف حصة من الجدول أو افتح الحضور لـ${t.unit} موجودة.`}
             action={
               <Link href="/schedule" className={primaryButton}>
                 <Icon name="plus" className="h-4 w-4" />
