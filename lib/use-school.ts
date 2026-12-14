@@ -12,6 +12,8 @@ export interface SchoolContextState {
   schoolName: string | null;
   role: Role | null;
   orgType: string | null;
+  orgs: { id: string; name: string; orgType: string; role: string }[];
+  switchOrg: (id: string) => void;
   permissions: { attendance?: boolean; students?: boolean; finance?: boolean };
   /** "not-configured" | "signed-out" | "no-school" | error message */
   problem: string | null;
@@ -25,6 +27,8 @@ const INITIAL: SchoolContextState = {
   schoolName: null,
   role: null,
   orgType: null,
+  orgs: [],
+  switchOrg: () => {},
   permissions: { attendance: true, students: true, finance: false },
   problem: null,
 };
@@ -53,12 +57,10 @@ export function useSchool(): SchoolContextState {
         return;
       }
 
-      const { data, error } = await supabase
+      const { data: rows, error } = await supabase
         .from("memberships")
         .select("role, school_id, permissions, schools(name, org_type)")
-        .eq("user_id", user.id)
-        .limit(1)
-        .maybeSingle();
+        .eq("user_id", user.id);
 
       if (cancelled) return;
 
@@ -72,6 +74,24 @@ export function useSchool(): SchoolContextState {
         });
         return;
       }
+
+      const list = (rows ?? []) as {
+        role?: Role;
+        school_id: string;
+        permissions?: { attendance?: boolean; students?: boolean; finance?: boolean };
+        schools?: { name?: string; org_type?: string } | { name?: string; org_type?: string }[];
+      }[];
+      const orgs = list.map((row) => {
+        const joined = Array.isArray(row.schools) ? row.schools[0] : row.schools;
+        return {
+          id: row.school_id,
+          name: joined?.name ?? "بدون اسم",
+          orgType: joined?.org_type ?? "school",
+          role: (row.role ?? "teacher") as string,
+        };
+      });
+      const saved = typeof window !== "undefined" ? window.localStorage.getItem("vexlap.org") : null;
+      const data = list.find((row) => row.school_id === saved) ?? list[0];
 
       if (!data) {
         setState({
@@ -97,6 +117,15 @@ export function useSchool(): SchoolContextState {
         schoolName,
         role: ((data as { role?: Role }).role ?? null) as Role | null,
         orgType,
+        orgs,
+        switchOrg: (id: string) => {
+          try {
+            window.localStorage.setItem("vexlap.org", id);
+          } catch {
+            // storage blocked: the reload below still lands on the chosen org
+          }
+          window.location.reload();
+        },
         permissions:
           (data as { permissions?: { attendance?: boolean; students?: boolean; finance?: boolean } }).permissions ??
           { attendance: true, students: true, finance: false },

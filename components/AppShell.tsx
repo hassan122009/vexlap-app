@@ -101,9 +101,38 @@ export default function AppShell({
         {menuOpen ? (
           <div className="mx-auto w-full max-w-3xl px-4 pb-3">
             <div className="rounded-2xl border border-line bg-surface p-3">
-              <div className="text-[11px] text-muted">المدرسة</div>
+              <div className="text-[11px] text-muted">
+                {terms.orgType === "school" ? "المدرسة" : terms.orgType === "centre" ? "السنتر" : "الحساب"}
+              </div>
               <div className="text-sm font-bold text-fg">{schoolName ?? "—"}</div>
               {roleLabel ? <div className="mt-0.5 text-[11px] text-muted">{roleLabel}</div> : null}
+              {school.orgs.length > 1 ? (
+                <div className="mt-3">
+                  <div className="text-[11px] text-muted">تبديل الحساب</div>
+                  <div className="mt-1 space-y-1">
+                    {school.orgs.map((org) => {
+                      const active = org.id === school.schoolId;
+                      return (
+                        <button
+                          key={org.id}
+                          type="button"
+                          onClick={() => {
+                            if (!active) school.switchOrg(org.id);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                            active ? "border-accent bg-accent/10 text-accent" : "border-line bg-surface-2 text-fg"
+                          }`}
+                        >
+                          <span>{org.name}</span>
+                          <span className="text-[10px] font-normal text-muted">
+                            {termsFor(org.orgType).orgType === "school" ? "مدرسة" : "مجموعات"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
               <div className="mt-3 flex gap-2">
                 <button
                   type="button"
