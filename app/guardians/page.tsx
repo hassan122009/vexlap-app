@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
-import { EmptyState, Notice, SectionTitle, Spinner, ghostButton } from "@/components/ui";
+import { EmptyState, Notice, Spinner, ghostButton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 
@@ -100,9 +100,9 @@ export default function GuardiansPage() {
 
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
-      <SectionTitle hint="كل حساب ولي أمر مربوط بالطلبة اللي بيشوفهم، وتقدر تشيل أي ربط.">
-        أولياء الأمور
-      </SectionTitle>
+      <p className="mb-3 text-xs leading-6 text-muted">
+        كل حساب ولي أمر مربوط بالطلبة اللي بيشوفهم، وتقدر تشيل أي ربط.
+      </p>
 
       {error ? (
         <div className="mb-3">
