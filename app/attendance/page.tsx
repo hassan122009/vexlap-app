@@ -108,7 +108,7 @@ export default function AttendancePage() {
       });
       setMarks(nextMarks);
       setDirty(false);
-      setFlash(`الحصة مفتوحة. ${studentsCount(existing.length)} متسجلين قبل كده.`);
+      setFlash(`الحصة مفتوحة. اتسجل قبل كده ${studentsCount(existing.length)}.`);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -146,7 +146,7 @@ export default function AttendancePage() {
     try {
       const saved = await markBulk(supabase, sessionId, records);
       setDirty(false);
-      setFlash(`اتحفظ حضور ${saved} طالب.`);
+      setFlash(`اتحفظ حضور ${studentsCount(saved)}.`);
       setError(null);
     } catch (err) {
       setError((err as Error).message);
