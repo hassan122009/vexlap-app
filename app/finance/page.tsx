@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
-import { Avatar, EmptyState, Notice, SearchField, Spinner, ghostButton } from "@/components/ui";
+import { Avatar, EmptyState, Field, Notice, SearchField, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
@@ -27,6 +27,13 @@ export default function FinancePage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [paying, setPaying] = useState<BalanceRow | null>(null);
+  const [payAmount, setPayAmount] = useState("");
+  const [payMethod, setPayMethod] = useState("cash");
+  const [payNote, setPayNote] = useState("");
+  const [receipt, setReceipt] = useState<
+    { no: string; name: string; group: string; amount: number; method: string; date: string } | null
+  >(null);
 
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -76,6 +83,105 @@ export default function FinancePage() {
       return true;
     });
   }, [rows, chip, search]);
+
+  async function recordPayment(event: React.FormEvent) {
+    event.preventDefault();
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId || !paying) return;
+    const amount = Number(payAmount);
+    if (!amount || amount <= 0) {
+      setError("اكتب مبلغ أكبر من صفر.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const { data, error: insertError } = await supabase
+      .from("payments")
+      .insert({
+        school_id: school.schoolId,
+        enrolment_id: paying.enrolment_id,
+        amount,
+        method: payMethod,
+        note: payNote.trim() || null,
+      })
+      .select("receipt_no, amount, paid_at")
+      .single();
+    setBusy(false);
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+    const saved = data as { receipt_no?: string; amount?: number; paid_at?: string };
+    setReceipt({
+      no: saved.receipt_no ?? "—",
+      name: paying.student_name,
+      group: paying.group_name,
+      amount: Number(saved.amount ?? amount),
+      method: payMethod,
+      date: saved.paid_at ?? new Date().toISOString(),
+    });
+    setPaying(null);
+    setPayAmount("");
+    setPayNote("");
+    setReloadKey((value) => value + 1);
+  }
+
+  const METHOD_LABELS: Record<string, string> = {
+    cash: "كاش",
+    card: "كارت",
+    transfer: "تحويل",
+    wallet: "محفظة",
+    other: "أخرى",
+  };
+
+  if (receipt) {
+    return (
+      <AppShell schoolName={school.schoolName} role={school.role}>
+        <div className="rounded-2xl border border-line bg-surface p-5">
+          <div className="flex items-center justify-between">
+            <div className="text-xs text-muted">إيصال</div>
+            <div className="text-xs font-bold text-fg" dir="ltr">
+              #{receipt.no}
+            </div>
+          </div>
+          <div className="mt-4 text-center">
+            <div className="text-[11px] text-muted">المبلغ</div>
+            <div className="text-3xl font-extrabold text-success">{egp(receipt.amount)}</div>
+          </div>
+          <div className="mt-4 space-y-2 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted">الطالب</span>
+              <span className="font-bold text-fg">{receipt.name}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">المجموعة</span>
+              <span className="text-fg">{receipt.group}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">طريقة الدفع</span>
+              <span className="text-fg">{METHOD_LABELS[receipt.method] ?? receipt.method}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">التاريخ</span>
+              <span className="text-fg">{new Date(receipt.date).toLocaleDateString("ar-EG")}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">المؤسسة</span>
+              <span className="text-fg">{school.schoolName ?? "—"}</span>
+            </div>
+          </div>
+          <div className="mt-5 flex gap-2 print:hidden">
+            <button type="button" className={`${primaryButton} flex-1`} onClick={() => window.print()}>
+              طباعة
+            </button>
+            <button type="button" className={ghostButton} onClick={() => setReceipt(null)}>
+              تم
+            </button>
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
 
   if (school.loading) {
     return (
@@ -235,14 +341,69 @@ export default function FinancePage() {
                   <div className="truncate text-sm font-bold text-fg">{row.student_name}</div>
                   <div className="truncate text-[11px] text-muted">{row.group_name}</div>
                 </div>
-                <div className={`text-sm font-extrabold ${row.balance > 0 ? "text-danger" : row.balance < 0 ? "text-success" : "text-muted"}`}>
-                  {egp(Math.abs(row.balance))}
+                <div className="text-end">
+                  <div className={`text-sm font-extrabold ${row.balance > 0 ? "text-danger" : row.balance < 0 ? "text-success" : "text-muted"}`}>
+                    {egp(Math.abs(row.balance))}
+                  </div>
+                  <button
+                    type="button"
+                    className="mt-1 rounded-lg border border-accent/40 px-2 py-1 text-[10px] font-bold text-accent"
+                    onClick={() => {
+                      setPaying(row);
+                      setPayAmount(row.balance > 0 ? String(row.balance) : "");
+                    }}
+                  >
+                    سجّل دفعة
+                  </button>
                 </div>
               </li>
             ))}
           </ul>
         )}
       </div>
+
+      {paying ? (
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 print:hidden">
+          <form onSubmit={recordPayment} className="w-full rounded-2xl border border-line bg-surface p-4">
+            <div className="text-sm font-bold text-fg">سجّل دفعة — {paying.student_name}</div>
+            <div className="mt-1 text-[11px] text-muted">
+              المتبقي {egp(paying.balance)} · {paying.group_name}
+            </div>
+            <div className="mt-3 grid gap-3">
+              <Field label="المبلغ">
+                <input
+                  className={inputClass}
+                  inputMode="decimal"
+                  dir="ltr"
+                  required
+                  value={payAmount}
+                  onChange={(event) => setPayAmount(event.target.value)}
+                />
+              </Field>
+              <Field label="طريقة الدفع">
+                <select className={inputClass} value={payMethod} onChange={(event) => setPayMethod(event.target.value)}>
+                  <option value="cash">كاش</option>
+                  <option value="card">كارت</option>
+                  <option value="transfer">تحويل</option>
+                  <option value="wallet">محفظة</option>
+                  <option value="other">أخرى</option>
+                </select>
+              </Field>
+              <Field label="ملاحظة (اختياري)">
+                <input className={inputClass} value={payNote} onChange={(event) => setPayNote(event.target.value)} />
+              </Field>
+            </div>
+            <div className="mt-4 flex gap-2">
+              <button type="submit" className={`${primaryButton} flex-1`} disabled={busy}>
+                {busy ? "..." : "احفظ واطبع الإيصال"}
+              </button>
+              <button type="button" className={ghostButton} onClick={() => setPaying(null)}>
+                إلغاء
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
     </AppShell>
   );
 }
