@@ -81,8 +81,8 @@ export default function SchedulePage() {
         listGroups(supabase, school.schoolId),
       ]);
       setSessions(sessionRows);
-      setGroups(groupRows);
-      setGroupId((current) => current || groupRows[0]?.group_id || "");
+      setGroups(groupRows.filter((row) => row.active));
+      setGroupId((current) => current || groupRows.filter((row) => row.active)[0]?.group_id || "");
       setError(null);
     } catch (err) {
       setError((err as Error).message);

@@ -56,7 +56,7 @@ export default function DashboardPage() {
     ])
       .then(([sessionRows, groupRows, flagRows]) => {
         setSessions(sessionRows);
-        setGroups(groupRows);
+        setGroups(groupRows.filter((row) => row.active));
         setFlags((flagRows.data ?? []) as typeof flags);
         setError(null);
       })

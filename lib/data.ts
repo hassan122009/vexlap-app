@@ -4,8 +4,9 @@ import type { AttendanceRecord, AttendanceStatus, ClassRow, SessionSummary, Stud
 export async function listClasses(supabase: SupabaseClient, schoolId: string): Promise<ClassRow[]> {
   const { data, error } = await supabase
     .from("classes")
-    .select("id, school_id, name, grade, academic_year")
+    .select("id, school_id, name, grade, academic_year, active")
     .eq("school_id", schoolId)
+    .eq("active", true)
     .order("name", { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []) as ClassRow[];
