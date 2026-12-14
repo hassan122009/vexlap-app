@@ -515,11 +515,11 @@ export default function FinancePage() {
         <div className="mt-4 grid grid-cols-3 divide-x divide-line/60 text-center">
           <div>
             <div className="text-sm font-extrabold text-danger">{egp(totals.due)}</div>
-            <div className="text-[10px] text-muted">مستحقات {MONTHS[month]}</div>
+            <div className="text-[10px] text-muted">الباقي من مستحقات {MONTHS[month]}</div>
           </div>
           <div>
             <div className="text-sm font-extrabold text-fg">{egp(totals.charged)}</div>
-            <div className="text-[10px] text-muted">إجمالي المستحقات</div>
+            <div className="text-[10px] text-muted">إجمالي المفوتر</div>
           </div>
           <div>
             <div className="text-sm font-extrabold text-warn">{egp(expenses)}</div>
