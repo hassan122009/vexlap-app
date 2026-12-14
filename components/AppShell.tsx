@@ -49,14 +49,14 @@ export default function AppShell({
             </span>
           ) : null}
 
-          <nav className="order-3 flex w-full flex-wrap items-center gap-1 text-sm md:order-none md:w-auto">
+          <nav className="order-3 -mx-1 flex w-full items-center gap-1 overflow-x-auto whitespace-nowrap px-1 text-[13px] md:order-none md:w-auto md:overflow-visible md:text-sm">
             {LINKS.map((link) => {
               const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`rounded-lg px-3 py-1.5 font-semibold transition ${
+                  className={`shrink-0 rounded-lg px-3 py-1.5 font-semibold transition ${
                     active ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-100"
                   }`}
                 >
