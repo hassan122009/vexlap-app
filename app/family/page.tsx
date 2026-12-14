@@ -302,7 +302,7 @@ export default function FamilyPage() {
           </Card>
 
           <Card>
-            <div className="text-sm font-bold text-fg">آخر ٥ حصص</div>
+            <div className="text-sm font-bold text-fg">آخر 5 حصص</div>
             {data.attendance.sessions.length === 0 ? (
               <div className="mt-2 text-xs text-muted">مفيش حضور مسجل لسه.</div>
             ) : (
