@@ -35,6 +35,9 @@ export default function StaffPage() {
   const [role, setRole] = useState("assistant");
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [passwordReset, setPasswordReset] = useState<{ userId: string; name: string; password: string; done: boolean } | null>(null);
+  const [classes, setClasses] = useState<{ id: string; name: string }[]>([]);
+  const [assigned, setAssigned] = useState<Record<string, string[]>>({});
+  const [openClasses, setOpenClasses] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const supabase = getSupabase();
@@ -47,9 +50,39 @@ export default function StaffPage() {
       return;
     }
     setRows((data ?? []) as StaffRow[]);
+    const [classRows, assignRows] = await Promise.all([
+      supabase.from("classes").select("id, name").eq("school_id", school.schoolId).eq("active", true).order("name"),
+      supabase.from("teacher_classes").select("teacher_id, class_id").eq("school_id", school.schoolId),
+    ]);
+    setClasses((classRows.data ?? []) as { id: string; name: string }[]);
+    const map: Record<string, string[]> = {};
+    for (const row of (assignRows.data ?? []) as { teacher_id: string; class_id: string }[]) {
+      map[row.teacher_id] = [...(map[row.teacher_id] ?? []), row.class_id];
+    }
+    setAssigned(map);
     setError(null);
     setLoading(false);
   }, [school.schoolId]);
+
+  async function toggleClass(teacherId: string, classId: string, on: boolean) {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId) return;
+    setBusy(true);
+    const result = on
+      ? await supabase.from("teacher_classes").insert({ school_id: school.schoolId, teacher_id: teacherId, class_id: classId })
+      : await supabase.from("teacher_classes").delete().eq("teacher_id", teacherId).eq("class_id", classId);
+    setBusy(false);
+    if (result.error) {
+      setError(arabicError(result.error.message));
+      return;
+    }
+    setAssigned((prev) => {
+      const current = new Set(prev[teacherId] ?? []);
+      if (on) current.add(classId);
+      else current.delete(classId);
+      return { ...prev, [teacherId]: [...current] };
+    });
+  }
 
   useEffect(() => {
     if (school.schoolId) load();
@@ -319,6 +352,39 @@ export default function StaffPage() {
                           شيله
                         </button>
                       </div>
+
+                      {row.role === "teacher" ? (
+                        <div className="mt-2 rounded-xl border border-line/70 px-2 py-2">
+                          <button
+                            type="button"
+                            className="text-[11px] font-bold text-accent"
+                            onClick={() => setOpenClasses(openClasses === row.user_id ? null : row.user_id)}
+                          >
+                            الفصول المسندة {assigned[row.user_id]?.length ? `(${assigned[row.user_id].length})` : "(الكل)"}
+                          </button>
+                          {openClasses === row.user_id ? (
+                            <div className="mt-2 space-y-1">
+                              <p className="text-[10px] leading-5 text-muted">
+                                لو مفيش فصول مسندة، المدرس بيشوف المؤسسة كلها. اختار فصوله عشان يشوفها هي بس.
+                              </p>
+                              {classes.map((klass) => {
+                                const on = (assigned[row.user_id] ?? []).includes(klass.id);
+                                return (
+                                  <label key={klass.id} className="flex items-center gap-2 text-[11px] text-fg">
+                                    <input
+                                      type="checkbox"
+                                      checked={on}
+                                      disabled={busy}
+                                      onChange={(event) => toggleClass(row.user_id, klass.id, event.target.checked)}
+                                    />
+                                    {klass.name}
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          ) : null}
+                        </div>
+                      ) : null}
                     </>
                   ) : null}
                 </li>
