@@ -146,7 +146,7 @@ export default function FinancePage() {
           </div>
           <div className="mt-4 text-center">
             <div className="text-[11px] text-muted">المبلغ</div>
-            <div className="text-3xl font-extrabold text-success">{egp(receipt.amount)}</div>
+            <div className="text-3xl font-extrabold text-success" dir="ltr">{egp(receipt.amount)}</div>
           </div>
           <div className="mt-4 space-y-2 text-sm">
             <div className="flex justify-between">
@@ -163,7 +163,12 @@ export default function FinancePage() {
             </div>
             <div className="flex justify-between">
               <span className="text-muted">التاريخ</span>
-              <span className="text-fg">{new Date(receipt.date).toLocaleDateString("ar-EG")}</span>
+              <span className="text-fg" dir="ltr">
+                {(() => {
+                  const d = new Date(receipt.date);
+                  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+                })()}
+              </span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted">المؤسسة</span>
