@@ -267,15 +267,7 @@ export default function SchedulePage() {
             )}
           </div>
         </>
-      ) : (
-        <div className="mt-4">
-          <EmptyState
-            title="الجدول الثابت لسه فاضي"
-            hint="ضيف مواعيد الأسبوع وولّد منها الحصص."
-            illustration="calendar"
-          />
-        </div>
-      )}
+      ) : null}
 
       <div className="mt-4">
         <SlotEditor />

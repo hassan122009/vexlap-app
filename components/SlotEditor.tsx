@@ -134,6 +134,17 @@ export default function SlotEditor() {
         </button>
       </div>
 
+      {message ? (
+        <div className="mb-3">
+          <Notice tone="success">{message}</Notice>
+        </div>
+      ) : null}
+      {error ? (
+        <div className="mb-3">
+          <Notice tone="error">{error}</Notice>
+        </div>
+      ) : null}
+
       {loading ? (
         <Spinner />
       ) : groups.length === 0 ? (
@@ -203,16 +214,6 @@ export default function SlotEditor() {
         </>
       )}
 
-      {message ? (
-        <div className="mt-3">
-          <Notice tone="success">{message}</Notice>
-        </div>
-      ) : null}
-      {error ? (
-        <div className="mt-3">
-          <Notice tone="error">{error}</Notice>
-        </div>
-      ) : null}
     </Card>
   );
 }
