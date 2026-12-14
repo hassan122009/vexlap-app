@@ -290,7 +290,13 @@ export default function FamilyPage() {
             {waNumber(data.school_phone) ? (
               <a
                 href={`https://wa.me/${waNumber(data.school_phone)}?text=${encodeURIComponent(
-                  `السلام عليكم، مع حضرتك ولي أمر ${data.student}. متبقي ${egp(Math.max(remaining, 0))} على ${data.group ?? ""}. عايز أسأل عن الحساب أو أحوّل المبلغ.`,
+                  `السلام عليكم، مع حضرتك ولي أمر ${data.student}. ${
+                    remaining > 0
+                      ? `متبقي ${egp(remaining)} على ${data.group ?? ""}. عايز أسأل عن الحساب أو أحوّل المبلغ.`
+                      : remaining < 0
+                        ? `الحساب مسدد وفيه رصيد دائن ${egp(Math.abs(remaining))} على ${data.group ?? ""}. عايز أسأل عن الرصيد.`
+                        : `الحساب مسدد على ${data.group ?? ""}. عايز أسأل عن الحساب.`
+                  }`,
                 )}`}
                 target="_blank"
                 rel="noreferrer"
