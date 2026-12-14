@@ -10,6 +10,7 @@ import { useSchool } from "@/lib/use-school";
 import { ar, termsFor } from "@/lib/org";
 import { arabicError } from "@/lib/errors";
 import { formatArabicDate, studentsCount, toLatinDigits, todayISO } from "@/lib/format";
+import { canManage } from "@/lib/permissions";
 
 interface ExamRow {
   id: string;
@@ -18,6 +19,7 @@ interface ExamRow {
   max_score: number;
   exam_date: string;
   group_name: string;
+  created_by: string | null;
   marks: number;
   average: number | null;
 }
@@ -56,7 +58,7 @@ export default function ExamsPage() {
       supabase.from("classes").select("id, name").eq("school_id", school.schoolId).eq("active", true).order("name"),
       supabase
         .from("exams")
-        .select("id, group_id, title, max_score, exam_date, classes(name)")
+        .select("id, group_id, title, max_score, exam_date, created_by, classes(name)")
         .eq("school_id", school.schoolId)
         .order("exam_date", { ascending: false }),
       supabase.from("exam_marks").select("exam_id, score"),
@@ -84,6 +86,7 @@ export default function ExamsPage() {
           max_score: Number(row.max_score ?? 0),
           exam_date: String(row.exam_date ?? ""),
           group_name: joined?.name ?? "—",
+          created_by: (row.created_by as string | null) ?? null,
           marks: list.length,
           average: list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : null,
         };
@@ -103,7 +106,7 @@ export default function ExamsPage() {
   async function createExam(event: React.FormEvent) {
     event.preventDefault();
     const supabase = getSupabase();
-    if (!supabase || !school.schoolId) return;
+    if (!supabase || !school.schoolId || !school.userId) return;
     if (!groupId) {
       setError(`اختار ${t.unit} الأول.`);
       return;
@@ -116,6 +119,7 @@ export default function ExamsPage() {
       title: title.trim(),
       max_score: Number(maxScore) || 100,
       exam_date: examDate,
+      created_by: school.userId,
     });
     setBusy(false);
     if (insertError) {
@@ -212,14 +216,21 @@ export default function ExamsPage() {
   async function deleteExam(exam: ExamRow) {
     const supabase = getSupabase();
     if (!supabase) return;
-    const ok = window.confirm(`هتحذف امتحان "${exam.title}"؟ درجاته كلها هتتشال معاه.`);
+    const marks = exam.marks;
+    const countLine =
+      marks === 0
+        ? "مفيش درجات متسجلة عليه."
+        : marks === 1
+          ? "هيتشال معاه درجة واحدة متسجلة."
+          : `هيتشال معاه ${marks} درجات متسجلة.`;
+    const ok = window.confirm(`هتحذف امتحان "${exam.title}"؟ ${countLine}`);
     if (!ok) return;
     setBusy(true);
     setError(null);
     const { error: deleteError } = await supabase.from("exams").delete().eq("id", exam.id);
     setBusy(false);
     if (deleteError) {
-      setError(deleteError.message);
+      setError(arabicError(deleteError.message));
       return;
     }
     await load();
@@ -334,14 +345,16 @@ export default function ExamsPage() {
                     </div>
                   </div>
                 </button>
-                <button
-                  type="button"
-                  className="shrink-0 rounded-xl border border-danger/40 px-2 py-2 text-[10px] font-bold text-danger"
-                  disabled={busy}
-                  onClick={() => deleteExam(exam)}
-                >
-                  حذف
-                </button>
+                {canManage(school) || (exam.created_by && exam.created_by === school.userId) ? (
+                  <button
+                    type="button"
+                    className="shrink-0 rounded-xl border border-danger/40 px-2 py-2 text-[10px] font-bold text-danger"
+                    disabled={busy}
+                    onClick={() => deleteExam(exam)}
+                  >
+                    حذف
+                  </button>
+                ) : null}
               </li>
             ))}
           </ul>
