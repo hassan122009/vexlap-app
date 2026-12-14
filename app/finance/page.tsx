@@ -782,7 +782,10 @@ export default function FinancePage() {
           <form onSubmit={recordPayment} className="w-full rounded-2xl border border-line bg-surface p-4">
             <div className="text-sm font-bold text-fg">سجّل دفعة — {paying.student_name}</div>
             <div className="mt-1 text-[11px] text-muted">
-              المتبقي {egp(paying.balance)} · {paying.group_name}
+              {paying.balance < 0
+                ? `رصيد دائن ${egp(Math.abs(paying.balance))}`
+                : `المتبقي ${egp(paying.balance)}`}{' '}
+              · {paying.group_name}
             </div>
             <div className="mt-3 grid gap-3">
               <Field label="المبلغ">

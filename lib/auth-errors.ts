@@ -17,7 +17,7 @@ export function arabicAuthError(message: string): string {
     return "الإيميل ده معمول بيه حساب قبل كده. جرّب تسجيل الدخول.";
   }
   if (text.includes("password should be at least")) {
-    return "كلمة السر قصيرة. لازم ٨ حروف على الأقل.";
+    return "كلمة السر قصيرة. لازم 8 حروف على الأقل.";
   }
   if (text.includes("database error")) {
     return "في مشكلة في السيرفر. جرب تاني بعد شوية.";

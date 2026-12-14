@@ -122,7 +122,7 @@ export default function JoinStaffPage() {
             <Field label="الإيميل">
               <input className={inputClass} dir="ltr" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
             </Field>
-            <Field label="كلمة السر" hint="٨ حروف على الأقل.">
+            <Field label="كلمة السر" hint="8 حروف على الأقل.">
               <input
                 className={inputClass}
                 dir="ltr"

@@ -80,15 +80,15 @@ export default function HomePage() {
         <h2 className="font-bold text-fg">إزاي بيشتغل</h2>
         <ol className="mt-3 grid gap-3 text-sm text-muted sm:grid-cols-3">
           <li className="rounded-xl bg-surface-2 p-4">
-            <span className="font-bold text-fg">١. سجّل مؤسستك</span>
+            <span className="font-bold text-fg">1. سجّل مؤسستك</span>
             <p className="mt-1">اسم المؤسسة ورقم التواصل، وحسابك بيبقى المالك.</p>
           </li>
           <li className="rounded-xl bg-surface-2 p-4">
-            <span className="font-bold text-fg">٢. ضيف حصصك والطلبة</span>
+            <span className="font-bold text-fg">2. ضيف حصصك والطلبة</span>
             <p className="mt-1">يدوي أو باستيراد ملف CSV فيه الأسماء والأكواد وأرقام أولياء الأمور.</p>
           </li>
           <li className="rounded-xl bg-surface-2 p-4">
-            <span className="font-bold text-fg">٣. سجّل الحضور</span>
+            <span className="font-bold text-fg">3. سجّل الحضور</span>
             <p className="mt-1">افتح الحصة، امسح الكروت أو سجّل يدوي، والحضور بيتحفظ في ثواني.</p>
           </li>
         </ol>

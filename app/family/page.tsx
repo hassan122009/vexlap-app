@@ -142,7 +142,7 @@ export default function FamilyPage() {
                 onChange={(event) => setCode(event.target.value)}
               />
             </Field>
-            <Field label="الرقم السري (٦ أرقام)">
+            <Field label="الرقم السري (6 أرقام)">
               <input
                 className={inputClass}
                 dir="ltr"

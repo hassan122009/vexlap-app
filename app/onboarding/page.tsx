@@ -153,7 +153,7 @@ export default function OnboardingPage() {
                 onChange={(event) => setEmail(event.target.value)}
               />
             </Field>
-            <Field label="كلمة السر" hint="٨ حروف على الأقل.">
+            <Field label="كلمة السر" hint="8 حروف على الأقل.">
               <input
                 className={inputClass}
                 type="password"

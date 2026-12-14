@@ -141,7 +141,7 @@ export default function SettingsPage() {
               <option value="USD">دولار ($)</option>
             </select>
           </Field>
-          <Field label="لوجو المؤسسة" hint="صورة صغيرة، أقل من ١٥٠ كيلو.">
+          <Field label="لوجو المؤسسة" hint="صورة صغيرة، أقل من 150 كيلوبايت.">
             <div className="flex items-center gap-2">
               {logo ? <img src={logo} alt="" className="h-10 w-10 rounded-lg object-cover" /> : null}
               <input
@@ -153,7 +153,7 @@ export default function SettingsPage() {
                   const file = event.target.files?.[0];
                   if (!file) return;
                   if (file.size > 150 * 1024) {
-                    setError("الصورة كبيرة. اختار صورة أقل من ١٥٠ كيلو.");
+                    setError("الصورة كبيرة. اختار صورة أقل من 150 كيلوبايت.");
                     return;
                   }
                   const reader = new FileReader();

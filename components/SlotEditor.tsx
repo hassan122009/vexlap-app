@@ -186,7 +186,7 @@ export default function SlotEditor() {
                 {busy ? "..." : "ضيف الموعد"}
               </button>
               <button type="button" className={ghostButton} onClick={generate} disabled={busy || !groupId}>
-                توليد الحصص (٤ أسابيع)
+                توليد الحصص (4 أسابيع)
               </button>
             </div>
           </form>

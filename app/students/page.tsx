@@ -804,7 +804,7 @@ export default function StudentsPage() {
                   </div>
                   {report && report.studentId === student.id ? (
                     <div className="mt-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2">
-                      <div className="text-[11px] text-muted">لينك تقرير الطالب (صالح ٣٠ يوم)</div>
+                      <div className="text-[11px] text-muted">لينك تقرير الطالب (صالح 30 يوم)</div>
                       <div className="mt-1 break-all text-[11px] text-fg" dir="ltr">
                         {report.url}
                       </div>
@@ -851,7 +851,7 @@ export default function StudentsPage() {
                   ) : null}
                   {guardianPin && guardianPin.studentId === student.id ? (
                     <div className="mt-2 rounded-xl border border-success/40 bg-success/10 px-3 py-2">
-                      <div className="text-[11px] text-muted">الرقم السري لولي الأمر (٦ أرقام، بيتغير لو عملت واحد جديد)</div>
+                      <div className="text-[11px] text-muted">الرقم السري لولي الأمر (6 أرقام، بيتغير لو عملت واحد جديد)</div>
                       <div className="mt-1 text-lg font-extrabold tracking-[0.3em] text-fg" dir="ltr">
                         {guardianPin.pin}
                       </div>
@@ -879,7 +879,7 @@ export default function StudentsPage() {
                   ) : null}
                   {invite && invite.studentId === student.id ? (
                     <div className="mt-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2">
-                      <div className="text-[11px] text-muted">كود دعوة ولي الأمر (صالح ٧ أيام، مرة واحدة)</div>
+                      <div className="text-[11px] text-muted">كود دعوة ولي الأمر (صالح 7 أيام، مرة واحدة)</div>
                       <div className="mt-1 text-lg font-extrabold tracking-widest text-fg" dir="ltr">
                         {invite.code}
                       </div>

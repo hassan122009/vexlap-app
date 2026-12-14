@@ -71,7 +71,7 @@ export default function RecoverPage() {
             <Field label="كود الاستعادة">
               <input className={inputClass} dir="ltr" required value={code} onChange={(event) => setCode(event.target.value)} />
             </Field>
-            <Field label="كلمة السر الجديدة" hint="٨ حروف على الأقل.">
+            <Field label="كلمة السر الجديدة" hint="8 حروف على الأقل.">
               <input
                 className={inputClass}
                 dir="ltr"
