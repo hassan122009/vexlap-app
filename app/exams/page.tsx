@@ -1,0 +1,346 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import AppShell from "@/components/AppShell";
+import DateField from "@/components/DateField";
+import SetupNotice from "@/components/SetupNotice";
+import { Card, EmptyState, Field, Notice, SectionTitle, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
+import { getSupabase } from "@/lib/supabase/client";
+import { useSchool } from "@/lib/use-school";
+import { termsFor } from "@/lib/org";
+import { formatArabicDate, todayISO } from "@/lib/format";
+
+interface ExamRow {
+  id: string;
+  group_id: string;
+  title: string;
+  max_score: number;
+  exam_date: string;
+  group_name: string;
+  marks: number;
+  average: number | null;
+}
+
+interface StudentRow {
+  id: string;
+  full_name: string;
+}
+
+export default function ExamsPage() {
+  const school = useSchool();
+  const t = termsFor(school.orgType);
+  const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
+  const [exams, setExams] = useState<ExamRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const [groupId, setGroupId] = useState("");
+  const [title, setTitle] = useState("");
+  const [maxScore, setMaxScore] = useState("20");
+  const [examDate, setExamDate] = useState("");
+
+  const [openExam, setOpenExam] = useState<ExamRow | null>(null);
+  const [students, setStudents] = useState<StudentRow[]>([]);
+  const [scores, setScores] = useState<Record<string, string>>({});
+
+  const load = useCallback(async () => {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId) return;
+    setLoading(true);
+    const [groupRows, examRows, markRows] = await Promise.all([
+      supabase.from("classes").select("id, name").eq("school_id", school.schoolId).eq("active", true).order("name"),
+      supabase
+        .from("exams")
+        .select("id, group_id, title, max_score, exam_date, classes(name)")
+        .eq("school_id", school.schoolId)
+        .order("exam_date", { ascending: false }),
+      supabase.from("exam_marks").select("exam_id, score"),
+    ]);
+    if (groupRows.error || examRows.error || markRows.error) {
+      setError((groupRows.error ?? examRows.error ?? markRows.error)?.message ?? null);
+      setLoading(false);
+      return;
+    }
+    const marksByExam = new Map<string, number[]>();
+    for (const mark of (markRows.data ?? []) as { exam_id: string; score: number | string }[]) {
+      const list = marksByExam.get(mark.exam_id) ?? [];
+      list.push(Number(mark.score ?? 0));
+      marksByExam.set(mark.exam_id, list);
+    }
+    setGroups((groupRows.data ?? []) as { id: string; name: string }[]);
+    setExams(
+      ((examRows.data ?? []) as Record<string, unknown>[]).map((row) => {
+        const joined = (Array.isArray(row.classes) ? row.classes[0] : row.classes) as { name?: string } | null;
+        const list = marksByExam.get(String(row.id)) ?? [];
+        return {
+          id: String(row.id),
+          group_id: String(row.group_id),
+          title: String(row.title ?? ""),
+          max_score: Number(row.max_score ?? 0),
+          exam_date: String(row.exam_date ?? ""),
+          group_name: joined?.name ?? "—",
+          marks: list.length,
+          average: list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : null,
+        };
+      }),
+    );
+    setError(null);
+    setLoading(false);
+  }, [school.schoolId]);
+
+  useEffect(() => {
+    if (school.schoolId) {
+      setExamDate(todayISO());
+      load();
+    }
+  }, [school.schoolId, load]);
+
+  async function createExam(event: React.FormEvent) {
+    event.preventDefault();
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId) return;
+    if (!groupId) {
+      setError(`اختار ${t.unit} الأول.`);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const { error: insertError } = await supabase.from("exams").insert({
+      school_id: school.schoolId,
+      group_id: groupId,
+      title: title.trim(),
+      max_score: Number(maxScore) || 100,
+      exam_date: examDate,
+    });
+    setBusy(false);
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+    setTitle("");
+    await load();
+  }
+
+  async function openMarks(exam: ExamRow) {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setOpenExam(exam);
+    setScores({});
+    const [studentRows, markRows] = await Promise.all([
+      supabase.from("students").select("id, full_name").eq("class_id", exam.group_id).eq("active", true).order("full_name"),
+      supabase.from("exam_marks").select("student_id, score").eq("exam_id", exam.id),
+    ]);
+    if (studentRows.error) {
+      setError(studentRows.error.message);
+      return;
+    }
+    setStudents((studentRows.data ?? []) as StudentRow[]);
+    const existing: Record<string, string> = {};
+    for (const mark of (markRows.data ?? []) as { student_id: string; score: number | string }[]) {
+      existing[mark.student_id] = String(Number(mark.score ?? 0));
+    }
+    setScores(existing);
+  }
+
+  async function saveMarks() {
+    const supabase = getSupabase();
+    if (!supabase || !openExam) return;
+    const payload = students
+      .filter((student) => scores[student.id] !== undefined && scores[student.id] !== "")
+      .map((student) => ({
+        exam_id: openExam.id,
+        student_id: student.id,
+        score: Number(scores[student.id]),
+      }));
+    if (payload.length === 0) {
+      setError("مفيش درجات اتحفظت.");
+      return;
+    }
+    setBusy(true);
+    const { error: upsertError } = await supabase
+      .from("exam_marks")
+      .upsert(payload, { onConflict: "exam_id,student_id" });
+    setBusy(false);
+    if (upsertError) {
+      setError(upsertError.message);
+      return;
+    }
+    setOpenExam(null);
+    await load();
+  }
+
+  const summary = useMemo(() => {
+    if (!openExam) return null;
+    const values = Object.values(scores)
+      .map((value) => Number(value))
+      .filter((value) => !Number.isNaN(value) && value > 0);
+    if (values.length === 0) return null;
+    const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+    const top = Math.max(...values);
+    return { average, top, count: values.length };
+  }, [openExam, scores]);
+
+  if (school.loading) {
+    return (
+      <AppShell schoolName={school.schoolName} role={school.role}>
+        <Spinner />
+      </AppShell>
+    );
+  }
+  if (school.problem) {
+    return (
+      <AppShell schoolName={school.schoolName} role={school.role}>
+        <SetupNotice problem={school.problem} />
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell schoolName={school.schoolName} role={school.role}>
+      <SectionTitle hint="امتحان لكل مجموعة، ودرجة لكل طالب، والمتوسط يظهر مع النتيجة.">الامتحانات</SectionTitle>
+
+      {error ? (
+        <div className="mb-3">
+          <Notice tone="error">{error}</Notice>
+        </div>
+      ) : null}
+
+      <Card>
+        <h3 className="mb-3 text-sm font-bold text-fg">امتحان جديد</h3>
+        <form onSubmit={createExam} className="grid gap-3 sm:grid-cols-2">
+          <Field label={t.unit}>
+            <select className={inputClass} value={groupId} onChange={(event) => setGroupId(event.target.value)}>
+              <option value="">اختار {t.unit}</option>
+              {groups.map((group) => (
+                <option key={group.id} value={group.id}>
+                  {group.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="اسم الامتحان">
+            <input className={inputClass} required value={title} onChange={(event) => setTitle(event.target.value)} />
+          </Field>
+          <Field label="الدرجة من">
+            <input
+              className={inputClass}
+              dir="ltr"
+              inputMode="decimal"
+              value={maxScore}
+              onChange={(event) => setMaxScore(event.target.value)}
+            />
+          </Field>
+          <Field label="التاريخ">
+            <DateField value={examDate || todayISO()} onChange={setExamDate} />
+          </Field>
+          <div className="sm:col-span-2">
+            <button type="submit" className={`${primaryButton} w-full`} disabled={busy}>
+              {busy ? "..." : "أضف الامتحان"}
+            </button>
+          </div>
+        </form>
+      </Card>
+
+      <div className="mt-4">
+        {loading ? (
+          <Spinner />
+        ) : exams.length === 0 ? (
+          <EmptyState title="مفيش امتحانات لسه" hint={`اعمل ${t.unit} الأول، وبعدها ضيف امتحان ودرجاته.`} />
+        ) : (
+          <ul className="space-y-2">
+            {exams.map((exam) => (
+              <li key={exam.id}>
+                <button
+                  type="button"
+                  onClick={() => openMarks(exam)}
+                  className="w-full rounded-2xl border border-line bg-surface px-3 py-3 text-start"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-bold text-fg">{exam.title}</div>
+                      <div className="text-[11px] text-muted">
+                        {exam.group_name} · {formatArabicDate(exam.exam_date)} · من {exam.max_score}
+                      </div>
+                    </div>
+                    <div className="text-end">
+                      <div className="text-sm font-extrabold text-accent">
+                        {exam.average === null ? "—" : Math.round(exam.average * 10) / 10}
+                      </div>
+                      <div className="text-[10px] text-muted">متوسط · {exam.marks} طالب</div>
+                    </div>
+                  </div>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {openExam ? (
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3">
+          <div className="max-h-[85vh] w-full overflow-y-auto rounded-2xl border border-line bg-surface p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm font-bold text-fg">{openExam.title}</div>
+                <div className="text-[11px] text-muted">
+                  {openExam.group_name} · من {openExam.max_score}
+                </div>
+              </div>
+              <button type="button" className="text-xs font-bold text-muted" onClick={() => setOpenExam(null)}>
+                إغلاق
+              </button>
+            </div>
+
+            {summary ? (
+              <div className="mt-3 grid grid-cols-3 divide-x divide-line/60 rounded-xl border border-line bg-surface-2 py-2 text-center">
+                <div>
+                  <div className="text-sm font-extrabold text-fg">{Math.round(summary.average * 10) / 10}</div>
+                  <div className="text-[10px] text-muted">المتوسط</div>
+                </div>
+                <div>
+                  <div className="text-sm font-extrabold text-success">{summary.top}</div>
+                  <div className="text-[10px] text-muted">الأعلى</div>
+                </div>
+                <div>
+                  <div className="text-sm font-extrabold text-fg">{summary.count}</div>
+                  <div className="text-[10px] text-muted">اتصحح</div>
+                </div>
+              </div>
+            ) : null}
+
+            {students.length === 0 ? (
+              <div className="mt-3 text-xs text-muted">مفيش طلبة في {t.unit} دي.</div>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {students.map((student) => (
+                  <li key={student.id} className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate text-xs font-bold text-fg">{student.full_name}</span>
+                    <input
+                      className={`${inputClass} w-20 text-center`}
+                      dir="ltr"
+                      inputMode="decimal"
+                      placeholder="—"
+                      value={scores[student.id] ?? ""}
+                      onChange={(event) => setScores({ ...scores, [student.id]: event.target.value })}
+                    />
+                    <span className="text-[10px] text-muted">/ {openExam.max_score}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="mt-4 flex gap-2">
+              <button type="button" className={`${primaryButton} flex-1`} onClick={saveMarks} disabled={busy}>
+                {busy ? "..." : "احفظ الدرجات"}
+              </button>
+              <button type="button" className={ghostButton} onClick={() => setOpenExam(null)}>
+                إلغاء
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </AppShell>
+  );
+}
