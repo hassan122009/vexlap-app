@@ -10,7 +10,9 @@
 1. اعمل مشروع على Supabase.
 2. في SQL Editor نفّذ `supabase/schema.sql` وبعده `supabase/0002_functions.sql`.
 3. انسخ `.env.local.example` لـ `.env.local` وحط:
-   `NEXT_PUBLIC_SUPABASE_URL` و `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+   `NEXT_PUBLIC_SUPABASE_URL` و `NEXT_PUBLIC_SUPABASE_ANON_KEY`. المفتاح ده
+   المفتاح الآمن للمتصفح: يا إما anon key القديم (بيبدأ بـ `eyJ`) يا إما
+   publishable key الجديد (بيبدأ بـ `sb_publishable_`).
 4. `npm install` وبعدها `npm run dev`.
 
 من غير المتغيرين، التطبيق بيفتح عادي وكل شاشة بتقولك إن Supabase مش مربوط.
@@ -53,7 +55,10 @@ Row Level Security). Arabic, right-to-left UI.
    `supabase/0002_functions.sql`.
 3. Copy `.env.local.example` to `.env.local` and fill in:
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`, the browser-safe key. Either form works:
+     the legacy anon JWT (`eyJ...`) or a publishable key (`sb_publishable_...`).
+     `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is accepted as an alias. Only this
+     key belongs in the app; the service_role / secret key never does.
 4. `npm install && npm run dev` → http://localhost:3000
 
 The app builds and renders without those env vars: every screen shows a

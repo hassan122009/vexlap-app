@@ -52,7 +52,7 @@ export default function SetupNotice({ problem }: { problem: string }) {
         </p>
         <pre className="mt-3 overflow-x-auto rounded-xl bg-slate-900 p-4 text-xs text-slate-100" dir="ltr">
 {`NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...`}
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ... or sb_publishable_...`}
         </pre>
         <p className="mt-3 text-xs text-slate-500">
           وبعدين نفّذ <code className="rounded bg-slate-100 px-1">supabase/schema.sql</code> وبعده{" "}

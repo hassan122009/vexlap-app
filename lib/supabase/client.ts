@@ -1,7 +1,15 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+/**
+ * The browser-safe key. Supabase issues either a legacy anon JWT (eyJ...)
+ * or, on newer projects, a publishable key (sb_publishable_...). supabase-js
+ * takes either one in the same slot, so both env names are accepted.
+ */
+const anonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 /** True when both public Supabase env vars are present and look usable. */
 export const isSupabaseConfigured = Boolean(
