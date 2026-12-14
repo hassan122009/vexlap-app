@@ -59,6 +59,7 @@ export default function StudentsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<Draft>(EMPTY_DRAFT);
   const fileInput = useRef<HTMLInputElement>(null);
+  const [csvName, setCsvName] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     const supabase = getSupabase();
@@ -325,12 +326,24 @@ export default function StudentsPage() {
             ref={fileInput}
             type="file"
             accept=".csv,text/csv"
-            className="mt-3 block w-full text-sm"
+            className="hidden"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file) importCsv(file);
+              if (file) {
+                setCsvName(file.name);
+                importCsv(file);
+              }
             }}
           />
+          <button
+            type="button"
+            className={`${ghostButton} mt-3 w-full`}
+            onClick={() => fileInput.current?.click()}
+            disabled={busy}
+          >
+            اختار ملف CSV
+          </button>
+          {csvName ? <div className="mt-2 text-[11px] text-muted">الملف: {csvName}</div> : null}
           <p className="mt-2 text-[11px] text-muted/70">
             الفصل لازم يكون موجود بنفس الاسم عشان الطالب يتربط بيه.
           </p>
