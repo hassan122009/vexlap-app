@@ -157,6 +157,9 @@ export default function FamilyPage() {
             </button>
           </form>
           {error ? <div className="mt-3"><Notice tone="error">{error}</Notice></div> : null}
+          <p className="mt-3 text-[11px] leading-5 text-muted">
+            لو الرقم السري ضاع، كلّم المؤسسة وهي تعملك واحد جديد. الكود هو اللي على كارت الطالب.
+          </p>
         </Card>
       </main>
     );
@@ -207,7 +210,8 @@ export default function FamilyPage() {
             <div className="mt-1 text-[11px] text-muted">
               {data.group ?? "—"} · <span dir="ltr">{data.code}</span> · {data.school}
             </div>
-            <div className="mt-3 grid grid-cols-3 divide-x divide-line/60 text-center">
+            <div className="mt-3 text-[11px] text-muted">الحضور من أول السنة الدراسية</div>
+            <div className="mt-2 grid grid-cols-3 divide-x divide-line/60 text-center">
               <div>
                 <div className="text-sm font-extrabold text-success">{data.attendance.present}</div>
                 <div className="text-[10px] text-muted">حضر</div>
@@ -249,6 +253,7 @@ export default function FamilyPage() {
 
           <Card>
             <div className="text-sm font-bold text-fg">الحساب</div>
+            <div className="mt-1 text-[11px] text-muted">إجمالي كل الفترات، مش شهر واحد</div>
             <div className="mt-3 grid grid-cols-3 divide-x divide-line/60 text-center">
               <div>
                 <div className="text-sm font-extrabold text-fg">{egp(data.money.charged)}</div>
