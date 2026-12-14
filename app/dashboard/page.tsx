@@ -102,7 +102,7 @@ export default function DashboardPage() {
           </Link>
         </div>
         <p className="mb-3 text-[11px] text-muted">
-          {today ? formatArabicDate(today) : ""} · {groups.length} {t.unit} · {students} طالب
+          {today ? formatArabicDate(today) : ""} · {t.count(groups.length)} · {students} طالب
         </p>
 
         {error ? <p className="mb-3 rounded-2xl bg-danger/10 px-3 py-2 text-xs text-danger">{error}</p> : null}

@@ -228,7 +228,7 @@ export default function StudentsPage() {
 
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
-      <SectionTitle hint={`${students.length} طالب في المدرسة`}>الطلبة</SectionTitle>
+      <SectionTitle hint={`${students.length} طالب`}>الطلبة</SectionTitle>
 
       <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <Card>

@@ -116,7 +116,7 @@ export default function GroupsPage() {
       <div className="rounded-[22px] border border-line/70 bg-gradient-to-br from-surface-2 to-surface p-4">
         <div className="text-[11px] text-muted">مساحة {t.unitPlural}ك</div>
         <div className="mt-1 text-2xl font-extrabold text-fg">
-          {groups.length === 1 ? `${t.unit} واحدة` : `${groups.length} ${t.unitPlural}`}
+          {t.count(groups.length)}
         </div>
         <div className="mt-4 grid grid-cols-3 divide-x divide-line/60 text-center">
           <div>

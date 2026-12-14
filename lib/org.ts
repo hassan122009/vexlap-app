@@ -14,6 +14,10 @@ export interface Terms {
   screen: string;
   /** label used in forms: اسم الفصل / اسم المجموعة */
   unitName: string;
+  /** two of them: فصلين / مجموعتين */
+  unitDual: string;
+  /** "3 فصول", "فصل واحد", "فصلين" */
+  count: (n: number) => string;
   hasStaff: boolean;
 }
 
@@ -24,6 +28,8 @@ const SCHOOL: Terms = {
   addUnit: "أضف فصل",
   screen: "الفصول",
   unitName: "اسم الفصل",
+  unitDual: "فصلين",
+  count: (n) => (n === 0 ? "مفيش فصول" : n === 1 ? "فصل واحد" : n === 2 ? "فصلين" : `${n} فصول`),
   hasStaff: true,
 };
 
@@ -34,6 +40,8 @@ const CENTRE: Terms = {
   addUnit: "أضف مجموعة",
   screen: "المجموعات",
   unitName: "اسم المجموعة",
+  unitDual: "مجموعتين",
+  count: (n) => (n === 0 ? "مفيش مجموعات" : n === 1 ? "مجموعة واحدة" : n === 2 ? "مجموعتين" : `${n} مجموعات`),
   hasStaff: true,
 };
 
@@ -44,6 +52,8 @@ const PRIVATE: Terms = {
   addUnit: "أضف مجموعة",
   screen: "المجموعات",
   unitName: "اسم المجموعة",
+  unitDual: "مجموعتين",
+  count: (n) => (n === 0 ? "مفيش مجموعات" : n === 1 ? "مجموعة واحدة" : n === 2 ? "مجموعتين" : `${n} مجموعات`),
   hasStaff: false,
 };
 
