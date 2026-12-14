@@ -2,12 +2,19 @@
 //
 // Creates two throwaway users, a school for each, students and one attendance
 // session for school A, then proves school B cannot read or write school A's
-// rows. Test data is named "Test ... - delete me" so it is easy to spot.
+// rows. Every request runs as a real signed-in user with the browser-safe key,
+// never with a service key.
 //
-//   SUPABASE_URL=https://xxx.supabase.co SUPABASE_ANON_KEY=eyJ... node scripts/verify-rls.mjs
+//   SUPABASE_URL=https://xxx.supabase.co \
+//   SUPABASE_ANON_KEY=sb_publishable_xxx \
+//   SUPABASE_PAT=sbp_xxx SUPABASE_PROJECT_REF=yourref \
+//   node scripts/verify-rls.mjs
 //
 // The anon key cannot run DDL: run supabase/schema.sql and
-// supabase/0002_functions.sql first (SQL editor or psql).
+// supabase/0002_functions.sql first (./scripts/supabase-sql.sh, or the SQL
+// editor). The PAT is only used to create the two throwaway users and to
+// confirm them, because a project with email confirmation on returns no
+// session from a plain sign-up.
 
 import { createClient } from "@supabase/supabase-js";
 
@@ -34,56 +41,61 @@ function newClient() {
   });
 }
 
-// When the project requires email confirmation (mailer_autoconfirm is false),
-// a sign-up returns no session. With a Management API token we can confirm the
-// throwaway test user ourselves and sign in properly, which keeps the RLS test
-// honest: every request still runs as that user with the browser-safe key.
-async function confirmTestUser(email) {
+async function managementSql(query) {
   const pat = process.env.SUPABASE_PAT;
   const ref = process.env.SUPABASE_PROJECT_REF;
-  if (!pat || !ref) return false;
-  const query = `update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()), confirmed_at = coalesce(confirmed_at, now()) where email = '${email.replace(/'/g, "''")}'`;
+  if (!pat || !ref) {
+    return { ok: false, reason: "SUPABASE_PAT and SUPABASE_PROJECT_REF are not set" };
+  }
   const response = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
     method: "POST",
     headers: { Authorization: `Bearer ${pat}`, "Content-Type": "application/json" },
     body: JSON.stringify({ query }),
   });
-  return response.ok;
+  if (!response.ok) {
+    const body = await response.text();
+    return { ok: false, reason: `HTTP ${response.status}: ${body.slice(0, 300)}` };
+  }
+  return { ok: true, rows: await response.json() };
 }
 
-async function signUpUser(label) {
-  const client = newClient();
-  const email = `vexlap-verify-${label}-${stamp}@example.com`;
+// A project with email confirmation on sends a confirmation mail on sign-up and
+// returns no session, and the free tier rate-limits those mails. When a
+// Management API token is available, create the throwaway user directly with a
+// known password instead, then sign in through the normal auth endpoint.
+async function createTestUser(label) {
+  const email = `vexlap-verify-${label}-${stamp}@vexlap.com`;
   const password = `Vx-${stamp}-${label}-Aa1!`;
-  const { data, error } = await client.auth.signUp({
-    email,
-    password,
-    options: { data: { full_name: `Verify ${label}` } },
-  });
-  if (error) throw new Error(`signUp ${label}: ${error.message}`);
-  if (data.session) {
-    return { client, email, password, userId: data.user?.id, confirmed: false };
+  const client = newClient();
+
+  const insert = await managementSql(`
+    insert into auth.users (
+      instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      created_at, updated_at, raw_app_meta_data, raw_user_meta_data,
+      confirmation_token, recovery_token, email_change_token_new, email_change
+    ) values (
+      '00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated',
+      '${email}', crypt('${password}', gen_salt('bf')), now(), now(), now(),
+      '{"provider":"email","providers":["email"]}'::jsonb,
+      '{"full_name":"Verify ${label}"}'::jsonb,
+      '', '', '', ''
+    ) returning id`);
+
+  if (!insert.ok) {
+    throw new Error(`creating test user ${label} failed. ${insert.reason}`);
   }
-  const confirmed = await confirmTestUser(email);
-  if (!confirmed) {
-    throw new Error(
-      "EMAIL_CONFIRMATION_ON: sign-up returned no session and no SUPABASE_PAT/SUPABASE_PROJECT_REF was available to confirm the test user. Nothing was tested.",
-    );
+
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  if (error || !data.session) {
+    throw new Error(`sign-in failed for test user ${label}: ${error?.message ?? "no session"}`);
   }
-  const { data: signIn, error: signInError } = await client.auth.signInWithPassword({ email, password });
-  if (signInError || !signIn?.session) {
-    throw new Error(`sign-in after confirming the test user failed: ${signInError?.message ?? "no session"}`);
-  }
-  return { client, email, password, userId: signIn.user?.id, confirmed: true };
+  return { client, email, password, userId: data.user?.id };
 }
 
 async function main() {
-  const a = await signUpUser("a");
-  const b = await signUpUser("b");
-  check("two test users signed in", Boolean(a.userId && b.userId));
-  if (a.confirmed || b.confirmed) {
-    console.log("note  email confirmation was on, so the throwaway test users were confirmed through the Management API");
-  }
+  const a = await createTestUser("a");
+  const b = await createTestUser("b");
+  check("two test users signed in through the normal auth endpoint", Boolean(a.userId && b.userId));
 
   // ---------- school A ----------
   const { data: schoolA, error: schoolAError } = await a.client.rpc("create_school_with_owner", {
@@ -111,9 +123,11 @@ async function main() {
     .select("id");
   check("two students inserted in school A", !studentsAError && studentsA?.length === 2, studentsAError?.message ?? "");
 
+  const today = new Date().toISOString().slice(0, 10);
+
   const { data: sessionA, error: sessionError } = await a.client.rpc("open_attendance_session", {
     p_class_id: classA?.id,
-    p_date: new Date().toISOString().slice(0, 10),
+    p_date: today,
     p_period: "morning",
   });
   check("attendance session opened", !sessionError && Boolean(sessionA), sessionError?.message ?? "");
@@ -130,12 +144,15 @@ async function main() {
 
   const { data: summary, error: summaryError } = await a.client.rpc("session_summary", {
     p_school_id: schoolA,
-    p_date: new Date().toISOString().slice(0, 10),
+    p_date: today,
   });
   const summaryRow = Array.isArray(summary) ? summary[0] : null;
   check(
     "session_summary reports 2 students, 1 present, 1 absent",
-    !summaryError && Number(summaryRow?.total_students) === 2 && Number(summaryRow?.present) === 1 && Number(summaryRow?.absent) === 1,
+    !summaryError &&
+      Number(summaryRow?.total_students) === 2 &&
+      Number(summaryRow?.present) === 1 &&
+      Number(summaryRow?.absent) === 1,
     summaryError?.message ?? JSON.stringify(summaryRow ?? {}),
   );
 
@@ -160,7 +177,11 @@ async function main() {
   check("school B cannot read school A students", (bStudents ?? []).length === 0, `saw ${(bStudents ?? []).length} row(s)`);
 
   const { data: bFiltered } = await b.client.from("students").select("id").eq("school_id", schoolA);
-  check("school B cannot read school A students even with an explicit school_id filter", (bFiltered ?? []).length === 0, `saw ${(bFiltered ?? []).length} row(s)`);
+  check(
+    "school B cannot read school A students even with an explicit school_id filter",
+    (bFiltered ?? []).length === 0,
+    `saw ${(bFiltered ?? []).length} row(s)`,
+  );
 
   const { error: bInsertError } = await b.client
     .from("students")
@@ -168,11 +189,15 @@ async function main() {
   check("school B cannot insert a student into school A", Boolean(bInsertError), bInsertError?.message ?? "insert was allowed");
 
   const { data: bRecords } = await b.client.from("attendance_records").select("id");
-  check("school B cannot read school A attendance records", (bRecords ?? []).length === 0, `saw ${(bRecords ?? []).length} row(s)`);
+  check(
+    "school B cannot read school A attendance records",
+    (bRecords ?? []).length === 0,
+    `saw ${(bRecords ?? []).length} row(s)`,
+  );
 
   const { data: bSummary, error: bSummaryError } = await b.client.rpc("session_summary", {
     p_school_id: schoolA,
-    p_date: new Date().toISOString().slice(0, 10),
+    p_date: today,
   });
   check(
     "session_summary refuses another school's data",
@@ -185,7 +210,9 @@ async function main() {
   check("school A still reads its own two students", (aStudents ?? []).length === 2, `saw ${(aStudents ?? []).length} row(s)`);
 
   console.log(`\n${results.length - failed}/${results.length} checks passed`);
-  console.log(`test schools: ${schoolA} (A), ${schoolB} (B); users: ${a.email}, ${b.email}`);
+  console.log(`test schools: A=${schoolA}, B=${schoolB}`);
+  console.log(`test users: ${a.email}, ${b.email}`);
+  console.log("to remove the test data later: delete from schools where name like 'Test School %'; delete from auth.users where email like 'vexlap-verify-%';");
   if (failed > 0) process.exit(1);
 }
 

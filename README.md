@@ -97,13 +97,18 @@ Then prove the row level security actually isolates schools:
 SUPABASE_URL=https://yourref.supabase.co SUPABASE_ANON_KEY=sb_publishable_xxx SUPABASE_PAT=sbp_xxx SUPABASE_PROJECT_REF=yourref node scripts/verify-rls.mjs
 ```
 
-It signs up two throwaway users, gives each a school, adds a class, two
+It creates two throwaway users, gives each a school, adds a class, two
 students, an attendance session and two marks for school A, then asserts that
 school B sees only its own school, reads zero students and zero attendance
 rows, cannot insert into school A, and that session_summary refuses another
-school id. Every request runs as a real user with the browser-safe key, never
-with the service key. If the project requires email confirmation, the two test
-users are confirmed through the Management API so the test can still run.
+school id. Every request runs as a real signed-in user with the browser-safe
+key, never with the service key. The PAT is used only to create those two
+users, because a project with email confirmation on sends a mail and returns no
+session from a plain sign-up.
+
+Verified on project mgtpzbkgltksebzwaczi on 14 Dec 2026: 15 of 15 checks
+passed, including "new row violates row-level security policy for table
+students" when school B tried to write into school A.
 
 ## Not built yet
 
