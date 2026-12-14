@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "verify:rls": "node scripts/verify-rls.mjs"
+    "verify:rls": "node scripts/verify-rls.mjs",
+    "build:static": "STATIC_EXPORT=1 next build"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
