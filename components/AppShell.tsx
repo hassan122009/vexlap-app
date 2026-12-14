@@ -47,7 +47,10 @@ export default function AppShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const school = useSchool();
   const terms = termsFor(school.orgType);
-  const tabs = TABS.map((tab) => (tab.href === "/groups" ? { ...tab, label: terms.screen } : tab));
+  const canSeeMoney = school.permissions?.finance !== false || school.role === "owner" || school.role === "admin";
+  const tabs = TABS.filter((tab) => (tab.href === "/finance" ? canSeeMoney : true)).map((tab) =>
+    tab.href === "/groups" ? { ...tab, label: terms.screen } : tab,
+  );
   const resolvedTitle =
     title ??
     (pathname.startsWith("/groups") || pathname.startsWith("/classes")

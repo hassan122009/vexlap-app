@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 import SetupNotice from "@/components/SetupNotice";
-import { Card, Field, Notice, inputClass, primaryButton } from "@/components/ui";
+import { Card, Field, Notice, ghostButton, inputClass, primaryButton } from "@/components/ui";
 import { academicYearNow, slugify } from "@/lib/format";
 import { arabicAuthError } from "@/lib/auth-errors";
 import { ORG_LABELS, termsFor, type OrgType } from "@/lib/org";
@@ -188,6 +188,23 @@ export default function OnboardingPage() {
           <div className="mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-4 text-center text-2xl font-extrabold tracking-[0.2em] text-fg" dir="ltr">
             {recoveryCode}
           </div>
+          <button
+            type="button"
+            className={`${ghostButton} mt-2 w-full`}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(recoveryCode);
+                setError(null);
+              } catch {
+                /* clipboard can be blocked; the code is on screen anyway */
+              }
+            }}
+          >
+            انسخ الكود
+          </button>
+          <p className="mt-2 text-[11px] leading-6 text-danger">
+            تحذير: الكود ده هو الطريقة الوحيدة ترجع بيها لو نسيت كلمة السر، لأن مفيش إيميل بيتبعت. لو ضاع، اعمل واحد جديد من الإعدادات وانت داخل.
+          </p>
           <button
             type="button"
             className={`${primaryButton} mt-4 w-full`}

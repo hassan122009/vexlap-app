@@ -158,7 +158,25 @@ export async function listBalances(supabase: SupabaseClient, schoolId: string): 
   }));
 }
 
+const CURRENCY_SYMBOL: Record<string, string> = {
+  EGP: "ج.م",
+  SAR: "ر.س",
+  AED: "د.إ",
+  USD: "$",
+};
+
+let ACTIVE_CURRENCY = "EGP";
+
+/** The org's currency, set once by useSchool so every screen prints the same money. */
+export function setActiveCurrency(code: string | null | undefined): void {
+  ACTIVE_CURRENCY = code && CURRENCY_SYMBOL[code] ? code : "EGP";
+}
+
+export function activeCurrency(): string {
+  return ACTIVE_CURRENCY;
+}
+
 export function egp(value: number): string {
   const rounded = Math.round(value * 100) / 100;
-  return `${rounded.toLocaleString("en-EG", { maximumFractionDigits: 2 })} ج.م`;
+  return `${rounded.toLocaleString("en-EG", { maximumFractionDigits: 2 })} ${CURRENCY_SYMBOL[ACTIVE_CURRENCY] ?? "ج.م"}`;
 }

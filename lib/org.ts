@@ -71,7 +71,7 @@ export function termsFor(orgType: string | null | undefined): Terms {
 export const ORG_LABELS: Record<OrgType, { title: string; body: string }> = {
   school: {
     title: "مدرسة",
-    body: "فصول ومواعيد ثابتة ومدرسين ومساعدين، ومصروفات شهرية.",
+    body: "فصول بمواعيد، مدرسين ومساعدين، وحساب كل حصة للطالب أو اشتراك شهري، وانت اللي تختار.",
   },
   centre: {
     title: "سنتر أو مركز تعليمي",

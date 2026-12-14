@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getSupabase } from "./supabase/client";
+import { setActiveCurrency } from "./groups";
 import type { Role } from "./types";
 
 export interface SchoolContextState {
@@ -59,7 +60,7 @@ export function useSchool(): SchoolContextState {
 
       const { data: rows, error } = await supabase
         .from("memberships")
-        .select("role, school_id, permissions, schools(name, org_type)")
+        .select("role, school_id, permissions, schools(name, org_type, currency)")
         .eq("user_id", user.id);
 
       if (cancelled) return;
@@ -79,7 +80,7 @@ export function useSchool(): SchoolContextState {
         role?: Role;
         school_id: string;
         permissions?: { attendance?: boolean; students?: boolean; finance?: boolean };
-        schools?: { name?: string; org_type?: string } | { name?: string; org_type?: string }[];
+        schools?: { name?: string; org_type?: string; currency?: string } | { name?: string; org_type?: string; currency?: string }[];
       }[];
       const orgs = list.map((row) => {
         const joined = Array.isArray(row.schools) ? row.schools[0] : row.schools;
@@ -104,10 +105,11 @@ export function useSchool(): SchoolContextState {
         return;
       }
 
-      const joined = (data as { schools?: { name?: string; org_type?: string } | { name?: string; org_type?: string }[] }).schools;
+      const joined = (data as { schools?: { name?: string; org_type?: string; currency?: string } | { name?: string; org_type?: string; currency?: string }[] }).schools;
       const row = Array.isArray(joined) ? joined[0] : joined;
       const schoolName = row?.name ?? null;
       const orgType = row?.org_type ?? "school";
+      setActiveCurrency(row?.currency ?? "EGP");
 
       setState({
         loading: false,

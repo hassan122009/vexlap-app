@@ -32,6 +32,7 @@ export default function StaffPage() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("assistant");
   const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const [passwordReset, setPasswordReset] = useState<{ userId: string; name: string; password: string; done: boolean } | null>(null);
 
   const load = useCallback(async () => {
     const supabase = getSupabase();
@@ -284,24 +285,13 @@ export default function StaffPage() {
                           type="button"
                           className={`${ghostButton}`}
                           disabled={busy}
-                          onClick={async () => {
-                            const supabase = getSupabase();
-                            if (!supabase || !school.schoolId) return;
-                            const next = window.prompt(`كلمة سر جديدة لـ${row.full_name} (٨ حروف على الأقل):`);
-                            if (!next) return;
-                            setBusy(true);
-                            setError(null);
-                            const { error: rpcError } = await supabase.rpc("set_member_password", {
-                              p_school_id: school.schoolId,
-                              p_user_id: row.user_id,
-                              p_new_password: next,
-                            });
-                            setBusy(false);
-                            if (rpcError) {
-                              setError(rpcError.message);
-                              return;
-                            }
-                            setMessage(`اتغيرت كلمة سر ${row.full_name}. ابعتهاله وقوله يدخل بيها.`);
+                          onClick={() => {
+                            const alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+                            let generated = "";
+                            const bytes = new Uint32Array(12);
+                            window.crypto.getRandomValues(bytes);
+                            for (const byte of bytes) generated += alphabet[byte % alphabet.length];
+                            setPasswordReset({ userId: row.user_id, name: row.full_name, password: `${generated}-9A`, done: false });
                           }}
                         >
                           كلمة سر جديدة
@@ -323,6 +313,82 @@ export default function StaffPage() {
           </ul>
         )}
       </div>
+
+      {passwordReset ? (
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3">
+          <div className="w-full rounded-2xl border border-line bg-surface p-4">
+            {passwordReset.done ? (
+              <>
+                <div className="text-sm font-bold text-fg">كلمة السر الجديدة لـ{passwordReset.name}</div>
+                <p className="mt-1 text-xs leading-6 text-muted">
+                  دي المرة الوحيدة اللي هتشوفها. ابعتها للمدرس وقوله يدخل بيها، والجلسات القديمة اتقفلت.
+                </p>
+                <div className="mt-3 rounded-xl border border-accent/40 bg-accent/10 px-3 py-3 text-center text-lg font-extrabold tracking-wider text-fg" dir="ltr">
+                  {passwordReset.password}
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    className={`${primaryButton} flex-1`}
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(passwordReset.password);
+                        setMessage("اتنقلت كلمة السر.");
+                      } catch {
+                        setMessage("انسخها بإيدك من فوق.");
+                      }
+                    }}
+                  >
+                    انسخ
+                  </button>
+                  <button type="button" className={ghostButton} onClick={() => setPasswordReset(null)}>
+                    تم
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="text-sm font-bold text-fg">تغيير كلمة سر {passwordReset.name}</div>
+                <p className="mt-1 text-xs leading-6 text-muted">
+                  هيتعمل كلمة سر جديدة: <span className="font-bold" dir="ltr">{passwordReset.password}</span>
+                  <br />
+                  المدرس هيتقفل من كل الأجهزة، وانت اللي هتبعتهاله.
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    className={`${primaryButton} flex-1`}
+                    disabled={busy}
+                    onClick={async () => {
+                      const supabase = getSupabase();
+                      if (!supabase || !school.schoolId || !passwordReset) return;
+                      setBusy(true);
+                      setError(null);
+                      const { error: rpcError } = await supabase.rpc("set_member_password", {
+                        p_school_id: school.schoolId,
+                        p_user_id: passwordReset.userId,
+                        p_new_password: passwordReset.password,
+                      });
+                      setBusy(false);
+                      if (rpcError) {
+                        setError(rpcError.message);
+                        setPasswordReset(null);
+                        return;
+                      }
+                      setPasswordReset({ ...passwordReset, done: true });
+                    }}
+                  >
+                    {busy ? "..." : "غيّر كلمة السر"}
+                  </button>
+                  <button type="button" className={ghostButton} onClick={() => setPasswordReset(null)}>
+                    إلغاء
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      ) : null}
     </AppShell>
   );
 }

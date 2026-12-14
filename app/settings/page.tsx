@@ -7,6 +7,7 @@ import { Card, Field, Notice, SectionTitle, Spinner, ghostButton, inputClass, pr
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { ORG_LABELS, termsFor, type OrgType } from "@/lib/org";
+import { setActiveCurrency } from "@/lib/groups";
 
 export default function SettingsPage() {
   const school = useSchool();
@@ -83,6 +84,7 @@ export default function SettingsPage() {
       setError(updateError.message);
       return;
     }
+    setActiveCurrency(currency);
     setMessage("اتحفظت بيانات المؤسسة.");
   }
 

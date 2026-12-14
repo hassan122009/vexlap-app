@@ -212,7 +212,9 @@ export default function RegisterPage() {
                   <th className="sticky start-0 bg-surface px-2 py-2 text-start font-bold">الطالب</th>
                   {sessions.map((session) => (
                     <th key={session.id} className="px-1 py-2 font-bold" title={formatArabicDate(session.session_date)}>
-                      {session.session_date.slice(8, 10)}
+                      <span dir="ltr">
+                        {session.session_date.slice(8, 10)}/{session.session_date.slice(5, 7)}
+                      </span>
                     </th>
                   ))}
                   <th className="px-2 py-2 font-bold">النسبة</th>
