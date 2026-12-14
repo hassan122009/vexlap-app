@@ -10,6 +10,8 @@ import { useSchool } from "@/lib/use-school";
 import { listGroups, listSessionsForDay, type DaySession, type GroupSummary } from "@/lib/groups";
 import { todayISO } from "@/lib/format";
 import SlotEditor from "@/components/SlotEditor";
+import TimePicker from "@/components/TimePicker";
+import { joinTime, splitTime } from "@/lib/format";
 
 const STATUS_LABELS: Record<string, string> = {
   upcoming: "قادمة",
@@ -199,7 +201,7 @@ export default function SchedulePage() {
                   </select>
                 </Field>
                 <Field label="الوقت">
-                  <input className={inputClass} type="time" value={time} onChange={(event) => setTime(event.target.value)} dir="ltr" />
+                  <TimePicker value={splitTime(time)} onChange={(next) => setTime(joinTime(next.hour, next.minute, next.meridiem))} />
                 </Field>
               </div>
               <button type="submit" className={`${primaryButton} w-full`} disabled={busy || !groupId}>

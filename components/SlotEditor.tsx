@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
+import { arabicTime, joinTime } from "@/lib/format";
+import TimePicker, { type TimeParts } from "@/components/TimePicker";
 import { Card, EmptyState, Field, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
 
 const DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
@@ -24,8 +26,8 @@ export default function SlotEditor() {
   const [slots, setSlots] = useState<Slot[]>([]);
   const [groupId, setGroupId] = useState("");
   const [weekday, setWeekday] = useState(0);
-  const [startsAt, setStartsAt] = useState("16:00");
-  const [endsAt, setEndsAt] = useState("17:30");
+  const [startTime, setStartTime] = useState<TimeParts>({ hour: 4, minute: 0, meridiem: "م" });
+  const [endTime, setEndTime] = useState<TimeParts>({ hour: 5, minute: 30, meridiem: "م" });
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -60,8 +62,8 @@ export default function SlotEditor() {
       school_id: school.schoolId,
       group_id: groupId,
       weekday,
-      starts_at: `${startsAt}:00`,
-      ends_at: `${endsAt}:00`,
+      starts_at: `${joinTime(startTime.hour, startTime.minute, startTime.meridiem)}:00`,
+      ends_at: `${joinTime(endTime.hour, endTime.minute, endTime.meridiem)}:00`,
     });
     setBusy(false);
     if (insertError) {
@@ -149,10 +151,10 @@ export default function SlotEditor() {
               </select>
             </Field>
             <Field label="من">
-              <input className={inputClass} dir="ltr" type="time" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} />
+              <TimePicker value={startTime} onChange={setStartTime} />
             </Field>
             <Field label="إلى">
-              <input className={inputClass} dir="ltr" type="time" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} />
+              <TimePicker value={endTime} onChange={setEndTime} />
             </Field>
             <div className="sm:col-span-3 flex flex-wrap gap-2">
               <button type="submit" className={primaryButton} disabled={busy || !groupId}>
@@ -173,7 +175,7 @@ export default function SlotEditor() {
                   <div className="text-xs text-fg">
                     <span className="font-bold">{DAYS[slot.weekday]}</span>{" "}
                     <span dir="ltr" className="text-muted">
-                      {slot.starts_at.slice(0, 5)} - {slot.ends_at.slice(0, 5)}
+                      {arabicTime(slot.starts_at)} - {arabicTime(slot.ends_at)}
                     </span>
                     <span className="text-muted"> · {groupName(slot.group_id)}</span>
                   </div>

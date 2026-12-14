@@ -62,3 +62,32 @@ export function slugify(input: string): string {
   const suffix = Math.random().toString(36).slice(2, 6);
   return base ? `${base}-${suffix}` : `school-${suffix}`;
 }
+
+/** "16:00" or "16:00:00" to Arabic 12-hour text: "4:00 م". */
+export function arabicTime(value: string): string {
+  const [hoursText, minutesText] = value.split(":");
+  const hours = Number(hoursText);
+  if (Number.isNaN(hours)) return value;
+  const minutes = (minutesText ?? "00").slice(0, 2);
+  const suffix = hours < 12 ? "ص" : "م";
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+  return `${hour12}:${minutes} ${suffix}`;
+}
+
+/** Split "16:30" into picker parts, so a form never shows an English clock. */
+export function splitTime(value: string): { hour: number; minute: number; meridiem: "ص" | "م" } {
+  const [hoursText, minutesText] = value.split(":");
+  const hours = Number(hoursText) || 0;
+  return {
+    hour: hours % 12 === 0 ? 12 : hours % 12,
+    minute: Number((minutesText ?? "00").slice(0, 2)) || 0,
+    meridiem: hours < 12 ? "ص" : "م",
+  };
+}
+
+/** Picker parts back to "HH:MM" for the database. */
+export function joinTime(hour: number, minute: number, meridiem: "ص" | "م"): string {
+  let hours = hour % 12;
+  if (meridiem === "م") hours += 12;
+  return `${hours.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
+}
