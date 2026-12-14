@@ -193,6 +193,22 @@ export default function ExamsPage() {
     await load();
   }
 
+  async function deleteExam(exam: ExamRow) {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    const ok = window.confirm(`هتحذف امتحان "${exam.title}"؟ درجاته كلها هتتشال معاه.`);
+    if (!ok) return;
+    setBusy(true);
+    setError(null);
+    const { error: deleteError } = await supabase.from("exams").delete().eq("id", exam.id);
+    setBusy(false);
+    if (deleteError) {
+      setError(deleteError.message);
+      return;
+    }
+    await load();
+  }
+
   const summary = useMemo(() => {
     if (!openExam) return null;
     const values = Object.values(scores)
@@ -275,11 +291,11 @@ export default function ExamsPage() {
         ) : (
           <ul className="space-y-2">
             {exams.map((exam) => (
-              <li key={exam.id}>
+              <li key={exam.id} className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => openMarks(exam)}
-                  className="w-full rounded-2xl border border-line bg-surface px-3 py-3 text-start"
+                  className="min-w-0 flex-1 rounded-2xl border border-line bg-surface px-3 py-3 text-start"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
@@ -295,6 +311,14 @@ export default function ExamsPage() {
                       <div className="text-[10px] text-muted">متوسط · {exam.marks} طالب</div>
                     </div>
                   </div>
+                </button>
+                <button
+                  type="button"
+                  className="shrink-0 rounded-xl border border-danger/40 px-2 py-2 text-[10px] font-bold text-danger"
+                  disabled={busy}
+                  onClick={() => deleteExam(exam)}
+                >
+                  حذف
                 </button>
               </li>
             ))}
