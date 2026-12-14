@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
+import { arabicAuthError } from "@/lib/auth-errors";
 import { Notice, inputClass, primaryButton } from "@/components/ui";
 
 export default function LoginPage() {
@@ -12,20 +13,21 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetSent, setResetSent] = useState(false);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
     const supabase = getSupabase();
     if (!supabase) {
-      setError("مشروع Supabase لسه مش مربوط. ضيف المتغيرات في .env.local الأول.");
+      setError("التطبيق مش مربوط بقاعدة البيانات. كلم الدعم.");
       return;
     }
     setBusy(true);
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (signInError) {
-      setError(signInError.message);
+      setError(arabicAuthError(signInError.message));
       return;
     }
     // a guardian has no org: send them to their child's page instead of an empty dashboard
@@ -36,6 +38,25 @@ export default function LoginPage() {
       .limit(1)
       .maybeSingle();
     router.push(membership ? "/dashboard" : "/child");
+  }
+
+  async function sendReset() {
+    const supabase = getSupabase();
+    if (!supabase || !email) {
+      setError("اكتب إيميلك الأول عشان نبعتلك لينك.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/login/`,
+    });
+    setBusy(false);
+    if (resetError) {
+      setError(arabicAuthError(resetError.message));
+      return;
+    }
+    setResetSent(true);
   }
 
   return (

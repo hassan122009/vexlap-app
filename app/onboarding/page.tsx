@@ -7,6 +7,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import SetupNotice from "@/components/SetupNotice";
 import { Card, Field, Notice, inputClass, primaryButton } from "@/components/ui";
 import { academicYearNow, slugify } from "@/lib/format";
+import { arabicAuthError } from "@/lib/auth-errors";
 import { ORG_LABELS, termsFor, type OrgType } from "@/lib/org";
 
 type Step = "loading" | "account" | "type" | "school";
@@ -59,7 +60,7 @@ export default function OnboardingPage() {
     });
     if (signUpError) {
       setBusy(false);
-      setError(signUpError.message);
+      setError(arabicAuthError(signUpError.message));
       return;
     }
     if (data.session) {
@@ -74,7 +75,7 @@ export default function OnboardingPage() {
       setStep("type");
       return;
     }
-    setError("بعتنالك إيميل تأكيد. أكده وبعدها سجل دخول وكمّل تسجيل المدرسة.");
+    setError("بعتنالك إيميل تأكيد. أكده وبعدها سجل دخول وكمّل تسجيل المدرسة. لو مفيش إيميل، الإدارة لازم تقفل تأكيد الإيميل.");
   }
 
   async function createSchool(event: React.FormEvent) {
@@ -93,7 +94,7 @@ export default function OnboardingPage() {
     });
     setBusy(false);
     if (rpcError) {
-      setError(rpcError.message);
+      setError(arabicAuthError(rpcError.message));
       return;
     }
     router.push("/dashboard");
