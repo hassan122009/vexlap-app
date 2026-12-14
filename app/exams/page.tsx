@@ -406,7 +406,7 @@ export default function ExamsPage() {
                           }
                         }}
                       />
-                      <span className={`mt-0.5 block text-[10px] ${fieldErrors[student.id] ? "font-bold text-danger" : "text-muted"}`}>
+                      <span dir="ltr" className={`mt-0.5 block text-right text-[10px] ${fieldErrors[student.id] ? "font-bold text-danger" : "text-muted"}`}>
                         {fieldErrors[student.id] ?? `/ ${openExam.max_score}`}
                       </span>
                     </div>

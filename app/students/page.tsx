@@ -58,6 +58,7 @@ export default function StudentsPage() {
 
   const [classFilter, setClassFilter] = useState("");
   const [search, setSearch] = useState("");
+  const [showAdd, setShowAdd] = useState(false);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -453,156 +454,25 @@ export default function StudentsPage() {
     <AppShell schoolName={school.schoolName} role={school.role}>
       <div className="flex items-center justify-between">
         <SectionTitle hint={studentsCount(students.length)}>الطلبة</SectionTitle>
-        <a href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/guardians/"} className="text-xs font-bold text-accent">
-          أولياء الأمور
-        </a>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-        <Card>
-          <h3 className="mb-3 text-sm font-bold text-fg">ضيف طالب</h3>
-          <form id="add-student-form" onSubmit={addStudent} className="grid gap-3 sm:grid-cols-2">
-            <Field label="اسم الطالب">
-              <input
-                className={inputClass}
-                required
-                value={draft.full_name}
-                onChange={(event) => setDraft({ ...draft, full_name: event.target.value })}
-              />
-            </Field>
-            <Field label="كود الطالب" hint="اللي مطبوع على الكارت.">
-              <input
-                className={inputClass}
-                dir="ltr"
-                value={draft.student_code}
-                onChange={(event) => setDraft({ ...draft, student_code: event.target.value })}
-              />
-            </Field>
-            <Field label={t.unitName} hint={classes.length === 0 ? `اعمل ${t.unit} الأول من شاشة ${t.screen}.` : undefined}>
-              <select
-                className={inputClass}
-                required
-                value={draft.class_id}
-                onChange={(event) => setDraft({ ...draft, class_id: event.target.value })}
-              >
-                <option value="">اختار {t.unit}</option>
-                {classes.map((row) => (
-                  <option key={row.id} value={row.id}>
-                    {row.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="رقم الطالب" hint="لو الطالب معاه موبايل.">
-              <input
-                className={inputClass}
-                dir="ltr"
-                inputMode="tel"
-                value={draft.student_phone}
-                onChange={(event) => setDraft({ ...draft, student_phone: event.target.value })}
-              />
-            </Field>
-            <Field label="رقم الأب">
-              <input
-                className={inputClass}
-                dir="ltr"
-                inputMode="tel"
-                value={draft.father_phone}
-                onChange={(event) => setDraft({ ...draft, father_phone: event.target.value })}
-              />
-            </Field>
-            <Field label="رقم الأم">
-              <input
-                className={inputClass}
-                dir="ltr"
-                inputMode="tel"
-                value={draft.mother_phone}
-                onChange={(event) => setDraft({ ...draft, mother_phone: event.target.value })}
-              />
-            </Field>
-            <Field label="اسم ولي الأمر">
-              <input
-                className={inputClass}
-                value={draft.guardian_name}
-                onChange={(event) => setDraft({ ...draft, guardian_name: event.target.value })}
-              />
-            </Field>
-            <Field label="رقم ولي الأمر">
-              <input
-                className={inputClass}
-                dir="ltr"
-                value={draft.guardian_phone}
-                onChange={(event) => setDraft({ ...draft, guardian_phone: event.target.value })}
-              />
-            </Field>
-            <div className="flex items-end">
-              <button type="submit" className={`${primaryButton} w-full`} disabled={busy}>
-                {busy ? "..." : "ضيف الطالب"}
-              </button>
-            </div>
-            {dupWarning ? (
-              <div className="sm:col-span-2">
-                <Notice tone="info">{dupWarning}</Notice>
-                <button
-                  type="button"
-                  className={`${ghostButton} mt-2 w-full`}
-                  disabled={busy}
-                  onClick={() => {
-                    dupConfirmed.current = true;
-                    setDupWarning(null);
-                    (document.getElementById("add-student-form") as HTMLFormElement | null)?.requestSubmit();
-                  }}
-                >
-                  أيوه، ضيفه
-                </button>
-              </div>
-            ) : null}
-          </form>
-        </Card>
-
-        <Card>
-          <h3 className="mb-3 text-sm font-bold text-fg">تصدير الطلبة</h3>
-          <p className="text-xs leading-6 text-muted">
-            ملف CSV بنفس أعمدة الاستيراد، يفتح في إكسل بالعربي.
-          </p>
-          <button type="button" className={`${ghostButton} mt-3 w-full`} onClick={exportCsv} disabled={students.length === 0}>
-            نزّل ملف الطلبة
-          </button>
-        </Card>
-
-        <Card>
-          <h3 className="mb-3 text-sm font-bold text-fg">استيراد من CSV</h3>
-          <p className="text-xs leading-6 text-muted">
-            الأعمدة: الاسم، الكود، {t.unitColumn}، اسم ولي الأمر، رقم ولي الأمر. لو مفيش صف عناوين، الترتيب
-            ده هو اللي بيتقرأ.
-          </p>
-          <input
-            ref={fileInput}
-            type="file"
-            accept=".csv,text/csv"
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) {
-                setCsvName(file.name);
-                importCsv(file);
-              }
-            }}
-          />
+        <div className="flex items-center gap-3">
+          <a href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/guardians/"} className="text-xs font-bold text-accent">
+            أولياء الأمور
+          </a>
           <button
             type="button"
-            className={`${ghostButton} mt-3 w-full`}
-            onClick={() => fileInput.current?.click()}
-            disabled={busy}
+            className={`${primaryButton} lg:hidden`}
+            onClick={() => {
+              setShowAdd(true);
+              window.setTimeout(() => {
+                document.getElementById("add-student-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }, 60);
+            }}
           >
-            اختار ملف CSV
+            + ضيف طالب
           </button>
-          {csvName ? <div className="mt-2 text-[11px] text-muted">الملف: {csvName}</div> : null}
-          <p className="mt-2 text-[11px] text-muted/70">
-            {t.unitDef} لازم يكون موجود بنفس الاسم عشان الطالب يتربط بيه.
-          </p>
-        </Card>
+        </div>
       </div>
+
 
       {error ? (
         <div className="mt-4">
@@ -643,7 +513,7 @@ export default function StudentsPage() {
         {loading ? (
           <Spinner />
         ) : visible.length === 0 ? (
-          <EmptyState title="مفيش طلبة" hint="ضيف طالب من الفورم فوق أو استورد ملف CSV." />
+          <EmptyState title="مفيش طلبة" hint="اضغط + ضيف طالب فوق، أو استورد ملف CSV." />
         ) : (
           <div className="space-y-2">
             {visible.map((student) => {
@@ -950,6 +820,157 @@ export default function StudentsPage() {
           </div>
         </div>
       ) : null}
+      <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+        <div id="add-student-card" className="scroll-mt-20">
+        <Card>
+          <h3 className="mb-3 text-sm font-bold text-fg">ضيف طالب</h3>
+          <form
+            id="add-student-form"
+            onSubmit={addStudent}
+            className={`${showAdd ? "grid" : "hidden lg:grid"} gap-3 sm:grid-cols-2`}
+          >
+            <Field label="اسم الطالب">
+              <input
+                className={inputClass}
+                required
+                value={draft.full_name}
+                onChange={(event) => setDraft({ ...draft, full_name: event.target.value })}
+              />
+            </Field>
+            <Field label="كود الطالب" hint="اللي مطبوع على الكارت.">
+              <input
+                className={inputClass}
+                dir="ltr"
+                value={draft.student_code}
+                onChange={(event) => setDraft({ ...draft, student_code: event.target.value })}
+              />
+            </Field>
+            <Field label={t.unitName} hint={classes.length === 0 ? `اعمل ${t.unit} الأول من شاشة ${t.screen}.` : undefined}>
+              <select
+                className={inputClass}
+                required
+                value={draft.class_id}
+                onChange={(event) => setDraft({ ...draft, class_id: event.target.value })}
+              >
+                <option value="">اختار {t.unit}</option>
+                {classes.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="رقم الطالب" hint="لو الطالب معاه موبايل.">
+              <input
+                className={inputClass}
+                dir="ltr"
+                inputMode="tel"
+                value={draft.student_phone}
+                onChange={(event) => setDraft({ ...draft, student_phone: event.target.value })}
+              />
+            </Field>
+            <Field label="رقم الأب">
+              <input
+                className={inputClass}
+                dir="ltr"
+                inputMode="tel"
+                value={draft.father_phone}
+                onChange={(event) => setDraft({ ...draft, father_phone: event.target.value })}
+              />
+            </Field>
+            <Field label="رقم الأم">
+              <input
+                className={inputClass}
+                dir="ltr"
+                inputMode="tel"
+                value={draft.mother_phone}
+                onChange={(event) => setDraft({ ...draft, mother_phone: event.target.value })}
+              />
+            </Field>
+            <Field label="اسم ولي الأمر">
+              <input
+                className={inputClass}
+                value={draft.guardian_name}
+                onChange={(event) => setDraft({ ...draft, guardian_name: event.target.value })}
+              />
+            </Field>
+            <Field label="رقم ولي الأمر">
+              <input
+                className={inputClass}
+                dir="ltr"
+                value={draft.guardian_phone}
+                onChange={(event) => setDraft({ ...draft, guardian_phone: event.target.value })}
+              />
+            </Field>
+            <div className="flex items-end">
+              <button type="submit" className={`${primaryButton} w-full`} disabled={busy}>
+                {busy ? "..." : "ضيف الطالب"}
+              </button>
+            </div>
+            {dupWarning ? (
+              <div className="sm:col-span-2">
+                <Notice tone="info">{dupWarning}</Notice>
+                <button
+                  type="button"
+                  className={`${ghostButton} mt-2 w-full`}
+                  disabled={busy}
+                  onClick={() => {
+                    dupConfirmed.current = true;
+                    setDupWarning(null);
+                    (document.getElementById("add-student-form") as HTMLFormElement | null)?.requestSubmit();
+                  }}
+                >
+                  أيوه، ضيفه
+                </button>
+              </div>
+            ) : null}
+          </form>
+        </Card>
+        </div>
+
+        <Card>
+          <h3 className="mb-3 text-sm font-bold text-fg">تصدير الطلبة</h3>
+          <p className="text-xs leading-6 text-muted">
+            ملف CSV بنفس أعمدة الاستيراد، يفتح في إكسل بالعربي.
+          </p>
+          <button type="button" className={`${ghostButton} mt-3 w-full`} onClick={exportCsv} disabled={students.length === 0}>
+            نزّل ملف الطلبة
+          </button>
+        </Card>
+
+        <Card>
+          <h3 className="mb-3 text-sm font-bold text-fg">استيراد من CSV</h3>
+          <p className="text-xs leading-6 text-muted">
+            الأعمدة: الاسم، الكود، {t.unitColumn}، اسم ولي الأمر، رقم ولي الأمر. لو مفيش صف عناوين، الترتيب
+            ده هو اللي بيتقرأ.
+          </p>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) {
+                setCsvName(file.name);
+                importCsv(file);
+              }
+            }}
+          />
+          <button
+            type="button"
+            className={`${ghostButton} mt-3 w-full`}
+            onClick={() => fileInput.current?.click()}
+            disabled={busy}
+          >
+            اختار ملف CSV
+          </button>
+          {csvName ? <div className="mt-2 text-[11px] text-muted">الملف: {csvName}</div> : null}
+          <p className="mt-2 text-[11px] text-muted/70">
+            {t.unitDef} لازم يكون موجود بنفس الاسم عشان الطالب يتربط بيه.
+          </p>
+        </Card>
+      </div>
     </AppShell>
   );
 }
