@@ -452,7 +452,7 @@ export default function StudentsPage() {
     const usable = preview.filter((row) => row.ok);
     const skipped = preview.length - usable.length;
     if (usable.length === 0) {
-      setMessage(`مفيش حاجة تتحفظ. ${skipped} صف اتخطى.`);
+      setMessage(`مفيش حاجة تتحفظ. اتخطى ${studentsCount(skipped)}.`);
       return;
     }
     setBusy(true);
@@ -479,7 +479,9 @@ export default function StudentsPage() {
     setBusy(false);
     setPreview(null);
     setPasteText("");
-    setMessage(skipped > 0 ? `اتضاف ${studentsCount(inserted)}. اتخطى ${skipped} صف.` : `اتضاف ${studentsCount(inserted)}.`);
+    setMessage(
+      skipped > 0 ? `اتضاف ${studentsCount(inserted)}. اتخطى ${studentsCount(skipped)}.` : `اتضاف ${studentsCount(inserted)}.`,
+    );
     await reload();
   }
 
@@ -1060,7 +1062,8 @@ export default function StudentsPage() {
             </button>
           </div>
           <p className="mt-1 text-[11px] text-muted">
-            هيتضاف {studentsCount(preview.filter((row) => row.ok).length)} · هيتخطى {preview.filter((row) => !row.ok).length} صف
+            هيتضاف {studentsCount(preview.filter((row) => row.ok).length)} · هيتخطى{' '}
+            {studentsCount(preview.filter((row) => !row.ok).length)}
           </p>
           <ul className="mt-2 space-y-1">
             {preview.map((row, index) => (
