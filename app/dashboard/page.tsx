@@ -4,139 +4,139 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
-import { Card, EmptyState, SectionTitle, Spinner, StatCard } from "@/components/ui";
+import { EmptyState, Spinner, primaryButton } from "@/components/ui";
+import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
-import { getSessionSummary } from "@/lib/data";
+import { listGroups, listSessionsForDay, type DaySession, type GroupSummary } from "@/lib/groups";
 import { formatArabicDate, todayISO } from "@/lib/format";
-import type { SessionSummary } from "@/lib/types";
+
+const QUICK = [
+  { label: "تسجيل الحضور", icon: "check", href: "/attendance" },
+  { label: "إضافة طالب", icon: "userPlus", href: "/students" },
+  { label: "حصة جديدة", icon: "calendarPlus", href: "/schedule" },
+  { label: "التقارير", icon: "chart", href: "/attendance/today" },
+  { label: "تقارير أولياء الأمور", icon: "guardians", href: "/students" },
+];
+
+function formatTime(iso: string): string {
+  const date = new Date(iso);
+  const hours = date.getHours();
+  const minutes = date.getMinutes().toString().padStart(2, "0");
+  const suffix = hours < 12 ? "ص" : "م";
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+  return `${hour12}:${minutes} ${suffix}`;
+}
 
 export default function DashboardPage() {
   const school = useSchool();
-  const [rows, setRows] = useState<SessionSummary[]>([]);
+  const [today, setToday] = useState("");
+  const [sessions, setSessions] = useState<DaySession[]>([]);
+  const [groups, setGroups] = useState<GroupSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [today, setToday] = useState("");
 
   useEffect(() => {
     setToday(todayISO());
   }, []);
 
   useEffect(() => {
-    if (!school.schoolId || !today) return;
     const supabase = getSupabase();
-    if (!supabase) return;
+    if (!supabase || !school.schoolId || !today) return;
     setLoading(true);
-    getSessionSummary(supabase, school.schoolId, today)
-      .then((data) => setRows(data))
+    Promise.all([listSessionsForDay(supabase, today), listGroups(supabase, school.schoolId)])
+      .then(([sessionRows, groupRows]) => {
+        setSessions(sessionRows);
+        setGroups(groupRows);
+        setError(null);
+      })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, [school.schoolId, today]);
 
   if (school.loading) {
     return (
-      <AppShell>
+      <AppShell schoolName={school.schoolName} role={school.role}>
         <Spinner />
       </AppShell>
     );
   }
-
   if (school.problem) {
     return (
-      <AppShell>
+      <AppShell schoolName={school.schoolName} role={school.role}>
         <SetupNotice problem={school.problem} />
       </AppShell>
     );
   }
 
-  const totalStudents = rows.reduce((sum, row) => sum + row.total_students, 0);
-  const present = rows.reduce((sum, row) => sum + row.present, 0);
-  const absent = rows.reduce((sum, row) => sum + row.absent, 0);
-  const opened = rows.filter((row) => row.session_id).length;
+  const students = groups.reduce((sum, group) => sum + group.student_count, 0);
 
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
-      <div className="mb-5">
-        <h1 className="text-2xl font-extrabold text-slate-900">أهلاً، {school.schoolName}</h1>
-        <p className="mt-1 text-sm text-slate-500">{today ? formatArabicDate(today) : ""}</p>
-      </div>
+      <section>
+        <h2 className="mb-3 text-sm font-bold text-muted">إجراءات سريعة</h2>
+        <div className="grid grid-cols-5 gap-2">
+          {QUICK.map((action) => (
+            <Link
+              key={action.label}
+              href={action.href}
+              className="flex flex-col items-center gap-2 rounded-[20px] border border-line/60 bg-surface px-1 py-3 text-center transition hover:brightness-110"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+                <Icon name={action.icon} className="h-5 w-5" />
+              </span>
+              <span className="text-[10px] font-bold leading-4 text-fg">{action.label}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="فصول" value={rows.length} tone="indigo" />
-        <StatCard label="طلبة" value={totalStudents} />
-        <StatCard label="حاضر النهاردة" value={present} tone="emerald" />
-        <StatCard label="غايب النهاردة" value={absent} tone="rose" />
-      </div>
+      <section className="mt-6">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-sm font-bold text-fg">حصص اليوم</h2>
+          <Link href="/schedule" className="flex items-center gap-1 text-xs font-bold text-accent">
+            الكل
+            <Icon name="chevronLeft" className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <p className="mb-3 text-[11px] text-muted">
+          {today ? formatArabicDate(today) : ""} · {groups.length} مجموعة · {students} طالب
+        </p>
 
-      <div className="mt-6">
-        <SectionTitle hint={`${opened} من ${rows.length} فصل اتفتح`}>حضور النهاردة</SectionTitle>
-        {error ? <Card className="text-sm text-rose-700">{error}</Card> : null}
+        {error ? <p className="mb-3 rounded-2xl bg-danger/10 px-3 py-2 text-xs text-danger">{error}</p> : null}
+
         {loading ? (
           <Spinner />
-        ) : rows.length === 0 ? (
+        ) : sessions.length === 0 ? (
           <EmptyState
-            title="مفيش فصول لسه"
-            hint="ضيف فصل الأول، وبعدها ضيف الطلبة عليه."
+            title="لا توجد حصص متبقية اليوم"
+            hint="أضف حصة من الجدول أو افتح الحضور لمجموعة موجودة."
+            action={
+              <Link href="/schedule" className={primaryButton}>
+                <Icon name="plus" className="h-4 w-4" />
+                إضافة حصة
+              </Link>
+            }
           />
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-xs text-slate-500">
-                <tr>
-                  <th className="p-3 text-start font-semibold">الفصل</th>
-                  <th className="p-3 text-center font-semibold">طلبة</th>
-                  <th className="p-3 text-center font-semibold">حاضر</th>
-                  <th className="p-3 text-center font-semibold">غايب</th>
-                  <th className="p-3 text-center font-semibold">متأخر</th>
-                  <th className="p-3 text-center font-semibold">بإذن</th>
-                  <th className="p-3 text-center font-semibold">الحالة</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.class_id} className="border-t border-slate-100">
-                    <td className="p-3 font-semibold text-slate-800">{row.class_name}</td>
-                    <td className="p-3 text-center text-slate-600">{row.total_students}</td>
-                    <td className="p-3 text-center text-emerald-700">{row.present}</td>
-                    <td className="p-3 text-center text-rose-700">{row.absent}</td>
-                    <td className="p-3 text-center text-amber-700">{row.late}</td>
-                    <td className="p-3 text-center text-slate-600">{row.excused}</td>
-                    <td className="p-3 text-center">
-                      {row.session_id ? (
-                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                          اتفتح
-                        </span>
-                      ) : (
-                        <Link
-                          href={`/attendance?class=${row.class_id}`}
-                          className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700"
-                        >
-                          سجّل الحضور
-                        </Link>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="space-y-2">
+            {sessions.map((session) => (
+              <li key={session.id} className="flex items-center gap-3 rounded-[20px] border border-line/60 bg-surface px-3 py-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-2/20 text-xs font-extrabold text-fg">
+                  {formatTime(session.starts_at).split(":")[0]}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-bold text-fg">{session.group_name}</div>
+                  <div className="text-[11px] text-muted">{formatTime(session.starts_at)}</div>
+                </div>
+                <Link href="/attendance" className="rounded-xl bg-accent/15 px-3 py-1.5 text-[11px] font-bold text-accent">
+                  حضور
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
-      </div>
-
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        <Link href="/students" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-300">
-          <div className="font-bold text-slate-900">الطلبة</div>
-          <p className="mt-1 text-sm text-slate-500">ضيف أو عدّل، أو استورد من CSV.</p>
-        </Link>
-        <Link href="/classes" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-300">
-          <div className="font-bold text-slate-900">الفصول</div>
-          <p className="mt-1 text-sm text-slate-500">فصول السنة الدراسية الحالية.</p>
-        </Link>
-        <Link href="/attendance/today" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-300">
-          <div className="font-bold text-slate-900">حضور اليوم</div>
-          <p className="mt-1 text-sm text-slate-500">كل فصل وحضوره في جدول واحد.</p>
-        </Link>
-      </div>
+      </section>
     </AppShell>
   );
 }

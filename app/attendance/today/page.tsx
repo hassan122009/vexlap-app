@@ -68,9 +68,9 @@ export default function TodayPage() {
       ) : rows.length === 0 ? (
         <EmptyState title="مفيش فصول" hint="ضيف فصل وطلبة الأول." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-sm">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-xs text-slate-500">
+            <thead className="bg-surface-2 text-xs text-muted">
               <tr>
                 <th className="p-3 text-start font-semibold">الفصل</th>
                 <th className="p-3 text-center font-semibold">طلبة</th>
@@ -88,18 +88,18 @@ export default function TodayPage() {
                   ? Math.round(((row.present + row.late) / row.total_students) * 100)
                   : 0;
                 return (
-                  <tr key={row.class_id} className="border-t border-slate-100">
-                    <td className="p-3 font-semibold text-slate-800">{row.class_name}</td>
-                    <td className="p-3 text-center text-slate-600">{row.total_students}</td>
-                    <td className="p-3 text-center text-emerald-700">{row.present}</td>
-                    <td className="p-3 text-center text-rose-700">{row.absent}</td>
-                    <td className="p-3 text-center text-amber-700">{row.late}</td>
-                    <td className="p-3 text-center text-slate-600">{row.excused}</td>
-                    <td className="p-3 text-center font-semibold text-slate-800">{percent}%</td>
+                  <tr key={row.class_id} className="border-t border-line/60">
+                    <td className="p-3 font-semibold text-fg">{row.class_name}</td>
+                    <td className="p-3 text-center text-muted">{row.total_students}</td>
+                    <td className="p-3 text-center text-success">{row.present}</td>
+                    <td className="p-3 text-center text-danger">{row.absent}</td>
+                    <td className="p-3 text-center text-warn">{row.late}</td>
+                    <td className="p-3 text-center text-muted">{row.excused}</td>
+                    <td className="p-3 text-center font-semibold text-fg">{percent}%</td>
                     <td className="p-3 text-center">
                       <Link
                         href={`/attendance?class=${row.class_id}`}
-                        className="rounded-lg bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700"
+                        className="rounded-lg bg-accent/15 px-2 py-1 text-xs font-semibold text-accent"
                       >
                         {row.session_id ? "افتح الحصة" : "سجّل الحضور"}
                       </Link>

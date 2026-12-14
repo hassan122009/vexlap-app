@@ -33,9 +33,9 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-extrabold text-slate-900">دخول لوحة المدرسة</h1>
-        <p className="mt-1 text-sm text-slate-600">بإيميلك وكلمة السر اللي سجلت بيهم.</p>
+      <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+        <h1 className="text-xl font-extrabold text-fg">دخول لوحة المدرسة</h1>
+        <p className="mt-1 text-sm text-muted">بإيميلك وكلمة السر اللي سجلت بيهم.</p>
 
         {!isSupabaseConfigured ? (
           <div className="mt-4">
@@ -76,9 +76,9 @@ export default function LoginPage() {
           </div>
         ) : null}
 
-        <p className="mt-5 text-sm text-slate-600">
+        <p className="mt-5 text-sm text-muted">
           مفيش حساب؟{" "}
-          <Link href="/onboarding" className="font-semibold text-indigo-600">
+          <Link href="/onboarding" className="font-semibold text-accent">
             سجّل مدرستك
           </Link>
         </p>

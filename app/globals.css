@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f8fc;
-  --foreground: #0f172a;
+  --background: #0a1020;
+  --foreground: #e9eef8;
 }
 
 @theme inline {
@@ -11,9 +11,24 @@
   --font-sans: "Cairo", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
 }
 
+@theme {
+  --color-ink: #0a1020;
+  --color-ink-2: #0e1626;
+  --color-surface: #151f33;
+  --color-surface-2: #1c2840;
+  --color-line: #26344f;
+  --color-fg: #e9eef8;
+  --color-muted: #8b9ab5;
+  --color-accent: #4a7dff;
+  --color-accent-2: #7b61ff;
+  --color-success: #2fbf87;
+  --color-danger: #f2555a;
+  --color-warn: #f0a93b;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-ink);
+  color: var(--color-fg);
   font-family: var(--font-sans);
 }
 
@@ -22,4 +37,9 @@ select,
 textarea,
 button {
   font-family: inherit;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.6;
 }

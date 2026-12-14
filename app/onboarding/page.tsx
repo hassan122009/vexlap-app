@@ -107,18 +107,18 @@ export default function OnboardingPage() {
   return (
     <main className="mx-auto w-full max-w-md px-5 py-12">
       <div className="mb-5 flex items-center gap-2">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-black text-white">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-sm font-black text-white">
           V
         </span>
-        <span className="font-extrabold text-slate-900">فيكس لاب</span>
+        <span className="font-extrabold text-fg">فيكس لاب</span>
       </div>
 
       {step === "loading" ? (
         <Card>جاري التحميل...</Card>
       ) : step === "account" ? (
         <Card>
-          <h1 className="text-xl font-extrabold text-slate-900">اعمل حساب المدرسة</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-xl font-extrabold text-fg">اعمل حساب المدرسة</h1>
+          <p className="mt-1 text-sm text-muted">
             الإيميل ده هو اللي هتدخل بيه، وهيبقى مالك المدرسة.
           </p>
           <form onSubmit={createAccount} className="mt-5 space-y-3">
@@ -161,17 +161,17 @@ export default function OnboardingPage() {
               <Notice tone={error.includes("تأكيد") ? "info" : "error"}>{error}</Notice>
             </div>
           ) : null}
-          <p className="mt-4 text-sm text-slate-600">
+          <p className="mt-4 text-sm text-muted">
             عندك حساب؟{" "}
-            <Link href="/login" className="font-semibold text-indigo-600">
+            <Link href="/login" className="font-semibold text-accent">
               دخول
             </Link>
           </p>
         </Card>
       ) : (
         <Card>
-          <h1 className="text-xl font-extrabold text-slate-900">بيانات المدرسة</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-xl font-extrabold text-fg">بيانات المدرسة</h1>
+          <p className="mt-1 text-sm text-muted">
             خطوة واحدة كمان، وبعدها تضيف الفصول والطلبة.
           </p>
           <form onSubmit={createSchool} className="mt-5 space-y-3">

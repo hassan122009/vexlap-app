@@ -10,17 +10,17 @@ export const STATUS_LABELS: Record<AttendanceStatus, string> = {
 export const STATUS_ORDER: AttendanceStatus[] = ["present", "absent", "late", "excused"];
 
 export const STATUS_STYLES: Record<AttendanceStatus, string> = {
-  present: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  absent: "bg-rose-100 text-rose-800 border-rose-200",
-  late: "bg-amber-100 text-amber-800 border-amber-200",
-  excused: "bg-slate-100 text-slate-700 border-slate-200",
+  present: "border-success/35 bg-success/15 text-success",
+  absent: "border-danger/35 bg-danger/15 text-danger",
+  late: "border-warn/35 bg-warn/15 text-warn",
+  excused: "border-line bg-surface-2 text-muted",
 };
 
 export const STATUS_ACTIVE: Record<AttendanceStatus, string> = {
-  present: "bg-emerald-600 text-white border-emerald-600",
-  absent: "bg-rose-600 text-white border-rose-600",
-  late: "bg-amber-500 text-white border-amber-500",
-  excused: "bg-slate-600 text-white border-slate-600",
+  present: "border-success bg-success text-white",
+  absent: "border-danger bg-danger text-white",
+  late: "border-warn bg-warn text-white",
+  excused: "border-muted bg-muted text-white",
 };
 
 /** YYYY-MM-DD in the browser's local timezone. */

@@ -1,0 +1,130 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+export type PaymentPlan = "monthly" | "per_session" | "prepaid" | "postpaid";
+
+export const PLAN_LABELS: Record<PaymentPlan, string> = {
+  monthly: "شهري",
+  per_session: "بالحصة",
+  prepaid: "باكدج مقدم",
+  postpaid: "بعد كل حصص",
+};
+
+export interface GroupSummary {
+  group_id: string;
+  group_name: string;
+  grade: string | null;
+  subject: string | null;
+  term: string | null;
+  price: number;
+  payment_plan: PaymentPlan;
+  student_count: number;
+  online: boolean;
+}
+
+export async function listGroups(supabase: SupabaseClient, schoolId: string): Promise<GroupSummary[]> {
+  const { data, error } = await supabase.rpc("group_summary", { p_school_id: schoolId });
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+    group_id: String(row.group_id),
+    group_name: String(row.group_name ?? ""),
+    grade: (row.grade as string | null) ?? null,
+    subject: (row.subject as string | null) ?? null,
+    term: (row.term as string | null) ?? null,
+    price: Number(row.price ?? 0),
+    payment_plan: ((row.payment_plan as PaymentPlan) ?? "monthly"),
+    student_count: Number(row.student_count ?? 0),
+    online: Boolean(row.online),
+  }));
+}
+
+export async function createGroup(
+  supabase: SupabaseClient,
+  input: {
+    schoolId: string;
+    name: string;
+    subject: string | null;
+    grade: string | null;
+    term: string | null;
+    price: number;
+    paymentPlan: PaymentPlan;
+    online: boolean;
+    academicYear: string;
+  },
+): Promise<void> {
+  const { error } = await supabase.from("classes").insert({
+    school_id: input.schoolId,
+    name: input.name,
+    subject: input.subject,
+    grade: input.grade,
+    term: input.term,
+    price: input.price,
+    price_per_session: input.price,
+    payment_plan: input.paymentPlan,
+    is_online: input.online,
+    academic_year: input.academicYear,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export interface DaySession {
+  id: string;
+  starts_at: string;
+  ends_at: string | null;
+  status: string;
+  group_name: string;
+  price: number;
+}
+
+export async function listSessionsForDay(supabase: SupabaseClient, day: string): Promise<DaySession[]> {
+  const start = new Date(`${day}T00:00:00`);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+  const { data, error } = await supabase
+    .from("sessions")
+    .select("id, starts_at, ends_at, status, classes(name)")
+    .gte("starts_at", start.toISOString())
+    .lt("starts_at", end.toISOString())
+    .order("starts_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as Record<string, unknown>[]).map((row) => {
+    const joined = row.classes as { name?: string } | { name?: string }[] | null;
+    const name = Array.isArray(joined) ? joined[0]?.name : joined?.name;
+    return {
+      id: String(row.id),
+      starts_at: String(row.starts_at),
+      ends_at: (row.ends_at as string | null) ?? null,
+      status: String(row.status ?? "upcoming"),
+      group_name: name ?? "مجموعة",
+      price: 0,
+    };
+  });
+}
+
+export interface BalanceRow {
+  enrolment_id: string;
+  student_id: string;
+  student_name: string;
+  group_name: string;
+  charged: number;
+  paid: number;
+  balance: number;
+}
+
+export async function listBalances(supabase: SupabaseClient, schoolId: string): Promise<BalanceRow[]> {
+  const { data, error } = await supabase.rpc("school_balances", { p_school_id: schoolId });
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+    enrolment_id: String(row.enrolment_id),
+    student_id: String(row.student_id),
+    student_name: String(row.student_name ?? ""),
+    group_name: String(row.group_name ?? ""),
+    charged: Number(row.charged ?? 0),
+    paid: Number(row.paid ?? 0),
+    balance: Number(row.balance ?? 0),
+  }));
+}
+
+export function egp(value: number): string {
+  const rounded = Math.round(value * 100) / 100;
+  return `${rounded.toLocaleString("en-EG", { maximumFractionDigits: 2 })} ج.م`;
+}

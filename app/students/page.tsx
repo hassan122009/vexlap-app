@@ -211,7 +211,7 @@ export default function StudentsPage() {
 
       <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <Card>
-          <h3 className="mb-3 text-sm font-bold text-slate-800">ضيف طالب</h3>
+          <h3 className="mb-3 text-sm font-bold text-fg">ضيف طالب</h3>
           <form onSubmit={addStudent} className="grid gap-3 sm:grid-cols-2">
             <Field label="اسم الطالب">
               <input
@@ -267,8 +267,8 @@ export default function StudentsPage() {
         </Card>
 
         <Card>
-          <h3 className="mb-3 text-sm font-bold text-slate-800">استيراد من CSV</h3>
-          <p className="text-xs leading-6 text-slate-500">
+          <h3 className="mb-3 text-sm font-bold text-fg">استيراد من CSV</h3>
+          <p className="text-xs leading-6 text-muted">
             الأعمدة: الاسم، الكود، الفصل، اسم ولي الأمر، رقم ولي الأمر. لو مفيش صف عناوين، الترتيب
             ده هو اللي بيتقرأ.
           </p>
@@ -282,7 +282,7 @@ export default function StudentsPage() {
               if (file) importCsv(file);
             }}
           />
-          <p className="mt-2 text-[11px] text-slate-400">
+          <p className="mt-2 text-[11px] text-muted/70">
             الفصل لازم يكون موجود بنفس الاسم عشان الطالب يتربط بيه.
           </p>
         </Card>
@@ -329,9 +329,9 @@ export default function StudentsPage() {
         ) : visible.length === 0 ? (
           <EmptyState title="مفيش طلبة" hint="ضيف طالب من الفورم فوق أو استورد ملف CSV." />
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-sm">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-xs text-slate-500">
+              <thead className="bg-surface-2 text-xs text-muted">
                 <tr>
                   <th className="p-3 text-start font-semibold">الاسم</th>
                   <th className="p-3 text-start font-semibold">الكود</th>
@@ -345,7 +345,7 @@ export default function StudentsPage() {
                 {visible.map((student) => {
                   const editing = editingId === student.id;
                   return (
-                    <tr key={student.id} className="border-t border-slate-100">
+                    <tr key={student.id} className="border-t border-line/60">
                       {editing ? (
                         <>
                           <td className="p-2">
@@ -406,7 +406,7 @@ export default function StudentsPage() {
                             <div className="flex justify-center gap-1">
                               <button
                                 type="button"
-                                className="rounded-lg bg-indigo-600 px-2 py-1 text-xs font-semibold text-white"
+                                className="rounded-lg bg-accent px-2 py-1 text-xs font-semibold text-white"
                                 onClick={() => saveEdit(student.id)}
                                 disabled={busy}
                               >
@@ -414,7 +414,7 @@ export default function StudentsPage() {
                               </button>
                               <button
                                 type="button"
-                                className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-600"
+                                className="rounded-lg border border-line px-2 py-1 text-xs font-semibold text-muted"
                                 onClick={() => setEditingId(null)}
                               >
                                 إلغاء
@@ -424,19 +424,19 @@ export default function StudentsPage() {
                         </>
                       ) : (
                         <>
-                          <td className="p-3 font-semibold text-slate-800">{student.full_name}</td>
-                          <td className="p-3 text-slate-500" dir="ltr">
+                          <td className="p-3 font-semibold text-fg">{student.full_name}</td>
+                          <td className="p-3 text-muted" dir="ltr">
                             {student.student_code}
                           </td>
-                          <td className="p-3 text-slate-600">{className(student.class_id)}</td>
-                          <td className="p-3 text-slate-600">{student.guardian_name ?? "—"}</td>
-                          <td className="p-3 text-slate-600" dir="ltr">
+                          <td className="p-3 text-muted">{className(student.class_id)}</td>
+                          <td className="p-3 text-muted">{student.guardian_name ?? "—"}</td>
+                          <td className="p-3 text-muted" dir="ltr">
                             {student.guardian_phone ?? "—"}
                           </td>
                           <td className="p-3 text-center">
                             <button
                               type="button"
-                              className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                              className="rounded-lg border border-line px-2 py-1 text-xs font-semibold text-muted hover:bg-surface-2"
                               onClick={() => startEdit(student)}
                             >
                               تعديل

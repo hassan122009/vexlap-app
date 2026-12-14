@@ -298,14 +298,14 @@ export default function AttendancePage() {
         <>
           <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
             {STATUS_ORDER.map((status) => (
-              <div key={status} className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
-                <div className="text-xs text-slate-500">{STATUS_LABELS[status]}</div>
-                <div className="text-xl font-extrabold text-slate-900">{counts[status]}</div>
+              <div key={status} className="rounded-xl border border-line bg-surface p-3 text-center shadow-sm">
+                <div className="text-xs text-muted">{STATUS_LABELS[status]}</div>
+                <div className="text-xl font-extrabold text-fg">{counts[status]}</div>
               </div>
             ))}
-            <div className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
-              <div className="text-xs text-slate-500">لسه</div>
-              <div className="text-xl font-extrabold text-slate-900">{counts.none}</div>
+            <div className="rounded-xl border border-line bg-surface p-3 text-center shadow-sm">
+              <div className="text-xs text-muted">لسه</div>
+              <div className="text-xl font-extrabold text-fg">{counts.none}</div>
             </div>
           </div>
 
@@ -341,9 +341,9 @@ export default function AttendancePage() {
             </div>
           ) : null}
 
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-sm">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-xs text-slate-500">
+              <thead className="bg-surface-2 text-xs text-muted">
                 <tr>
                   <th className="p-3 text-start font-semibold">الطالب</th>
                   <th className="p-3 text-start font-semibold">الكود</th>
@@ -355,13 +355,13 @@ export default function AttendancePage() {
                 {students.map((student) => {
                   const mark = marks[student.id];
                   return (
-                    <tr key={student.id} className="border-t border-slate-100">
-                      <td className="p-3 font-semibold text-slate-800">{student.full_name}</td>
-                      <td className="p-3 text-slate-500" dir="ltr">
+                    <tr key={student.id} className="border-t border-line/60">
+                      <td className="p-3 font-semibold text-fg">{student.full_name}</td>
+                      <td className="p-3 text-muted" dir="ltr">
                         {student.student_code}
                       </td>
                       <td className="p-3 text-center">
-                        {mark ? <StatusPill status={mark.status} /> : <span className="text-xs text-slate-400">لسه</span>}
+                        {mark ? <StatusPill status={mark.status} /> : <span className="text-xs text-muted/70">لسه</span>}
                       </td>
                       <td className="p-3">
                         <div className="flex flex-wrap justify-center gap-1">
@@ -375,7 +375,7 @@ export default function AttendancePage() {
                                 className={`rounded-lg border px-2 py-1 text-xs font-semibold transition ${
                                   active
                                     ? STATUS_ACTIVE[status]
-                                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                    : "border-line bg-surface text-muted hover:bg-surface-2"
                                 }`}
                               >
                                 {STATUS_LABELS[status]}
@@ -392,7 +392,7 @@ export default function AttendancePage() {
           </div>
 
           {dirty ? (
-            <p className="mt-3 text-xs font-semibold text-amber-700">فيه تغييرات لسه مااتحفظتش.</p>
+            <p className="mt-3 text-xs font-semibold text-warn">فيه تغييرات لسه مااتحفظتش.</p>
           ) : null}
         </>
       )}

@@ -1,26 +1,20 @@
 import type { ReactNode } from "react";
 import type { AttendanceStatus } from "@/lib/types";
 import { STATUS_LABELS, STATUS_STYLES } from "@/lib/format";
+import { Icon } from "./icons";
 
-export function Card({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}>
-      {children}
-    </div>
-  );
+export const cardClass =
+  "rounded-[22px] border border-line/70 bg-surface p-4 shadow-[0_18px_40px_-30px_rgba(0,0,0,0.95)]";
+
+export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`${cardClass} ${className}`}>{children}</div>;
 }
 
 export function SectionTitle({ children, hint }: { children: ReactNode; hint?: string }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
-      <h2 className="text-lg font-bold text-slate-900">{children}</h2>
-      {hint ? <span className="text-xs text-slate-500">{hint}</span> : null}
+      <h2 className="text-base font-extrabold text-fg">{children}</h2>
+      {hint ? <span className="text-xs text-muted">{hint}</span> : null}
     </div>
   );
 }
@@ -28,70 +22,130 @@ export function SectionTitle({ children, hint }: { children: ReactNode; hint?: s
 export function StatCard({
   label,
   value,
-  tone = "slate",
+  tone = "fg",
 }: {
   label: string;
   value: string | number;
-  tone?: "slate" | "indigo" | "emerald" | "rose" | "amber";
+  tone?: string;
 }) {
   const tones: Record<string, string> = {
-    slate: "text-slate-900",
-    indigo: "text-indigo-600",
-    emerald: "text-emerald-600",
-    rose: "text-rose-600",
-    amber: "text-amber-600",
+    fg: "text-fg",
+    slate: "text-fg",
+    accent: "text-accent",
+    indigo: "text-accent",
+    success: "text-success",
+    emerald: "text-success",
+    danger: "text-danger",
+    rose: "text-danger",
+    warn: "text-warn",
+    amber: "text-warn",
   };
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="text-xs font-medium text-slate-500">{label}</div>
-      <div className={`mt-1 text-2xl font-extrabold ${tones[tone]}`}>{value}</div>
+    <div className="rounded-[18px] border border-line/60 bg-surface-2/70 px-3 py-3">
+      <div className="text-[11px] font-medium text-muted">{label}</div>
+      <div className={`mt-1 text-xl font-extrabold ${tones[tone] ?? "text-fg"}`}>{value}</div>
     </div>
   );
 }
 
 export function StatusPill({ status }: { status: AttendanceStatus }) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${STATUS_STYLES[status]}`}>
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLES[status]}`}>
       {STATUS_LABELS[status]}
     </span>
   );
 }
 
-export function EmptyState({ title, hint }: { title: string; hint?: string }) {
+function Illustration({ kind }: { kind: "board" | "calendar" | "people" | "wallet" }) {
+  const shapes: Record<string, ReactNode> = {
+    board: (
+      <>
+        <rect x="18" y="18" width="60" height="44" rx="8" fill="#1d2a44" stroke="#31415f" />
+        <circle cx="30" cy="31" r="4" fill="#2fbf87" />
+        <circle cx="30" cy="42" r="4" fill="#2fbf87" />
+        <circle cx="30" cy="53" r="4" fill="#2fbf87" />
+        <rect x="40" y="29" width="28" height="4" rx="2" fill="#3d4f70" />
+        <rect x="40" y="40" width="28" height="4" rx="2" fill="#3d4f70" />
+        <rect x="40" y="51" width="18" height="4" rx="2" fill="#3d4f70" />
+        <circle cx="84" cy="22" r="3" fill="#7b61ff" />
+      </>
+    ),
+    calendar: (
+      <>
+        <rect x="20" y="22" width="56" height="46" rx="10" fill="#1d2a44" stroke="#31415f" />
+        <rect x="20" y="22" width="56" height="14" rx="7" fill="#2b3a58" />
+        <circle cx="34" cy="46" r="3" fill="#3d4f70" />
+        <circle cx="46" cy="46" r="3" fill="#3d4f70" />
+        <circle cx="58" cy="46" r="3" fill="#3d4f70" />
+        <circle cx="34" cy="58" r="3" fill="#3d4f70" />
+        <circle cx="46" cy="58" r="3" fill="#4a7dff" />
+        <circle cx="86" cy="20" r="3" fill="#2fbf87" />
+      </>
+    ),
+    people: (
+      <>
+        <circle cx="40" cy="32" r="10" fill="#2b3a58" stroke="#3d4f70" />
+        <path d="M22 62c0-10 8-17 18-17s18 7 18 17" fill="#1d2a44" stroke="#31415f" />
+        <circle cx="64" cy="36" r="8" fill="#2b3a58" stroke="#3d4f70" />
+        <path d="M52 62c0-8 6-13 12-13s12 5 12 13" fill="#1d2a44" stroke="#31415f" />
+        <circle cx="80" cy="24" r="3" fill="#4a7dff" />
+      </>
+    ),
+    wallet: (
+      <>
+        <rect x="20" y="26" width="58" height="38" rx="10" fill="#1d2a44" stroke="#31415f" />
+        <rect x="20" y="34" width="58" height="8" fill="#2b3a58" />
+        <circle cx="66" cy="50" r="6" fill="#2fbf87" />
+        <circle cx="84" cy="20" r="3" fill="#7b61ff" />
+      </>
+    ),
+  };
   return (
-    <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-      <p className="font-semibold text-slate-700">{title}</p>
-      {hint ? <p className="mt-1 text-sm text-slate-500">{hint}</p> : null}
+    <svg viewBox="0 0 100 76" className="mx-auto h-24 w-32" aria-hidden="true">
+      {shapes[kind]}
+    </svg>
+  );
+}
+
+export function EmptyState({
+  title,
+  hint,
+  action,
+  illustration = "board",
+}: {
+  title: string;
+  hint?: string;
+  action?: ReactNode;
+  illustration?: "board" | "calendar" | "people" | "wallet";
+}) {
+  return (
+    <div className="rounded-[22px] border border-line/60 bg-surface/60 px-5 py-10 text-center">
+      <Illustration kind={illustration} />
+      <p className="mt-5 text-sm font-bold text-fg">{title}</p>
+      {hint ? <p className="mt-1 text-xs leading-6 text-muted">{hint}</p> : null}
+      {action ? <div className="mt-5 flex justify-center">{action}</div> : null}
     </div>
   );
 }
 
-export function Field({
-  label,
-  children,
-  hint,
-}: {
-  label: string;
-  children: ReactNode;
-  hint?: string;
-}) {
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-slate-600">{label}</span>
+      <span className="mb-1 block text-[11px] font-semibold text-muted">{label}</span>
       {children}
-      {hint ? <span className="mt-1 block text-[11px] text-slate-400">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-[11px] text-muted/70">{hint}</span> : null}
     </label>
   );
 }
 
 export const inputClass =
-  "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
+  "w-full rounded-2xl border border-line bg-surface-2 px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/25";
 
 export const primaryButton =
-  "inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-2.5 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const ghostButton =
-  "inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface-2 px-4 py-2.5 text-sm font-semibold text-fg transition hover:bg-surface disabled:opacity-50";
 
 export function Notice({
   tone = "info",
@@ -101,13 +155,13 @@ export function Notice({
   children: ReactNode;
 }) {
   const tones: Record<string, string> = {
-    info: "border-sky-200 bg-sky-50 text-sky-900",
-    warn: "border-amber-200 bg-amber-50 text-amber-900",
-    error: "border-rose-200 bg-rose-50 text-rose-900",
-    success: "border-emerald-200 bg-emerald-50 text-emerald-900",
+    info: "border-accent/30 bg-accent/10 text-fg",
+    warn: "border-warn/30 bg-warn/10 text-warn",
+    error: "border-danger/30 bg-danger/10 text-danger",
+    success: "border-success/30 bg-success/10 text-success",
   };
   return (
-    <div className={`rounded-xl border px-4 py-3 text-sm ${tones[tone]}`} role="status">
+    <div className={`rounded-2xl border px-4 py-3 text-sm ${tones[tone]}`} role="status">
       {children}
     </div>
   );
@@ -115,9 +169,102 @@ export function Notice({
 
 export function Spinner({ label = "جاري التحميل..." }: { label?: string }) {
   return (
-    <div className="flex items-center gap-2 py-6 text-sm text-slate-500">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600" />
+    <div className="flex items-center gap-2 py-6 text-sm text-muted">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-accent" />
       {label}
     </div>
+  );
+}
+
+export function SearchField({
+  value,
+  onChange,
+  placeholder = "ابحث...",
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <div className="flex flex-1 items-center gap-2 rounded-2xl border border-line bg-surface-2 px-3 py-2.5">
+      <Icon name="search" className="h-4 w-4 shrink-0 text-muted" />
+      <input
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted/80"
+      />
+    </div>
+  );
+}
+
+export function FilterChip({
+  active,
+  onClick,
+  children,
+}: {
+  active?: boolean;
+  onClick?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex shrink-0 items-center gap-1.5 rounded-2xl border px-3 py-2.5 text-xs font-bold transition ${
+        active ? "border-accent/40 bg-accent/15 text-accent" : "border-line bg-surface-2 text-muted"
+      }`}
+    >
+      <Icon name="filter" className="h-4 w-4" />
+      {children}
+    </button>
+  );
+}
+
+export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+  const letter = (name || "?").trim().charAt(0);
+  return (
+    <span
+      className="flex items-center justify-center rounded-2xl bg-accent-2/25 text-base font-extrabold text-fg"
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
+      {letter}
+    </span>
+  );
+}
+
+export function Fab({ href, label, icon = "plus" }: { href: string; label: string; icon?: string }) {
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      className="fixed bottom-28 z-20 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-white shadow-[0_16px_30px_-12px_rgba(74,125,255,0.9)] end-5"
+    >
+      <Icon name={icon} className="h-6 w-6" strokeWidth={2} />
+    </a>
+  );
+}
+
+export function ListRow({
+  children,
+  href,
+  className = "",
+}: {
+  children: ReactNode;
+  href?: string;
+  className?: string;
+}) {
+  const inner = (
+    <div className={`flex items-center gap-3 rounded-[20px] border border-line/60 bg-surface px-3 py-3 ${className}`}>
+      {children}
+    </div>
+  );
+  return href ? (
+    <a href={href} className="block transition hover:brightness-110">
+      {inner}
+    </a>
+  ) : (
+    inner
   );
 }

@@ -2,32 +2,50 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { getSupabase } from "@/lib/supabase/client";
+import { Icon } from "./icons";
 
-const LINKS = [
-  { href: "/dashboard", label: "الرئيسية" },
-  { href: "/classes", label: "الفصول" },
-  { href: "/students", label: "الطلبة" },
-  { href: "/attendance", label: "تسجيل الحضور" },
-  { href: "/attendance/today", label: "حضور اليوم" },
+const TABS = [
+  { href: "/dashboard", label: "لوحة التحكم", icon: "home" },
+  { href: "/groups", label: "المجموعات", icon: "groups" },
+  { href: "/students", label: "الطلاب", icon: "students" },
+  { href: "/schedule", label: "الجدول", icon: "calendar" },
+  { href: "/finance", label: "المالية", icon: "wallet" },
+];
+
+const TITLES: { match: string; title: string }[] = [
+  { match: "/dashboard", title: "لوحة التحكم" },
+  { match: "/groups", title: "المجموعات" },
+  { match: "/students", title: "الطلاب" },
+  { match: "/schedule", title: "مخطط الوقت والجدول" },
+  { match: "/finance", title: "المالية" },
+  { match: "/attendance/today", title: "حضور اليوم" },
+  { match: "/attendance", title: "تسجيل الحضور" },
+  { match: "/classes", title: "المجموعات" },
 ];
 
 export default function AppShell({
   children,
   schoolName,
   role,
+  title,
+  actions,
 }: {
   children: ReactNode;
   schoolName?: string | null;
   role?: string | null;
+  title?: string;
+  actions?: ReactNode;
 }) {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const resolvedTitle =
+    title ?? TITLES.find((entry) => pathname.startsWith(entry.match))?.title ?? "فيكس لاب";
+  const roleLabel =
+    role === "owner" ? "مالك" : role === "admin" ? "أدمن" : role === "teacher" ? "مدرس" : "";
 
   async function signOut() {
-    // End the session on the server, then clear whatever the client kept, so a
-    // reload cannot bring the session back. A full page load (not a client
-    // route change) guarantees every screen re-reads the cleared state.
     const supabase = getSupabase();
     try {
       if (supabase) await supabase.auth.signOut();
@@ -49,50 +67,80 @@ export default function AppShell({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-sm font-black text-white">
-              V
-            </span>
-            <span className="text-sm font-extrabold text-slate-900">فيكس لاب</span>
-          </Link>
+    <div className="min-h-screen bg-ink">
+      <header className="sticky top-0 z-30 border-b border-line/40 bg-ink/85 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3">
+          <h1 className="text-lg font-extrabold text-fg">{resolvedTitle}</h1>
+          <div className="ms-auto flex items-center gap-1.5">
+            {actions}
+            <button
+              type="button"
+              aria-label="الإشعارات"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-muted transition hover:bg-surface"
+            >
+              <Icon name="bell" className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="الحساب"
+              onClick={() => setMenuOpen((open) => !open)}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-2/25 text-sm font-extrabold text-fg"
+            >
+              {(schoolName ?? "V").trim().charAt(0)}
+            </button>
+          </div>
+        </div>
+        {menuOpen ? (
+          <div className="mx-auto w-full max-w-3xl px-4 pb-3">
+            <div className="rounded-2xl border border-line bg-surface p-3">
+              <div className="text-[11px] text-muted">المدرسة</div>
+              <div className="text-sm font-bold text-fg">{schoolName ?? "—"}</div>
+              {roleLabel ? <div className="mt-0.5 text-[11px] text-muted">{roleLabel}</div> : null}
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-danger"
+                >
+                  <Icon name="logout" className="h-4 w-4" />
+                  خروج
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-muted"
+                >
+                  إغلاق
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </header>
 
-          {schoolName ? (
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-              {schoolName}
-              {role === "owner" ? " · مالك" : role === "admin" ? " · أدمن" : role === "teacher" ? " · مدرس" : ""}
-            </span>
-          ) : null}
+      <main className="mx-auto w-full max-w-3xl px-4 pb-32 pt-4">{children}</main>
 
-          <nav className="order-3 -mx-1 flex w-full items-center gap-1 overflow-x-auto whitespace-nowrap px-1 text-[13px] md:order-none md:w-auto md:overflow-visible md:text-sm">
-            {LINKS.map((link) => {
-              const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+      <nav className="fixed inset-x-0 bottom-0 z-30 pb-3">
+        <div className="mx-auto w-full max-w-3xl px-3">
+          <div className="flex items-stretch justify-between gap-1 rounded-[24px] border border-line/60 bg-surface/95 px-2 py-2 shadow-[0_-10px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur">
+            {TABS.map((tab) => {
+              const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
               return (
                 <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`shrink-0 rounded-lg px-3 py-1.5 font-semibold transition ${
-                    active ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-100"
+                  key={tab.href}
+                  href={tab.href}
+                  className={`flex flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-bold transition ${
+                    active ? "bg-accent/15 text-accent" : "text-muted"
                   }`}
                 >
-                  {link.label}
+                  <Icon name={tab.icon} className="h-5 w-5" strokeWidth={active ? 2 : 1.7} />
+                  {tab.label}
                 </Link>
               );
             })}
-          </nav>
-
-          <button
-            type="button"
-            onClick={signOut}
-            className="ms-auto rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100"
-          >
-            خروج
-          </button>
+          </div>
         </div>
-      </header>
-      <main className="mx-auto w-full max-w-6xl px-4 py-6">{children}</main>
+      </nav>
     </div>
   );
 }
