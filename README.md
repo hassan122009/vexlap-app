@@ -5,6 +5,10 @@
 
 ![الصفحة الرئيسية](docs/screenshots/home.png)
 
+![لوحة المدرسة على بيانات حقيقية](docs/screenshots/dashboard-live.png)
+
+![تسجيل الحضور](docs/screenshots/attendance-live.png)
+
 ## التشغيل السريع
 
 1. اعمل مشروع على Supabase.
