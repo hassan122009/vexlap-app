@@ -322,14 +322,15 @@ export default function ExamsPage() {
                     <div className="min-w-0">
                       <div className="truncate text-sm font-bold text-fg">{exam.title}</div>
                       <div className="text-[11px] text-muted">
-                        {exam.group_name} · {formatArabicDate(exam.exam_date)} · من {exam.max_score}
+                        {exam.group_name} · {formatArabicDate(exam.exam_date)} · من {exam.max_score} ·{" "}
+                        {exam.marks === 0 ? "مفيش درجات لسه" : `اتصحح ${studentsCount(exam.marks)}`}
                       </div>
                     </div>
                     <div className="text-end">
                       <div className="text-sm font-extrabold text-accent">
                         {exam.average === null ? "—" : Math.round(exam.average * 10) / 10}
                       </div>
-                      <div className="text-[10px] text-muted">متوسط · {studentsCount(exam.marks)}</div>
+                      <div className="text-[10px] text-muted">متوسط</div>
                     </div>
                   </div>
                 </button>
