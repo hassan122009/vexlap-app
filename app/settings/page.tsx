@@ -133,9 +133,10 @@ export default function SettingsPage() {
             <div className="flex items-center gap-2">
               {logo ? <img src={logo} alt="" className="h-10 w-10 rounded-lg object-cover" /> : null}
               <input
+                id="logo-input"
                 type="file"
                 accept="image/*"
-                className="text-xs"
+                className="hidden"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   if (!file) return;
@@ -148,6 +149,13 @@ export default function SettingsPage() {
                   reader.readAsDataURL(file);
                 }}
               />
+              <button
+                type="button"
+                className="rounded-lg border border-line px-2 py-1 text-[11px] font-bold text-muted"
+                onClick={() => (document.getElementById("logo-input") as HTMLInputElement | null)?.click()}
+              >
+                اختار صورة
+              </button>
               {logo ? (
                 <button type="button" className="text-[11px] font-bold text-danger" onClick={() => setLogo(null)}>
                   شيل اللوجو
