@@ -19,6 +19,7 @@ export default function GroupsPage() {
   const [groups, setGroups] = useState<GroupSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [onlineOnly, setOnlineOnly] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -109,6 +110,8 @@ export default function GroupsPage() {
       setSubject("");
       setFormOpen(false);
       await reload();
+      setFlash(`اتحفظت ${groupName} — تقدر تضيف طلبة عليها من صفحة الطلاب.`);
+      setTimeout(() => setFlash(null), 6000);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -177,6 +180,11 @@ export default function GroupsPage() {
       {error ? (
         <div className="mt-3">
           <Notice tone="error">{error}</Notice>
+        </div>
+      ) : null}
+      {flash ? (
+        <div className="mt-3">
+          <Notice tone="success">{flash}</Notice>
         </div>
       ) : null}
 
@@ -275,7 +283,9 @@ export default function GroupsPage() {
                           </span>
                         )}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-muted">{group.grade ?? "بدون صف"}</div>
+                      <div className="mt-0.5 text-[11px] text-muted">
+                        {isSchool ? group.grade ?? "بدون صف" : group.subject ?? ""}
+                      </div>
                     </div>
                     <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-2/20 text-sm font-extrabold text-fg">
                       {group.group_name.trim().charAt(0)}
