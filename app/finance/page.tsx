@@ -8,6 +8,7 @@ import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { egp, listBalances, type BalanceRow } from "@/lib/groups";
+import { formatArabicDate } from "@/lib/format";
 
 const MONTHS = [
   "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
@@ -194,12 +195,7 @@ export default function FinancePage() {
             </div>
             <div className="flex justify-between">
               <span className="text-muted">التاريخ</span>
-              <span className="text-fg" dir="ltr">
-                {(() => {
-                  const d = new Date(receipt.date);
-                  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
-                })()}
-              </span>
+              <span className="text-fg">{formatArabicDate(receipt.date.slice(0, 10))}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted">المؤسسة</span>
@@ -427,7 +423,7 @@ export default function FinancePage() {
                         #{item.receipt_no ?? "—"} · {item.amount} ج.م
                       </div>
                       <div className="text-[10px] text-muted">
-                        {new Date(item.paid_at).toLocaleDateString("en-GB")} · {METHOD_LABELS[item.method] ?? item.method}
+                        {formatArabicDate(item.paid_at.slice(0, 10))} · {METHOD_LABELS[item.method] ?? item.method}
                       </div>
                     </div>
                     <button

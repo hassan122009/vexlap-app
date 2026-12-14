@@ -17,6 +17,7 @@ import {
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
+import { formatArabicDate } from "@/lib/format";
 import { listClasses, listStudents } from "@/lib/data";
 import { parseStudentsCsv } from "@/lib/csv";
 import type { ClassRow, Student } from "@/lib/types";
@@ -720,7 +721,7 @@ export default function StudentsPage() {
                 {detailRows.map((row) => (
                   <li key={row.id} className="flex items-center justify-between rounded-xl border border-line bg-surface-2 px-3 py-2">
                     <div className="text-[11px] text-muted" dir="ltr">
-                      {row.session_date ?? row.marked_at.slice(0, 10)}
+                      {formatArabicDate(row.session_date ?? row.marked_at.slice(0, 10))}
                     </div>
                     <select
                       className={`${inputClass} max-w-[9rem] text-xs`}
