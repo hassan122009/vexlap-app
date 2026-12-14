@@ -15,6 +15,7 @@ import { academicYearNow } from "@/lib/format";
 export default function GroupsPage() {
   const school = useSchool();
   const t = termsFor(school.orgType);
+  const isSchool = t.orgType === "school";
   const [groups, setGroups] = useState<GroupSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,8 +24,16 @@ export default function GroupsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
+  const [grade, setGrade] = useState("الصف الأول الثانوي");
+  const [section, setSection] = useState("أ");
+  const [subject, setSubject] = useState("");
   const [price, setPrice] = useState("80");
   const [plan, setPlan] = useState<PaymentPlan>("monthly");
+
+  useEffect(() => {
+    if (!school.orgType) return;
+    setPlan(school.orgType === "school" ? "per_session" : "monthly");
+  }, [school.orgType]);
 
   const reload = useCallback(async () => {
     const supabase = getSupabase();
@@ -62,11 +71,14 @@ export default function GroupsPage() {
     if (!supabase || !school.schoolId) return;
     setBusy(true);
     try {
+      const groupName = isSchool
+        ? `${grade} - ${section}${subject.trim() ? ` (${subject.trim()})` : ""}`
+        : name.trim();
       await createGroup(supabase, {
         schoolId: school.schoolId,
-        name: name.trim(),
-        subject: null,
-        grade: null,
+        name: groupName,
+        subject: subject.trim() || null,
+        grade: isSchool ? grade : null,
         term: null,
         price: Number(price) || 0,
         paymentPlan: plan,
@@ -74,6 +86,7 @@ export default function GroupsPage() {
         academicYear: academicYearNow(),
       });
       setName("");
+      setSubject("");
       setFormOpen(false);
       await reload();
     } catch (err) {
@@ -151,10 +164,41 @@ export default function GroupsPage() {
         <form onSubmit={submit} className="mt-4 space-y-3 rounded-[22px] border border-line/70 bg-surface p-4">
           <div className="text-sm font-bold text-fg">{t.unit} جديدة</div>
           <div className="grid grid-cols-2 gap-3">
-            <Field label={t.unitName}>
-              <input className={inputClass} required value={name} onChange={(event) => setName(event.target.value)} placeholder="كيمياء ٣ ث" />
-            </Field>
-            <Field label="سعر الحصة">
+            {isSchool ? (
+              <>
+                <Field label="الصف">
+                  <select className={inputClass} value={grade} onChange={(event) => setGrade(event.target.value)}>
+                    {["الصف الأول الثانوي", "الصف الثاني الثانوي", "الصف الثالث الثانوي", "الصف الأول الإعدادي", "الصف الثاني الإعدادي", "الصف الثالث الإعدادي"].map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="الفصل / الشعبة">
+                  <select className={inputClass} value={section} onChange={(event) => setSection(event.target.value)}>
+                    {["أ", "ب", "ج", "د"].map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="المادة (اختياري)" hint="لو الفصل لمادة واحدة.">
+                  <input className={inputClass} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="كيمياء" />
+                </Field>
+              </>
+            ) : (
+              <>
+                <Field label={t.unitName}>
+                  <input className={inputClass} required value={name} onChange={(event) => setName(event.target.value)} placeholder="مجموعة الأحياء - ٣ ث" />
+                </Field>
+                <Field label="المادة">
+                  <input className={inputClass} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="أحياء" />
+                </Field>
+              </>
+            )}
+            <Field label={isSchool ? "سعر الحصة" : "سعر الاشتراك"}>
               <input className={inputClass} type="number" min="0" value={price} onChange={(event) => setPrice(event.target.value)} dir="ltr" />
             </Field>
             <Field label="نظام الدفع">

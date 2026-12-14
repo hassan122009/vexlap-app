@@ -7,6 +7,7 @@ import { Avatar, EmptyState, Field, Notice, SearchField, Spinner, ghostButton, i
 import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
+import { termsFor } from "@/lib/org";
 import { egp, listBalances, type BalanceRow } from "@/lib/groups";
 import { formatArabicDate } from "@/lib/format";
 
@@ -19,6 +20,7 @@ type Chip = "all" | "due" | "paid" | "extra";
 
 export default function FinancePage() {
   const school = useSchool();
+  const isSchool = termsFor(school.orgType).orgType === "school";
   const [rows, setRows] = useState<BalanceRow[]>([]);
   const [expenses, setExpenses] = useState(0);
   const [month, setMonth] = useState(() => new Date().getMonth());
@@ -333,10 +335,18 @@ export default function FinancePage() {
             setError(null);
             const year = new Date().getFullYear();
             const period = `${year}-${String(month + 1).padStart(2, "0")}`;
-            const { data, error: rpcError } = await supabase.rpc("run_monthly_charges", {
-              p_school_id: school.schoolId,
-              p_period: period,
-            });
+            const from = new Date(year, month, 1).toISOString().slice(0, 10);
+            const to = new Date(year, month + 1, 0).toISOString().slice(0, 10);
+            const { data, error: rpcError } = isSchool
+              ? await supabase.rpc("run_session_charges", {
+                  p_school_id: school.schoolId,
+                  p_from: from,
+                  p_to: to,
+                })
+              : await supabase.rpc("run_monthly_charges", {
+                  p_school_id: school.schoolId,
+                  p_period: period,
+                });
             setBusy(false);
             if (rpcError) {
               setError(rpcError.message);
@@ -345,17 +355,17 @@ export default function FinancePage() {
             const made = Number(data ?? 0);
             setMessage(
               made === 0
-                ? `اشتراكات ${MONTHS[month]} متولدة بالفعل.`
+                ? `مفيش مستحقات جديدة لشهر ${MONTHS[month]}.`
                 : made === 1
-                  ? `اتولد اشتراك واحد لشهر ${MONTHS[month]}.`
+                  ? `اتولد مستحق واحد لشهر ${MONTHS[month]}.`
                   : made === 2
-                    ? `اتولد اشتراكين لشهر ${MONTHS[month]}.`
-                    : `اتولدت ${made} اشتراكات لشهر ${MONTHS[month]}.`,
+                    ? `اتولد مستحقين لشهر ${MONTHS[month]}.`
+                    : `اتولدت ${made} مستحقات لشهر ${MONTHS[month]}.`,
             );
             setReloadKey((value) => value + 1);
           }}
         >
-          {busy ? "..." : `توليد اشتراكات ${MONTHS[month]}`}
+          {busy ? "..." : isSchool ? `توليد مستحقات حصص ${MONTHS[month]}` : `توليد اشتراكات ${MONTHS[month]}`}
         </button>
       </div>
 
