@@ -5,6 +5,7 @@ import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
 import { Card, EmptyState, Field, Notice, SectionTitle, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
 import { arabicCount } from "@/lib/format";
+import { canManage } from "@/lib/permissions";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 
@@ -128,6 +129,15 @@ export default function StaffPage() {
     return (
       <AppShell schoolName={school.schoolName} role={school.role}>
         <SetupNotice problem={school.problem} />
+      </AppShell>
+    );
+  }
+  if (!canManage(school)) {
+    return (
+      <AppShell schoolName={school.schoolName} role={school.role}>
+        <Notice tone="warn">
+          <span className="font-bold">شاشة الفريق للمالك والأدمن بس.</span> تقدر تسجل حضورك وامتحاناتك من باقي الشاشات.
+        </Notice>
       </AppShell>
     );
   }

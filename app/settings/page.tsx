@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
 import { Card, Field, Notice, SectionTitle, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
+import { canManage } from "@/lib/permissions";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { ORG_LABELS, termsFor, type OrgType } from "@/lib/org";
@@ -99,6 +100,15 @@ export default function SettingsPage() {
     return (
       <AppShell schoolName={school.schoolName} role={school.role}>
         <SetupNotice problem={school.problem} />
+      </AppShell>
+    );
+  }
+  if (!canManage(school)) {
+    return (
+      <AppShell schoolName={school.schoolName} role={school.role}>
+        <Notice tone="warn">
+          <span className="font-bold">إعدادات المؤسسة للمالك والأدمن بس.</span> لو محتاج تغيير في اسم المؤسسة أو العملة، كلّم المالك.
+        </Notice>
       </AppShell>
     );
   }

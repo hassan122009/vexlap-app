@@ -7,6 +7,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { Icon } from "./icons";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
+import { canUse } from "@/lib/permissions";
 
 const TABS = [
   { href: "/dashboard", label: "الرئيسية", icon: "home" },
@@ -47,8 +48,12 @@ export default function AppShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const school = useSchool();
   const terms = termsFor(school.orgType);
-  const canSeeMoney = school.permissions?.finance !== false || school.role === "owner" || school.role === "admin";
-  const tabs = TABS.filter((tab) => (tab.href === "/finance" ? canSeeMoney : true)).map((tab) =>
+  const tabs = TABS.filter((tab) => {
+    if (tab.href === "/finance") return canUse(school, "finance");
+    if (tab.href === "/students") return canUse(school, "students");
+    if (tab.href === "/attendance") return canUse(school, "attendance");
+    return true;
+  }).map((tab) =>
     tab.href === "/groups" ? { ...tab, label: terms.screen } : tab,
   );
   const resolvedTitle =

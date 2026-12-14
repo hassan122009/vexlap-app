@@ -19,6 +19,7 @@ import { useSchool } from "@/lib/use-school";
 import { ar, termsFor } from "@/lib/org";
 import { arabicError } from "@/lib/errors";
 import { formatArabicDate, studentsCount, waNumber } from "@/lib/format";
+import { canUse } from "@/lib/permissions";
 import { listClasses, listStudents } from "@/lib/data";
 import { parseStudentsCsv } from "@/lib/csv";
 import type { ClassRow, Student } from "@/lib/types";
@@ -435,6 +436,15 @@ export default function StudentsPage() {
     return (
       <AppShell>
         <SetupNotice problem={school.problem} />
+      </AppShell>
+    );
+  }
+  if (!canUse(school, "students")) {
+    return (
+      <AppShell schoolName={school.schoolName} role={school.role}>
+        <Notice tone="warn">
+          <span className="font-bold">مش عندك صلاحية الطلبة.</span> الحساب ده مسموح له يسجل الحضور بس. لو محتاج تضيف طلبة أو تعدل بياناتهم، المالك أو الأدمن يقدر يفعّلها من شاشة الفريق.
+        </Notice>
       </AppShell>
     );
   }

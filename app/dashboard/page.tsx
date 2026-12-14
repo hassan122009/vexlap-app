@@ -11,14 +11,15 @@ import { useSchool } from "@/lib/use-school";
 import { ar, termsFor } from "@/lib/org";
 import { listGroups, listSessionsForDay, type DaySession, type GroupSummary } from "@/lib/groups";
 import { formatArabicDate, studentsCount, todayISO, waNumber } from "@/lib/format";
+import { canUse } from "@/lib/permissions";
 
-const QUICK = [
-  { label: "تسجيل الحضور", icon: "check", href: "/attendance" },
-  { label: "إضافة طالب", icon: "userPlus", href: "/students" },
+const QUICK: { label: string; icon: string; href: string; needs?: "attendance" | "students" | "finance" }[] = [
+  { label: "تسجيل الحضور", icon: "check", href: "/attendance", needs: "attendance" },
+  { label: "إضافة طالب", icon: "userPlus", href: "/students", needs: "students" },
   { label: "حصة جديدة", icon: "calendarPlus", href: "/schedule" },
-  { label: "التقارير", icon: "chart", href: "/attendance/today" },
-  { label: "تقارير أولياء الأمور", icon: "guardians", href: "/students" },
-  { label: "طلاب عليهم متأخرات", icon: "wallet", href: "/finance/?chip=due" },
+  { label: "التقارير", icon: "chart", href: "/attendance/today", needs: "attendance" },
+  { label: "تقارير أولياء الأمور", icon: "guardians", href: "/students", needs: "students" },
+  { label: "طلاب عليهم متأخرات", icon: "wallet", href: "/finance/?chip=due", needs: "finance" },
 ];
 
 function formatTime(iso: string): string {
@@ -87,7 +88,7 @@ export default function DashboardPage() {
       <section>
         <h2 className="mb-3 text-sm font-bold text-muted">إجراءات سريعة</h2>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-          {QUICK.map((action) => (
+          {QUICK.filter((action) => !action.needs || canUse(school, action.needs)).map((action) => (
             <Link
               key={action.label}
               href={action.href}
