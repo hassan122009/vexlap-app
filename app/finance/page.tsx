@@ -360,6 +360,15 @@ export default function FinancePage() {
       </AppShell>
     );
   }
+  if (school.permissions?.finance === false && school.role !== "owner" && school.role !== "admin") {
+    return (
+      <AppShell schoolName={school.schoolName} role={school.role}>
+        <Notice tone="warn">
+          <span className="font-bold">مش عندك صلاحية المالية.</span> الحساب ده مش مسموح له يشوف فلوس المؤسسة. لو محتاجها، المالك أو الأدمن يقدر يفعّلها من شاشة الفريق.
+        </Notice>
+      </AppShell>
+    );
+  }
   if (school.problem) {
     return (
       <AppShell schoolName={school.schoolName} role={school.role}>
