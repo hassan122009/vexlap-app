@@ -291,7 +291,14 @@ export default function GroupsPage() {
                     </div>
                     <div className="flex items-center gap-1.5 text-sm font-bold text-fg">
                       <Icon name="camera" className="h-4 w-4 text-muted" />
-                      {egp(group.price)} <span className="text-[11px] font-normal text-muted">للحصة</span>
+                      {egp(group.price)}{" "}
+                      <span className="text-[11px] font-normal text-muted">
+                        {group.payment_plan === "per_session" || group.payment_plan === "postpaid"
+                          ? "للحصة"
+                          : group.payment_plan === "prepaid"
+                            ? "للباكدج"
+                            : "للشهر"}
+                      </span>
                     </div>
                   </div>
                 </Link>

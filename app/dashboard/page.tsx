@@ -143,6 +143,9 @@ export default function DashboardPage() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold text-fg">حصص اليوم</h2>
           <div className="flex items-center gap-3">
+            <Link href="/register" className="text-xs font-bold text-accent">
+              سجل الحضور
+            </Link>
             <Link href="/settings" className="text-xs font-bold text-muted">
               الإعدادات
             </Link>

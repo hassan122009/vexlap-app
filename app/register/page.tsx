@@ -117,7 +117,7 @@ export default function RegisterPage() {
   }, [students, sessions, records]);
 
   function exportCsv() {
-    const header = ["الاسم", "الكود", ...sessions.map((session) => session.session_date.slice(8, 10)), "حضر", "غاب", "متأخر", "بإذن", "النسبة"];
+    const header = ["الاسم", "الكود", ...sessions.map((session) => session.session_date), "حضر", "غاب", "متأخر", "بإذن", "النسبة"];
     const lines = [header.join(",")];
     for (const row of grid) {
       const cells = row.cells.map((cell) => (cell ? SHORT[cell] : ""));
@@ -221,9 +221,12 @@ export default function RegisterPage() {
               <tbody>
                 {grid.map((row) => (
                   <tr key={row.student.id} className={`border-b border-line/50 ${row.student.active ? "" : "opacity-60"}`}>
-                    <td className="sticky start-0 max-w-[140px] truncate bg-surface px-2 py-2 font-bold text-fg">
-                      {row.student.full_name}
-                      {row.student.active ? null : <span className="ms-1 text-[9px] text-warn">موقوف</span>}
+                    <td className="sticky start-0 max-w-[150px] bg-surface px-2 py-2 font-bold text-fg">
+                      <div className="truncate">{row.student.full_name}</div>
+                      <div className="text-[9px] font-normal text-muted" dir="ltr">
+                        {row.student.student_code}
+                        {row.student.active ? null : " · موقوف"}
+                      </div>
                     </td>
                     {row.cells.map((cell, index) => (
                       <td

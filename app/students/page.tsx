@@ -118,7 +118,7 @@ export default function StudentsPage() {
   );
 
   function exportCsv() {
-    const header = ["الاسم", "الكود", "الفصل", "اسم ولي الأمر", "رقم ولي الأمر"];
+    const header = ["الاسم", "الكود", "الفصل", "اسم ولي الأمر", "رقم ولي الأمر", "الحالة"];
     const lines = [header.join(",")];
     for (const student of students) {
       lines.push(
@@ -128,6 +128,7 @@ export default function StudentsPage() {
           `"${className(student.class_id).replace(/"/g, '""')}"`,
           `"${(student.guardian_name ?? "").replace(/"/g, '""')}"`,
           student.guardian_phone ?? "",
+          student.active ? "نشط" : "موقوف",
         ].join(","),
       );
     }
@@ -642,12 +643,26 @@ export default function StudentsPage() {
                         value={editDraft.full_name}
                         onChange={(event) => setEditDraft({ ...editDraft, full_name: event.target.value })}
                       />
-                      <input
-                        className={inputClass}
-                        dir="ltr"
-                        value={editDraft.student_code}
-                        onChange={(event) => setEditDraft({ ...editDraft, student_code: event.target.value })}
-                      />
+                      <div className="flex items-center gap-2">
+                        <input
+                          className={inputClass}
+                          dir="ltr"
+                          value={editDraft.student_code}
+                          onChange={(event) => setEditDraft({ ...editDraft, student_code: event.target.value })}
+                        />
+                        <button
+                          type="button"
+                          className="shrink-0 rounded-lg border border-line px-2 py-1 text-[10px] font-bold text-muted"
+                          onClick={() =>
+                            setEditDraft({
+                              ...editDraft,
+                              student_code: String(Math.floor(100000 + Math.random() * 900000)),
+                            })
+                          }
+                        >
+                          ولّد كود جديد
+                        </button>
+                      </div>
                       <select
                         className={inputClass}
                         value={editDraft.class_id}

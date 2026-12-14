@@ -384,7 +384,7 @@ export default function FinancePage() {
             {MONTHS[month]} {new Date().getFullYear()}
           </div>
           <div className="text-[10px] text-muted">
-            المصاريف لشهر {MONTHS[month]} · التحصيل والمطلوب إجمالي كل الفترات
+            مستحقات {MONTHS[month]} · التحصيل والمستحقات إجمالي كل الفترات
           </div>
         </div>
         <button
