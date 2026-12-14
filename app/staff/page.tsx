@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
-import { Card, EmptyState, Field, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
+import { Card, EmptyState, Field, Notice, SectionTitle, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
+import { arabicCount } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 
@@ -133,6 +134,9 @@ export default function StaffPage() {
 
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
+      <SectionTitle hint={loading ? "" : arabicCount(rows.length, "عضو واحد", "عضوين", "أعضاء", "عضو")}>
+        الفريق والصلاحيات
+      </SectionTitle>
       <p className="mb-3 text-xs leading-6 text-muted">
         ضيف مدرس أو مساعد بالإيميل، وحدد إيه اللي يقدر يعمله، وتقدر تشيله في أي وقت.
       </p>
