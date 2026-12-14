@@ -64,6 +64,7 @@ export default function StudentsPage() {
   const [dupWarning, setDupWarning] = useState<string | null>(null);
   const [linkedStudents, setLinkedStudents] = useState<Set<string>>(new Set());
   const [invite, setInvite] = useState<{ studentId: string; code: string } | null>(null);
+  const [report, setReport] = useState<{ studentId: string; url: string } | null>(null);
   const [detail, setDetail] = useState<{ student: Student } | null>(null);
   const [detailRows, setDetailRows] = useState<
     { id: string; session_id: string; status: string; marked_at: string; session_date: string | null }[]
@@ -268,6 +269,21 @@ export default function StudentsPage() {
     setDetailRows((rows) =>
       rows.map((row) => (row.session_id === sessionId ? { ...row, status } : row)),
     );
+  }
+
+  async function makeReport(student: Student) {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setBusy(true);
+    setError(null);
+    const { data, error: rpcError } = await supabase.rpc("create_report_link", { p_student_id: student.id });
+    setBusy(false);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    const base = `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/report/`;
+    setReport({ studentId: student.id, url: `${base}?token=${data}` });
   }
 
   async function makeInvite(student: Student) {
@@ -664,6 +680,14 @@ export default function StudentsPage() {
                     </button>
                     <button
                       type="button"
+                      className="rounded-xl border border-line px-2.5 py-1.5 text-[11px] font-bold text-muted"
+                      onClick={() => makeReport(student)}
+                      disabled={busy}
+                    >
+                      تقرير
+                    </button>
+                    <button
+                      type="button"
                       className="rounded-xl border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-accent"
                       onClick={() => makeInvite(student)}
                       disabled={busy}
@@ -671,6 +695,31 @@ export default function StudentsPage() {
                       كود ولي الأمر
                     </button>
                   </div>
+                  {report && report.studentId === student.id ? (
+                    <div className="mt-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2">
+                      <div className="text-[11px] text-muted">لينك تقرير الطالب (صالح ٣٠ يوم)</div>
+                      <div className="mt-1 break-all text-[11px] text-fg" dir="ltr">
+                        {report.url}
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <a
+                          href={`https://wa.me/${(student.guardian_phone ?? "").replace(/[^0-9]/g, "").replace(/^0/, "2")}?text=${encodeURIComponent(`تقرير ${student.full_name}: ${report.url}`)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-xl bg-accent px-3 py-1.5 text-[11px] font-bold text-white"
+                        >
+                          ابعت على واتساب
+                        </a>
+                        <button
+                          type="button"
+                          className="rounded-xl border border-line px-3 py-1.5 text-[11px] font-bold text-muted"
+                          onClick={() => setReport(null)}
+                        >
+                          إغلاق
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
                   {invite && invite.studentId === student.id ? (
                     <div className="mt-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2">
                       <div className="text-[11px] text-muted">كود دعوة ولي الأمر (صالح ٧ أيام، مرة واحدة)</div>

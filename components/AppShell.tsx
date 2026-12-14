@@ -9,7 +9,7 @@ import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
 
 const TABS = [
-  { href: "/dashboard", label: "لوحة التحكم", icon: "home" },
+  { href: "/dashboard", label: "الرئيسية", icon: "home" },
   { href: "/groups", label: "المجموعات", icon: "groups" },
   { href: "/students", label: "الطلاب", icon: "students" },
   { href: "/schedule", label: "الجدول", icon: "calendar" },
