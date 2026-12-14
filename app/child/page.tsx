@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Card, EmptyState, Notice, Spinner } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { egp } from "@/lib/groups";
+import { formatArabicDate } from "@/lib/format";
 
 interface ChildRow {
   student_id: string;
@@ -13,6 +14,7 @@ interface ChildRow {
   present: number;
   absent: number;
   balance: number;
+  sessions: { date: string; status: string }[];
 }
 
 export default function ChildPage() {
@@ -54,14 +56,28 @@ export default function ChildPage() {
         const studentId = String(link.student_id);
 
         const [records, enrolments] = await Promise.all([
-          supabase.from("attendance_records").select("status").eq("student_id", studentId),
+          supabase
+            .from("attendance_records")
+            .select("status, marked_at, attendance_sessions(session_date)")
+            .eq("student_id", studentId)
+            .order("marked_at", { ascending: false })
+            .limit(20),
           supabase.from("enrolments").select("id").eq("student_id", studentId),
         ]);
 
         const counts = { present: 0, absent: 0 };
-        for (const row of (records.data ?? []) as { status: string }[]) {
-          if (row.status === "present" || row.status === "late") counts.present += 1;
-          if (row.status === "absent") counts.absent += 1;
+        const sessions: { date: string; status: string }[] = [];
+        for (const row of (records.data ?? []) as Record<string, unknown>[]) {
+          const status = String(row.status);
+          if (status === "present" || status === "late") counts.present += 1;
+          if (status === "absent") counts.absent += 1;
+          const session = (Array.isArray(row.attendance_sessions)
+            ? row.attendance_sessions[0]
+            : row.attendance_sessions) as { session_date?: string } | null;
+          sessions.push({
+            date: session?.session_date ?? String(row.marked_at ?? "").slice(0, 10),
+            status,
+          });
         }
 
         const enrolmentIds = ((enrolments.data ?? []) as { id: string }[]).map((row) => row.id);
@@ -89,6 +105,7 @@ export default function ChildPage() {
           present: counts.present,
           absent: counts.absent,
           balance,
+          sessions,
         });
       }
 
@@ -142,6 +159,40 @@ export default function ChildPage() {
                   <div className="text-[10px] text-muted">المتبقي</div>
                 </div>
               </div>
+              {row.sessions.length > 0 ? (
+                <details className="mt-3">
+                  <summary className="cursor-pointer text-[11px] font-bold text-accent">
+                    آخر {row.sessions.length} حصة
+                  </summary>
+                  <ul className="mt-2 space-y-1">
+                    {row.sessions.map((session, index) => (
+                      <li
+                        key={`${session.date}-${index}`}
+                        className="flex items-center justify-between rounded-lg border border-line/60 bg-surface-2 px-2 py-1 text-[11px]"
+                      >
+                        <span className="text-muted">{formatArabicDate(session.date)}</span>
+                        <span
+                          className={
+                            session.status === "absent"
+                              ? "font-bold text-danger"
+                              : session.status === "late"
+                                ? "font-bold text-warn"
+                                : "font-bold text-success"
+                          }
+                        >
+                          {session.status === "present"
+                            ? "حاضر"
+                            : session.status === "absent"
+                              ? "غايب"
+                              : session.status === "late"
+                                ? "متأخر"
+                                : "بإذن"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
             </Card>
           ))}
         </div>
