@@ -64,6 +64,10 @@ export default function FinancePage() {
   const [monthCharged, setMonthCharged] = useState(0);
   const [monthPaid, setMonthPaid] = useState(0);
   const autoRan = useRef<Set<string>>(new Set());
+  const [lateJoins, setLateJoins] = useState<
+    { charge_id: string; student_name: string; group_name: string; amount: number; joined_at: string }[]
+  >([]);
+  const [lateEdit, setLateEdit] = useState<{ id: string; amount: string } | null>(null);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -89,6 +93,15 @@ export default function FinancePage() {
     const monthStart = new Date(year, month, 1).toISOString().slice(0, 10);
     const monthEnd = new Date(year, month + 1, 1).toISOString().slice(0, 10);
     const period = `${year}-${String(month + 1).padStart(2, "0")}`;
+    supabase
+      .rpc("late_join_charges", { p_school_id: school.schoolId, p_period: period })
+      .then(({ data }) => {
+        setLateJoins(
+          ((data ?? []) as { charge_id: string; student_name: string; group_name: string; amount: number | string; joined_at: string }[]).map(
+            (row) => ({ ...row, amount: Number(row.amount ?? 0) }),
+          ),
+        );
+      });
     Promise.all([
       listBalances(supabase, school.schoolId),
       supabase
@@ -580,20 +593,72 @@ export default function FinancePage() {
           <div className="text-[11px] font-bold text-muted">مستحقات {MONTHS[month]}</div>
           <div className="mt-1 flex items-center justify-between text-[11px]">
             <span className="text-fg">
-              متوقع <span className="font-extrabold">{egp(monthCharged)}</span>
+              مفوتر الشهر <span className="font-extrabold">{egp(monthCharged)}</span>
             </span>
             <span className="text-success">
               اتحصل <span className="font-extrabold">{egp(monthPaid)}</span>
             </span>
-            <span className="text-muted">
-              لسه <span className="font-extrabold">{egp(Math.max(monthCharged - monthPaid, 0))}</span>
-            </span>
           </div>
         </div>
+        {lateJoins.length > 0 ? (
+          <div className="mt-3 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2">
+            <div className="text-[11px] font-bold text-warn">
+              {studentsCount(lateJoins.length)} اشتركوا بعد أول {MONTHS[month]} ومستحق عليهم شهر كامل
+            </div>
+            <ul className="mt-1 space-y-1">
+              {lateJoins.map((row) => (
+                <li key={row.charge_id} className="flex items-center justify-between gap-2 text-[11px] text-fg">
+                  <span className="min-w-0 truncate">
+                    {row.student_name} · {row.group_name} · من {formatArabicDate(row.joined_at)}
+                  </span>
+                  {lateEdit && lateEdit.id === row.charge_id ? (
+                    <span className="flex shrink-0 items-center gap-1">
+                      <input
+                        className={`${inputClass} w-16 px-1 py-0.5 text-[11px]`}
+                        dir="ltr"
+                        value={lateEdit.amount}
+                        onChange={(event) => setLateEdit({ id: row.charge_id, amount: toLatinDigits(event.target.value) })}
+                      />
+                      <button
+                        type="button"
+                        className="font-bold text-accent"
+                        onClick={async () => {
+                          const supabase = getSupabase();
+                          if (!supabase) return;
+                          const { error: rpcError } = await supabase.rpc("adjust_charge", {
+                            p_charge_id: row.charge_id,
+                            p_amount: Number(lateEdit.amount) || 0,
+                          });
+                          if (rpcError) {
+                            setError(arabicError(rpcError.message));
+                            return;
+                          }
+                          setLateEdit(null);
+                          setMessage("اتظبط مبلغ المستحق.");
+                          setReloadKey((value) => value + 1);
+                        }}
+                      >
+                        احفظ
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="shrink-0 font-bold text-accent"
+                      onClick={() => setLateEdit({ id: row.charge_id, amount: String(row.amount) })}
+                    >
+                      {egp(row.amount)} · عدّل
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <div className="mt-4 grid grid-cols-3 divide-x divide-line/60 text-center">
           <div>
             <div className="text-sm font-extrabold text-danger">{egp(totals.due)}</div>
-            <div className="text-[10px] text-muted">الباقي من مستحقات {MONTHS[month]}</div>
+            <div className="text-[10px] text-muted">الباقي للتحصيل</div>
           </div>
           <div>
             <div className="text-sm font-extrabold text-fg">{egp(totals.charged)}</div>

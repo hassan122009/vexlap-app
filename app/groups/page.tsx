@@ -22,6 +22,9 @@ export default function GroupsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const [feePreview, setFeePreview] = useState<
+    { groupId: string; name: string; price: number; plan: PaymentPlan; students: number; planChanges: number; samePlan: number } | null
+  >(null);
   const [search, setSearch] = useState("");
   const [onlineOnly, setOnlineOnly] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -330,23 +333,75 @@ export default function GroupsPage() {
                       if (!supabase || !school.schoolId) return;
                       setBusy(true);
                       setFlash(null);
-                      const { data, error: rpcError } = await supabase.rpc("apply_class_fee", { p_class_id: group.group_id });
+                      const { data, error: readError } = await supabase
+                        .from("enrolments")
+                        .select("payment_plan")
+                        .eq("group_id", group.group_id)
+                        .eq("school_id", school.schoolId)
+                        .eq("active", true);
                       setBusy(false);
-                      if (rpcError) {
-                        setError(arabicError(rpcError.message));
+                      if (readError) {
+                        setError(arabicError(readError.message));
                         return;
                       }
-                      const n = Number(data ?? 0);
-                      setFlash(
-                        n === 0
-                          ? `مفيش طلبة في ${group.group_name} عشان السعر يتطبق عليهم.`
-                          : `اتظبط سعر ${studentsCount(n)} على ${egp(group.price)} في ${group.group_name}.`,
-                      );
-                      await reload();
+                      const plans = ((data ?? []) as { payment_plan: string }[]).map((row) => row.payment_plan);
+                      setFeePreview({
+                        groupId: group.group_id,
+                        name: group.group_name,
+                        price: group.price,
+                        plan: group.payment_plan,
+                        students: plans.length,
+                        planChanges: plans.filter((plan) => plan !== group.payment_plan).length,
+                        samePlan: plans.filter((plan) => plan === group.payment_plan).length,
+                      });
                     }}
                   >
                     طبّق السعر على الطلبة
                   </button>
+                  {feePreview && feePreview.groupId === group.group_id ? (
+                    <div className="mt-2 rounded-xl border border-warn/40 bg-warn/10 p-2 text-[11px] text-fg">
+                      <div className="font-bold">
+                        {studentsCount(feePreview.students)} · {egp(feePreview.price)} {feePreview.plan === "per_session" || feePreview.plan === "postpaid" ? "للحصة" : feePreview.plan === "prepaid" ? "للباكدج" : "للشهر"}
+                      </div>
+                      {feePreview.planChanges > 0 ? (
+                        <div className="mt-1 text-warn">
+                          {studentsCount(feePreview.planChanges)} خطتهم هتتغير لـ {PLAN_LABELS[feePreview.plan]}
+                        </div>
+                      ) : null}
+                      {feePreview.students === 0 ? <div className="mt-1 text-muted">مفيش طلبة في الفصل.</div> : null}
+                      <div className="mt-2 flex gap-2">
+                        <button
+                          type="button"
+                          className="rounded-lg bg-accent px-2 py-1 font-bold text-white"
+                          disabled={busy || feePreview.students === 0}
+                          onClick={async () => {
+                            const supabase = getSupabase();
+                            if (!supabase) return;
+                            setBusy(true);
+                            const { data, error: rpcError } = await supabase.rpc("apply_class_fee", { p_class_id: feePreview.groupId });
+                            setBusy(false);
+                            setFeePreview(null);
+                            if (rpcError) {
+                              setError(arabicError(rpcError.message));
+                              return;
+                            }
+                            const n = Number(data ?? 0);
+                            setFlash(
+                              n === 0
+                                ? `مفيش طلبة في ${feePreview.name} عشان السعر يتطبق عليهم.`
+                                : `اتظبط سعر ${studentsCount(n)} على ${egp(feePreview.price)} في ${feePreview.name}.`,
+                            );
+                            await reload();
+                          }}
+                        >
+                          أيوه، طبّق
+                        </button>
+                        <button type="button" className="rounded-lg border border-line px-2 py-1 font-bold text-muted" onClick={() => setFeePreview(null)}>
+                          إلغاء
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
                   <button
                     type="button"
                     className={`rounded-lg border px-2 py-1 text-[10px] font-bold ${group.active ? "border-line text-muted" : "border-success/50 text-success"}`}
