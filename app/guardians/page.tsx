@@ -11,7 +11,6 @@ interface LinkRow {
   id: string;
   relation: string;
   guardian_name: string;
-  guardian_email: string;
   student_name: string;
   group_name: string | null;
 }
@@ -36,7 +35,7 @@ export default function GuardiansPage() {
     setLoading(true);
     const { data, error: readError } = await supabase
       .from("guardian_links")
-      .select("id, relation, profiles(full_name, email), students(full_name, classes(name))")
+      .select("id, relation, profiles(full_name), students(full_name, classes(name))")
       .eq("school_id", school.schoolId)
       .order("created_at", { ascending: false });
 
@@ -48,7 +47,7 @@ export default function GuardiansPage() {
 
     const mapped = ((data ?? []) as Record<string, unknown>[]).map((row) => {
       const profile = (Array.isArray(row.profiles) ? row.profiles[0] : row.profiles) as
-        | { full_name?: string; email?: string }
+        | { full_name?: string }
         | null;
       const student = (Array.isArray(row.students) ? row.students[0] : row.students) as
         | { full_name?: string; classes?: { name?: string } | { name?: string }[] | null }
@@ -58,7 +57,6 @@ export default function GuardiansPage() {
         id: String(row.id),
         relation: String(row.relation ?? "guardian"),
         guardian_name: profile?.full_name ?? "بدون اسم",
-        guardian_email: profile?.email ?? "—",
         student_name: student?.full_name ?? "—",
         group_name: group?.name ?? null,
       };
@@ -126,9 +124,6 @@ export default function GuardiansPage() {
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-bold text-fg">{row.guardian_name}</div>
-                  <div className="truncate text-[11px] text-muted" dir="ltr">
-                    {row.guardian_email}
-                  </div>
                   <div className="mt-1 text-[11px] text-muted">
                     {RELATIONS[row.relation] ?? row.relation} · {row.student_name}
                     {row.group_name ? ` · ${row.group_name}` : ""}
