@@ -585,8 +585,8 @@ export default function FinancePage() {
             <span className="text-success">
               اتحصل <span className="font-extrabold">{egp(monthPaid)}</span>
             </span>
-            <span className={monthCharged - monthPaid > 0 ? "text-danger" : "text-success"}>
-              الباقي <span className="font-extrabold">{egp(Math.max(monthCharged - monthPaid, 0))}</span>
+            <span className="text-muted">
+              لسه <span className="font-extrabold">{egp(Math.max(monthCharged - monthPaid, 0))}</span>
             </span>
           </div>
         </div>
