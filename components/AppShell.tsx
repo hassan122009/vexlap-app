@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -23,12 +23,29 @@ export default function AppShell({
   role?: string | null;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
 
   async function signOut() {
+    // End the session on the server, then clear whatever the client kept, so a
+    // reload cannot bring the session back. A full page load (not a client
+    // route change) guarantees every screen re-reads the cleared state.
     const supabase = getSupabase();
-    if (supabase) await supabase.auth.signOut();
-    router.push("/login");
+    try {
+      if (supabase) await supabase.auth.signOut();
+    } catch {
+      // network failure: still clear the client side below
+    }
+    try {
+      Object.keys(window.localStorage)
+        .filter((key) => key.startsWith("sb-") && key.includes("auth-token"))
+        .forEach((key) => window.localStorage.removeItem(key));
+      Object.keys(window.sessionStorage)
+        .filter((key) => key.startsWith("sb-"))
+        .forEach((key) => window.sessionStorage.removeItem(key));
+    } catch {
+      // storage can be blocked; the reload below still lands on the login page
+    }
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    window.location.replace(`${basePath}/login/`);
   }
 
   return (

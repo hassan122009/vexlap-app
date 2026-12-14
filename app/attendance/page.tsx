@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
+import CardScanner from "@/components/CardScanner";
 import SetupNotice from "@/components/SetupNotice";
 import {
   Card,
@@ -41,6 +42,7 @@ export default function AttendancePage() {
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [cardUid, setCardUid] = useState("");
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   useEffect(() => {
     setDate(todayISO());
@@ -149,10 +151,9 @@ export default function AttendancePage() {
     }
   }
 
-  async function scanCard(event: React.FormEvent) {
-    event.preventDefault();
+  async function applyCardCode(rawUid: string) {
     const supabase = getSupabase();
-    const uid = cardUid.trim();
+    const uid = rawUid.trim();
     if (!supabase || !school.schoolId || !uid) return;
     setCardUid("");
     const { data, error: cardError } = await supabase
@@ -181,6 +182,11 @@ export default function AttendancePage() {
         (err: Error) => setError(err.message),
       );
     }
+  }
+
+  async function scanCard(event: React.FormEvent) {
+    event.preventDefault();
+    await applyCardCode(cardUid);
   }
 
   const counts = useMemo(() => {
@@ -317,6 +323,9 @@ export default function AttendancePage() {
               <button type="submit" className={ghostButton}>
                 سجّل بالكارت
               </button>
+              <button type="button" className={ghostButton} onClick={() => setCameraOpen((open) => !open)}>
+                {cameraOpen ? "اقفل الكاميرا" : "امسح بالكاميرا"}
+              </button>
               <button type="button" className={ghostButton} onClick={markAllPresent}>
                 الباقي حاضر
               </button>
@@ -325,6 +334,12 @@ export default function AttendancePage() {
               </button>
             </form>
           </Card>
+
+          {cameraOpen ? (
+            <div className="mb-4">
+              <CardScanner onCode={(code) => applyCardCode(code)} onClose={() => setCameraOpen(false)} />
+            </div>
+          ) : null}
 
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
             <table className="w-full text-sm">
