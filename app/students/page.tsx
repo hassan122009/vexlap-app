@@ -63,6 +63,10 @@ export default function StudentsPage() {
   const [dupWarning, setDupWarning] = useState<string | null>(null);
   const [linkedStudents, setLinkedStudents] = useState<Set<string>>(new Set());
   const [invite, setInvite] = useState<{ studentId: string; code: string } | null>(null);
+  const [detail, setDetail] = useState<{ student: Student } | null>(null);
+  const [detailRows, setDetailRows] = useState<
+    { id: string; session_id: string; status: string; marked_at: string; session_date: string | null }[]
+  >([]);
   const dupConfirmed = useRef(false);
 
   const reload = useCallback(async () => {
@@ -214,6 +218,55 @@ export default function StudentsPage() {
     }
     setEditingId(null);
     await reload();
+  }
+
+  async function openDetail(student: Student) {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setDetail({ student });
+    setDetailRows([]);
+    const { data, error: readError } = await supabase
+      .from("attendance_records")
+      .select("id, session_id, status, marked_at, attendance_sessions(session_date)")
+      .eq("student_id", student.id)
+      .order("marked_at", { ascending: false })
+      .limit(30);
+    if (readError) {
+      setError(readError.message);
+      return;
+    }
+    setDetailRows(
+      ((data ?? []) as Record<string, unknown>[]).map((row) => {
+        const session = (Array.isArray(row.attendance_sessions) ? row.attendance_sessions[0] : row.attendance_sessions) as
+          | { session_date?: string }
+          | null;
+        return {
+          id: String(row.id),
+          session_id: String(row.session_id),
+          status: String(row.status),
+          marked_at: String(row.marked_at),
+          session_date: session?.session_date ?? null,
+        };
+      }),
+    );
+  }
+
+  async function setStatus(sessionId: string, studentId: string, status: string) {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setBusy(true);
+    const { error: rpcError } = await supabase.rpc("mark_attendance_bulk", {
+      p_session_id: sessionId,
+      p_records: [{ student_id: studentId, status, method: "manual" }],
+    });
+    setBusy(false);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    setDetailRows((rows) =>
+      rows.map((row) => (row.session_id === sessionId ? { ...row, status } : row)),
+    );
   }
 
   async function makeInvite(student: Student) {
@@ -603,6 +656,13 @@ export default function StudentsPage() {
                     </button>
                     <button
                       type="button"
+                      className="rounded-xl border border-line px-2.5 py-1.5 text-[11px] font-bold text-muted"
+                      onClick={() => openDetail(student)}
+                    >
+                      الحضور
+                    </button>
+                    <button
+                      type="button"
                       className="rounded-xl border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-accent"
                       onClick={() => makeInvite(student)}
                       disabled={busy}
@@ -644,6 +704,42 @@ export default function StudentsPage() {
           </div>
         )}
       </div>
+      {detail ? (
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3">
+          <div className="max-h-[80vh] w-full overflow-y-auto rounded-2xl border border-line bg-surface p-4">
+            <div className="flex items-center justify-between">
+              <div className="text-sm font-bold text-fg">حضور {detail.student.full_name}</div>
+              <button type="button" className="text-xs font-bold text-muted" onClick={() => setDetail(null)}>
+                إغلاق
+              </button>
+            </div>
+            {detailRows.length === 0 ? (
+              <div className="mt-3 text-xs text-muted">مفيش حصص متسجلة للطالب ده.</div>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {detailRows.map((row) => (
+                  <li key={row.id} className="flex items-center justify-between rounded-xl border border-line bg-surface-2 px-3 py-2">
+                    <div className="text-[11px] text-muted" dir="ltr">
+                      {row.session_date ?? row.marked_at.slice(0, 10)}
+                    </div>
+                    <select
+                      className={`${inputClass} max-w-[9rem] text-xs`}
+                      value={row.status}
+                      disabled={busy}
+                      onChange={(event) => setStatus(row.session_id, detail.student.id, event.target.value)}
+                    >
+                      <option value="present">حاضر</option>
+                      <option value="absent">غايب</option>
+                      <option value="late">متأخر</option>
+                      <option value="excused">بإذن</option>
+                    </select>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      ) : null}
     </AppShell>
   );
 }
