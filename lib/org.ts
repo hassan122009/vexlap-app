@@ -1,4 +1,4 @@
-/** Arabic-Indic digits, so a count never sits next to a Latin number on the same screen. */
+/** Arabic-Indic digits for dates and code-style labels only; counts use Latin digits so ٥ never reads as 0. */
 export function ar(n: number): string {
   return String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 }
@@ -74,7 +74,7 @@ const SCHOOL: Terms = {
   screen: "الفصول",
   unitName: "اسم الفصل",
   unitDual: "فصلين",
-  count: (n) => (n === 0 ? "مفيش فصول" : n === 1 ? "فصل واحد" : n === 2 ? "فصلين" : `${ar(n)} فصول`),
+  count: (n) => (n === 0 ? "مفيش فصول" : n === 1 ? "فصل واحد" : n === 2 ? "فصلين" : `${n} فصول`),
   countLatin: (n) => (n === 0 ? "مفيش فصول" : n === 1 ? "فصل واحد" : n === 2 ? "فصلين" : `${n} فصول`),
   hasStaff: true,
 };
@@ -100,7 +100,7 @@ const CENTRE: Terms = {
   screen: "المجموعات",
   unitName: "اسم المجموعة",
   unitDual: "مجموعتين",
-  count: (n) => (n === 0 ? "مفيش مجموعات" : n === 1 ? "مجموعة واحدة" : n === 2 ? "مجموعتين" : `${ar(n)} مجموعات`),
+  count: (n) => (n === 0 ? "مفيش مجموعات" : n === 1 ? "مجموعة واحدة" : n === 2 ? "مجموعتين" : `${n} مجموعات`),
   countLatin: (n) => (n === 0 ? "مفيش مجموعات" : n === 1 ? "مجموعة واحدة" : n === 2 ? "مجموعتين" : `${n} مجموعات`),
   hasStaff: true,
 };
@@ -126,7 +126,7 @@ const PRIVATE: Terms = {
   screen: "المجموعات",
   unitName: "اسم المجموعة",
   unitDual: "مجموعتين",
-  count: (n) => (n === 0 ? "مفيش مجموعات" : n === 1 ? "مجموعة واحدة" : n === 2 ? "مجموعتين" : `${ar(n)} مجموعات`),
+  count: (n) => (n === 0 ? "مفيش مجموعات" : n === 1 ? "مجموعة واحدة" : n === 2 ? "مجموعتين" : `${n} مجموعات`),
   countLatin: (n) => (n === 0 ? "مفيش مجموعات" : n === 1 ? "مجموعة واحدة" : n === 2 ? "مجموعتين" : `${n} مجموعات`),
   hasStaff: false,
 };
