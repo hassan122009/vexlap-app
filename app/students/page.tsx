@@ -62,7 +62,16 @@ export default function StudentsPage() {
   const [pasteText, setPasteText] = useState("");
   const [importResult, setImportResult] = useState<string | null>(null);
   const [preview, setPreview] = useState<
-    { full_name: string; student_code: string; class_id: string | null; class_name: string | null; guardian_phone: string | null; ok: boolean; reason?: string }[] | null
+    {
+      full_name: string;
+      student_code: string;
+      class_id: string | null;
+      class_name: string | null;
+      guardian_name: string | null;
+      guardian_phone: string | null;
+      ok: boolean;
+      reason?: string;
+    }[] | null
   >(null);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -410,6 +419,7 @@ export default function StudentsPage() {
         student_code: code,
         class_id: classId,
         class_name: row.class_name,
+        guardian_name: row.guardian_name,
         guardian_phone: row.guardian_phone,
         ok: !reason,
         reason,
@@ -464,6 +474,7 @@ export default function StudentsPage() {
       full_name: row.full_name,
       student_code: row.student_code,
       class_id: row.class_id,
+      guardian_name: row.guardian_name,
       guardian_phone: row.guardian_phone,
     }));
     let inserted = 0;
