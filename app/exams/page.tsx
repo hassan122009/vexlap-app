@@ -367,15 +367,15 @@ export default function ExamsPage() {
               <div className="mt-3 grid grid-cols-3 divide-x divide-line/60 rounded-xl border border-line bg-surface-2 py-2 text-center">
                 <div>
                   <div className="text-sm font-extrabold text-fg">{Math.round(summary.average * 10) / 10}</div>
-                  <div className="text-[10px] text-muted">المتوسط</div>
+                  <div className="text-[11px] text-muted">المتوسط</div>
                 </div>
                 <div>
                   <div className="text-sm font-extrabold text-success">{summary.top}</div>
-                  <div className="text-[10px] text-muted">الأعلى</div>
+                  <div className="text-[11px] text-muted">الأعلى</div>
                 </div>
                 <div>
                   <div className="text-sm font-extrabold text-fg">{summary.count}</div>
-                  <div className="text-[10px] text-muted">اتصحح</div>
+                  <div className="text-[11px] text-muted">درجات مسجّلة</div>
                 </div>
               </div>
             ) : null}
