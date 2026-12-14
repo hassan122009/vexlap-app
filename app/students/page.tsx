@@ -17,6 +17,7 @@ import {
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { ar, termsFor } from "@/lib/org";
+import { arabicError } from "@/lib/errors";
 import { formatArabicDate, waNumber } from "@/lib/format";
 import { listClasses, listStudents } from "@/lib/data";
 import { parseStudentsCsv } from "@/lib/csv";
@@ -89,7 +90,7 @@ export default function StudentsPage() {
       );
       setError(null);
     } catch (err) {
-      setError((err as Error).message);
+      setError(arabicError((err as Error).message));
     } finally {
       setLoading(false);
     }

@@ -9,6 +9,7 @@ import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
+import { arabicError } from "@/lib/errors";
 import { PLAN_LABELS, SCHOOL_GRADES, createGroup, egp, listGroups, type GroupSummary, type PaymentPlan } from "@/lib/groups";
 import { academicYearNow, toLatinDigits } from "@/lib/format";
 
@@ -44,7 +45,7 @@ export default function GroupsPage() {
       setGroups(await listGroups(supabase, school.schoolId));
       setError(null);
     } catch (err) {
-      setError((err as Error).message);
+      setError(arabicError((err as Error).message));
     } finally {
       setLoading(false);
     }
@@ -113,7 +114,7 @@ export default function GroupsPage() {
       setFlash(`اتحفظت ${groupName} — تقدر تضيف طلبة عليها من صفحة الطلاب.`);
       setTimeout(() => setFlash(null), 6000);
     } catch (err) {
-      setError((err as Error).message);
+      setError(arabicError((err as Error).message));
     } finally {
       setBusy(false);
     }
