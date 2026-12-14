@@ -299,8 +299,8 @@ export default function AttendancePage() {
 
       {!sessionId ? (
         <EmptyState
-          title="الحصة مفتوحة"
-          hint={`اختار ${t.unitDef} والتاريخ، واضغط «افتح الحصة» عشان تبدأ التسجيل.`}
+          title="مفيش حصة مفتوحة"
+          hint={`اختار ${t.unitDef} والتاريخ من فوق، واضغط «افتح الحصة» عشان تبدأ التسجيل.`}
         />
       ) : loading ? (
         <Spinner />
