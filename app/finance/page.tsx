@@ -9,7 +9,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
 import { egp, listBalances, type BalanceRow } from "@/lib/groups";
-import { formatArabicDate } from "@/lib/format";
+import { formatArabicDate, toLatinDigits } from "@/lib/format";
 
 const MONTHS = [
   "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
@@ -584,7 +584,7 @@ export default function FinancePage() {
                   dir="ltr"
                   required
                   value={payAmount}
-                  onChange={(event) => setPayAmount(event.target.value)}
+                  onChange={(event) => setPayAmount(toLatinDigits(event.target.value))}
                 />
               </Field>
               <Field label="طريقة الدفع">

@@ -253,7 +253,7 @@ export default function ExamsPage() {
               dir="ltr"
               inputMode="decimal"
               value={maxScore}
-              onChange={(event) => setMaxScore(event.target.value)}
+              onChange={(event) => setMaxScore(toLatinDigits(event.target.value))}
             />
           </Field>
           <Field label="التاريخ">
@@ -349,7 +349,7 @@ export default function ExamsPage() {
                       inputMode="decimal"
                       placeholder="—"
                       value={scores[student.id] ?? ""}
-                      onChange={(event) => setScores({ ...scores, [student.id]: event.target.value })}
+                      onChange={(event) => setScores({ ...scores, [student.id]: toLatinDigits(event.target.value) })}
                     />
                     <span className="text-[10px] text-muted">/ {openExam.max_score}</span>
                   </li>

@@ -10,7 +10,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
 import { PLAN_LABELS, createGroup, egp, listGroups, type GroupSummary, type PaymentPlan } from "@/lib/groups";
-import { academicYearNow } from "@/lib/format";
+import { academicYearNow, toLatinDigits } from "@/lib/format";
 
 export default function GroupsPage() {
   const school = useSchool();
@@ -199,7 +199,7 @@ export default function GroupsPage() {
               </>
             )}
             <Field label={isSchool ? "سعر الحصة" : "سعر الاشتراك"}>
-              <input className={inputClass} type="number" min="0" value={price} onChange={(event) => setPrice(event.target.value)} dir="ltr" />
+              <input className={inputClass} type="number" min="0" value={price} onChange={(event) => setPrice(toLatinDigits(event.target.value))} dir="ltr" />
             </Field>
             <Field label="نظام الدفع">
               <select className={inputClass} value={plan} onChange={(event) => setPlan(event.target.value as PaymentPlan)}>
