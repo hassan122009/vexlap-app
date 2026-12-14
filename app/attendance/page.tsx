@@ -21,7 +21,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { listClasses, listRecords, listStudents, markBulk, openSession } from "@/lib/data";
 import { termsFor } from "@/lib/org";
-import { STATUS_LABELS, STATUS_ORDER, STATUS_ACTIVE, formatArabicDate, todayISO } from "@/lib/format";
+import { STATUS_LABELS, STATUS_ORDER, STATUS_ACTIVE, formatArabicDate, studentsCount, todayISO } from "@/lib/format";
 import { ar } from "@/lib/org";
 import type { AttendanceStatus, ClassRow, Student } from "@/lib/types";
 
@@ -108,7 +108,7 @@ export default function AttendancePage() {
       });
       setMarks(nextMarks);
       setDirty(false);
-      setFlash(`الحصة مفتوحة. ${ar(existing.length)} طالب متسجل قبل كده.`);
+      setFlash(`الحصة مفتوحة. ${studentsCount(existing.length)} متسجلين قبل كده.`);
     } catch (err) {
       setError((err as Error).message);
     } finally {

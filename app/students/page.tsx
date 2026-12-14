@@ -18,7 +18,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { ar, termsFor } from "@/lib/org";
 import { arabicError } from "@/lib/errors";
-import { formatArabicDate, waNumber } from "@/lib/format";
+import { formatArabicDate, studentsCount, waNumber } from "@/lib/format";
 import { listClasses, listStudents } from "@/lib/data";
 import { parseStudentsCsv } from "@/lib/csv";
 import type { ClassRow, Student } from "@/lib/types";
@@ -417,8 +417,8 @@ export default function StudentsPage() {
     setBusy(false);
     setMessage(
       skipped > 0
-        ? `اتضاف ${ar(inserted)} طالب. ${ar(skipped)} صف اتخطى لأن ${t.unit} بتاعه مش موجود.`
-        : `اتضاف ${ar(inserted)} طالب من الملف.`,
+        ? `اتضاف ${studentsCount(inserted)}. ${skipped} صف اتخطى لأن ${t.unit} بتاعه مش موجود.`
+        : `اتضاف ${studentsCount(inserted)} من الملف.`,
     );
     if (fileInput.current) fileInput.current.value = "";
     await reload();
@@ -442,7 +442,7 @@ export default function StudentsPage() {
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
       <div className="flex items-center justify-between">
-        <SectionTitle hint={`${ar(students.length)} طالب`}>الطلبة</SectionTitle>
+        <SectionTitle hint={studentsCount(students.length)}>الطلبة</SectionTitle>
         <a href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/guardians/"} className="text-xs font-bold text-accent">
           أولياء الأمور
         </a>

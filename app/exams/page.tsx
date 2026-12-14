@@ -9,7 +9,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { ar, termsFor } from "@/lib/org";
 import { arabicError } from "@/lib/errors";
-import { formatArabicDate, toLatinDigits, todayISO } from "@/lib/format";
+import { formatArabicDate, studentsCount, toLatinDigits, todayISO } from "@/lib/format";
 
 interface ExamRow {
   id: string;
@@ -329,7 +329,7 @@ export default function ExamsPage() {
                       <div className="text-sm font-extrabold text-accent">
                         {exam.average === null ? "—" : Math.round(exam.average * 10) / 10}
                       </div>
-                      <div className="text-[10px] text-muted">متوسط · {ar(exam.marks)} طالب</div>
+                      <div className="text-[10px] text-muted">متوسط · {studentsCount(exam.marks)}</div>
                     </div>
                   </div>
                 </button>

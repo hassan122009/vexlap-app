@@ -44,6 +44,19 @@ export function formatArabicDate(iso: string): string {
   return `${AR_DAYS[date.getDay()]} ${d} ${AR_MONTHS[m - 1]} ${y}`;
 }
 
+/** "3 طلاب" style count: Latin digits with the right Arabic plural, so ٥ never reads as 0. */
+export function arabicCount(n: number, one: string, two: string, few: string, many: string): string {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return `${n} ${few}`;
+  return `${n} ${many}`;
+}
+
+/** Student count in Arabic with Latin digits. */
+export function studentsCount(n: number): string {
+  return arabicCount(n, "طالب واحد", "طالبين", "طلاب", "طالب");
+}
+
 export function academicYearNow(): string {
   const now = new Date();
   const y = now.getFullYear();
