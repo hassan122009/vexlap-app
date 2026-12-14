@@ -17,7 +17,7 @@ import {
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
-import { formatArabicDate } from "@/lib/format";
+import { formatArabicDate, waNumber } from "@/lib/format";
 import { listClasses, listStudents } from "@/lib/data";
 import { parseStudentsCsv } from "@/lib/csv";
 import type { ClassRow, Student } from "@/lib/types";
@@ -163,6 +163,7 @@ export default function StudentsPage() {
       guardian_phone: draft.guardian_phone.trim() || null,
     };
 
+    const typedCode = draft.student_code.trim() !== "";
     let insertError: { code?: string; message: string } | null = null;
     for (let attempt = 0; attempt < 6; attempt += 1) {
       const code = attempt === 0 ? baseCode : `${baseCode}-${attempt + 1}`;
@@ -170,10 +171,15 @@ export default function StudentsPage() {
       insertError = error;
       if (!error) break;
       if (error.code !== "23505") break;
+      if (typedCode) break;
     }
     setBusy(false);
     if (insertError) {
-      setError(insertError.message);
+      setError(
+        insertError.code === "23505" && typedCode
+          ? `الكود ${baseCode} مستخدم بالفعل في المدرسة. غيّره، أو سيب خانة الكود فاضية وأنا أولّد واحد.`
+          : insertError.message,
+      );
       return;
     }
     setDupWarning(null);
@@ -215,7 +221,11 @@ export default function StudentsPage() {
       .eq("id", id);
     setBusy(false);
     if (updateError) {
-      setError(updateError.message);
+      setError(
+        updateError.code === "23505"
+          ? `الكود ${editDraft.student_code.trim()} مستخدم بالفعل لطالب تاني في المدرسة.`
+          : updateError.message,
+      );
       return;
     }
     setEditingId(null);
@@ -703,7 +713,7 @@ export default function StudentsPage() {
                       </div>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <a
-                          href={`https://wa.me/${(student.guardian_phone ?? "").replace(/[^0-9]/g, "").replace(/^0/, "2")}?text=${encodeURIComponent(`تقرير ${student.full_name}: ${report.url}`)}`}
+                          href={`https://wa.me/${waNumber(student.guardian_phone)}?text=${encodeURIComponent(`تقرير ${student.full_name}: ${report.url}`)}`}
                           target="_blank"
                           rel="noreferrer"
                           className="rounded-xl bg-accent px-3 py-1.5 text-[11px] font-bold text-white"
@@ -747,7 +757,7 @@ export default function StudentsPage() {
                       </div>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <a
-                          href={`https://wa.me/${(student.guardian_phone ?? "").replace(/[^0-9]/g, "").replace(/^0/, "2")}?text=${encodeURIComponent(
+                          href={`https://wa.me/${waNumber(student.guardian_phone)}?text=${encodeURIComponent(
                             `السلام عليكم، ده كود متابعة ${student.full_name} على فيكس لاب: ${invite.code}
 افتح اللينك وسجّل بالكود: https://hassan122009.github.io/vexlap-app/join/?code=${invite.code}`,
                           )}`}

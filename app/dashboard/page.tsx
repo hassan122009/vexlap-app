@@ -10,7 +10,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
 import { listGroups, listSessionsForDay, type DaySession, type GroupSummary } from "@/lib/groups";
-import { formatArabicDate, todayISO } from "@/lib/format";
+import { formatArabicDate, todayISO, waNumber } from "@/lib/format";
 
 const QUICK = [
   { label: "تسجيل الحضور", icon: "check", href: "/attendance" },
@@ -106,9 +106,9 @@ export default function DashboardPage() {
           <h2 className="mb-3 text-sm font-bold text-fg">غياب متكرر</h2>
           <ul className="space-y-2">
             {flags.map((flag) => {
-              const phone = (flag.guardian_phone ?? "").replace(/[^0-9]/g, "");
+              const phone = waNumber(flag.guardian_phone);
               const wa = phone
-                ? `https://wa.me/${phone.startsWith("0") ? "2" + phone : phone}?text=${encodeURIComponent(
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(
                     `السلام عليكم، ${flag.full_name} غاب ${flag.streak} حصص ورا بعض في ${flag.group_name ?? ""}. حبيت أطمن حضرتك.`,
                   )}`
                 : null;

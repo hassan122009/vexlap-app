@@ -100,3 +100,14 @@ export function toLatinDigits(value: string): string {
     .replace(/\u066b/g, ".")
     .replace(/\u066c/g, "");
 }
+
+/** A phone the way WhatsApp expects it: country code, no leading zero. Egypt (20) by default. */
+export function waNumber(raw: string | null | undefined): string {
+  let digits = (raw ?? "").replace(/[^0-9]/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("20")) return digits;
+  if (digits.startsWith("0")) return "20" + digits.replace(/^0+/, "");
+  if (digits.length === 10 && digits.startsWith("1")) return "20" + digits;
+  return digits;
+}
