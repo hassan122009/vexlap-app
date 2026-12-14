@@ -142,10 +142,15 @@ export default function DashboardPage() {
       <section className="mt-6">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold text-fg">حصص اليوم</h2>
-          <Link href="/schedule" className="flex items-center gap-1 text-xs font-bold text-accent">
-            الكل
-            <Icon name="chevronLeft" className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link href="/settings" className="text-xs font-bold text-muted">
+              الإعدادات
+            </Link>
+            <Link href="/schedule" className="flex items-center gap-1 text-xs font-bold text-accent">
+              الكل
+              <Icon name="chevronLeft" className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
         <p className="mb-3 text-[11px] text-muted">
           {today ? formatArabicDate(today) : ""} · {t.count(groups.length)} · {students} طالب

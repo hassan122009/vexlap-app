@@ -116,6 +116,29 @@ export default function StudentsPage() {
     [classes],
   );
 
+  function exportCsv() {
+    const header = ["الاسم", "الكود", "الفصل", "اسم ولي الأمر", "رقم ولي الأمر"];
+    const lines = [header.join(",")];
+    for (const student of students) {
+      lines.push(
+        [
+          `"${student.full_name.replace(/"/g, '""')}"`,
+          student.student_code,
+          `"${className(student.class_id).replace(/"/g, '""')}"`,
+          `"${(student.guardian_name ?? "").replace(/"/g, '""')}"`,
+          student.guardian_phone ?? "",
+        ].join(","),
+      );
+    }
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "الطلبة.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function addStudent(event: React.FormEvent) {
     event.preventDefault();
     const supabase = getSupabase();
@@ -500,6 +523,16 @@ export default function StudentsPage() {
               </div>
             ) : null}
           </form>
+        </Card>
+
+        <Card>
+          <h3 className="mb-3 text-sm font-bold text-fg">تصدير الطلبة</h3>
+          <p className="text-xs leading-6 text-muted">
+            ملف CSV بنفس أعمدة الاستيراد، يفتح في إكسل بالعربي.
+          </p>
+          <button type="button" className={`${ghostButton} mt-3 w-full`} onClick={exportCsv} disabled={students.length === 0}>
+            نزّل ملف الطلبة
+          </button>
         </Card>
 
         <Card>

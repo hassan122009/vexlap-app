@@ -255,6 +255,31 @@ export default function FinancePage() {
     setReloadKey((value) => value + 1);
   }
 
+  function exportBalances() {
+    const header = ["الاسم", "الكود", "المجموعة", "المطلوب", "المدفوع", "المتبقي", "الحالة"];
+    const lines = [header.join(",")];
+    for (const row of visible) {
+      lines.push(
+        [
+          `"${row.student_name.replace(/"/g, '""')}"`,
+          row.student_code,
+          `"${row.group_name.replace(/"/g, '""')}"`,
+          row.charged,
+          row.paid,
+          row.balance,
+          row.student_active === false ? "موقوف" : "نشط",
+        ].join(","),
+      );
+    }
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `المالية-${MONTHS[month]}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   const METHOD_LABELS: Record<string, string> = {
     cash: "كاش",
     card: "كارت",
@@ -475,6 +500,10 @@ export default function FinancePage() {
       <div className="mt-3">
         <SearchField value={search} onChange={setSearch} placeholder="ابحث عن طالب" />
       </div>
+
+      <button type="button" className={`${ghostButton} mt-2 w-full`} onClick={exportBalances} disabled={visible.length === 0}>
+        نزّل كشف المالية CSV
+      </button>
 
       {error ? (
         <div className="mt-3">
