@@ -87,7 +87,16 @@ export default function SlotEditor() {
       setError(rpcError.message);
       return;
     }
-    setMessage(`اتولدت ${data ?? 0} حصة من مواعيد ${t.unit}.`);
+    const made = (data ?? 0) as number;
+    setMessage(
+      made === 0
+        ? "مفيش حصص جديدة: كل المواعيد متولدة بالفعل."
+        : made === 1
+          ? `اتولدت حصة واحدة من مواعيد ${t.unit}.`
+          : made === 2
+            ? `اتولدت حصتين من مواعيد ${t.unit}.`
+            : `اتولدت ${made} حصص من مواعيد ${t.unit}.`,
+    );
   }
 
   async function removeSlot(id: string) {

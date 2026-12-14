@@ -11,6 +11,17 @@ import { listGroups, listSessionsForDay, type DaySession, type GroupSummary } fr
 import { todayISO } from "@/lib/format";
 import SlotEditor from "@/components/SlotEditor";
 
+const STATUS_LABELS: Record<string, string> = {
+  upcoming: "قادمة",
+  done: "تمت",
+  cancelled: "ملغاة",
+  postponed: "مؤجلة",
+};
+
+function statusLabel(status: string): string {
+  return STATUS_LABELS[status] ?? status;
+}
+
 const AR_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
 function dayStrip(base: string): { iso: string; day: string; date: number }[] {
@@ -220,7 +231,7 @@ export default function SchedulePage() {
                       {formatTime(session.starts_at)}
                     </span>
                     <div className="min-w-0 flex-1 truncate text-sm font-bold text-fg">{session.group_name}</div>
-                    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-muted">{session.status}</span>
+                    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-muted">{statusLabel(session.status)}</span>
                   </li>
                 ))}
               </ul>
