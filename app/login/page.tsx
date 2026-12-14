@@ -28,7 +28,14 @@ export default function LoginPage() {
       setError(signInError.message);
       return;
     }
-    router.push("/dashboard");
+    // a guardian has no org: send them to their child's page instead of an empty dashboard
+    const { data: membership } = await supabase
+      .from("memberships")
+      .select("school_id")
+      .eq("user_id", (await supabase.auth.getUser()).data.user?.id ?? "")
+      .limit(1)
+      .maybeSingle();
+    router.push(membership ? "/dashboard" : "/child");
   }
 
   return (
