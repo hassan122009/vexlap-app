@@ -8,7 +8,7 @@ import { Card, EmptyState, Field, Notice, Spinner, ghostButton, inputClass, prim
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
-import { formatArabicDate, todayISO } from "@/lib/format";
+import { formatArabicDate, toLatinDigits, todayISO } from "@/lib/format";
 
 interface ExamRow {
   id: string;
@@ -146,24 +146,47 @@ export default function ExamsPage() {
   async function saveMarks() {
     const supabase = getSupabase();
     if (!supabase || !openExam) return;
-    const payload = students
-      .filter((student) => scores[student.id] !== undefined && scores[student.id] !== "")
-      .map((student) => ({
-        exam_id: openExam.id,
-        student_id: student.id,
-        score: Number(scores[student.id]),
-      }));
+    const max = Number(openExam.max_score) || 100;
+    const payload: { exam_id: string; student_id: string; score: number }[] = [];
+    for (const student of students) {
+      const raw = scores[student.id];
+      if (raw === undefined) continue;
+      const trimmed = toLatinDigits(String(raw)).trim();
+      if (trimmed === "") continue;
+      const value = Number(trimmed);
+      if (!Number.isFinite(value)) {
+        setError(`الدرجة اللي كتبتها لـ${student.full_name} مش رقم.`);
+        return;
+      }
+      if (value < 0 || value > max) {
+        setError(`درجة ${student.full_name} لازم تكون بين 0 و ${max}.`);
+        return;
+      }
+      payload.push({ exam_id: openExam.id, student_id: student.id, score: value });
+    }
     if (payload.length === 0) {
-      setError("مفيش درجات اتحفظت.");
+      setError("اكتب درجة طالب واحد على الأقل.");
       return;
     }
     setBusy(true);
     const { error: upsertError } = await supabase
       .from("exam_marks")
       .upsert(payload, { onConflict: "exam_id,student_id" });
-    setBusy(false);
     if (upsertError) {
+      setBusy(false);
       setError(upsertError.message);
+      return;
+    }
+    // A saved sheet has to show its marks when it is opened again.
+    const { data: check } = await supabase
+      .from("exam_marks")
+      .select("student_id")
+      .eq("exam_id", openExam.id);
+    const saved = new Set((check ?? []).map((row) => (row as { student_id: string }).student_id));
+    const missing = payload.filter((row) => !saved.has(row.student_id));
+    setBusy(false);
+    if (missing.length > 0) {
+      setError("الدرجات ما اتحفظتش. جرّب تاني.");
       return;
     }
     setOpenExam(null);

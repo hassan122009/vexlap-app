@@ -91,3 +91,12 @@ export function joinTime(hour: number, minute: number, meridiem: "ص" | "م"): s
   if (meridiem === "م") hours += 12;
   return `${hours.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
 }
+
+/** Arabic-Indic and Persian digits typed on an Arabic keyboard -> Latin digits. */
+export function toLatinDigits(value: string): string {
+  return value
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/\u066b/g, ".")
+    .replace(/\u066c/g, "");
+}
