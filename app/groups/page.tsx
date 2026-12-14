@@ -257,10 +257,13 @@ export default function GroupsPage() {
         ) : (
           <ul className="space-y-3">
             {visible.map((group) => (
-              <li key={group.group_id}>
+              <li
+                key={group.group_id}
+                className={`overflow-hidden rounded-[22px] border border-line/60 bg-surface ${group.active ? "" : "opacity-70"}`}
+              >
                 <Link
                   href={`/attendance?class=${group.group_id}`}
-                  className={`block overflow-hidden rounded-[22px] border border-line/60 bg-surface transition hover:brightness-110 ${group.active ? "" : "opacity-60"}`}
+                  className="block transition hover:brightness-110"
                 >
                   <div className="flex items-center gap-3 px-4 pt-4">
                     <div className="min-w-0 flex-1">
@@ -302,7 +305,10 @@ export default function GroupsPage() {
                     </div>
                   </div>
                 </Link>
-                <div className="mt-1 flex justify-end">
+                <div className="flex items-center justify-between gap-2 border-t border-line/60 px-4 py-2">
+                  <span className="text-[10px] text-muted">
+                    {group.active ? "بتستقبل طلبة وحضور" : "موقوفة — مش هتظهر في الحضور"}
+                  </span>
                   <button
                     type="button"
                     className={`rounded-lg border px-2 py-1 text-[10px] font-bold ${group.active ? "border-line text-muted" : "border-success/50 text-success"}`}
@@ -318,14 +324,6 @@ export default function GroupsPage() {
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={() => setFormOpen((open) => !open)}
-        aria-label={t.addUnit}
-        className="fixed bottom-28 z-20 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-white shadow-[0_16px_30px_-12px_rgba(74,125,255,0.9)] end-5"
-      >
-        <Icon name="userPlus" className="h-6 w-6" strokeWidth={1.9} />
-      </button>
     </AppShell>
   );
 }

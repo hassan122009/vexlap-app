@@ -722,13 +722,22 @@ export default function StudentsPage() {
                     <div className="truncate text-[11px] text-muted">
                       {className(student.class_id)} · <span dir="ltr">{student.student_code}</span>
                     </div>
-                    {student.guardian_phone ? (
-                      <div className="text-[11px] text-muted" dir="ltr">
-                        {student.guardian_phone}
+                    {student.guardian_name || student.guardian_phone ? (
+                      <div className="truncate text-[11px] text-muted">
+                        ولي الأمر: {student.guardian_name ?? "من غير اسم"}
+                        {student.guardian_phone ? (
+                          <span dir="ltr"> · {student.guardian_phone}</span>
+                        ) : null}
                       </div>
-                    ) : null}
+                    ) : (
+                      <div className="text-[11px] text-muted">مفيش بيانات ولي أمر</div>
+                    )}
                     <div className={`text-[10px] font-bold ${linkedStudents.has(student.id) ? "text-success" : "text-muted/70"}`}>
-                      {linkedStudents.has(student.id) ? "ولي أمر مربوط" : "مفيش ولي أمر مربوط"}
+                      {linkedStudents.has(student.id)
+                        ? "حساب ولي الأمر مربوط بالتطبيق"
+                        : student.guardian_phone
+                          ? "ولي الأمر مش مربوط بحساب — ابعتله كود أو رقم سري"
+                          : "ضيف رقم ولي الأمر عشان تقدر تبعته تقرير"}
                     </div>
                   </div>
                   <div className="flex shrink-0 flex-col gap-1">
