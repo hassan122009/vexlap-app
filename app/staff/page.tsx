@@ -249,7 +249,7 @@ export default function StaffPage() {
               const isOwner = row.role === "owner";
               return (
                 <li key={row.user_id} className="rounded-2xl border border-line bg-surface px-3 py-3">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-bold text-fg">{row.full_name}</div>
                       <div className="truncate text-[11px] text-muted" dir="ltr">
@@ -257,7 +257,7 @@ export default function StaffPage() {
                       </div>
                     </div>
                     <select
-                      className={`${inputClass} w-28 shrink-0 text-xs`}
+                      className={`${inputClass} text-xs sm:w-28 sm:shrink-0`}
                       value={row.role}
                       disabled={busy || isOwner}
                       onChange={(event) => saveRow(row, event.target.value, row.permissions ?? {})}
