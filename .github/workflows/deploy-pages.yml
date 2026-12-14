@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: pages
@@ -35,6 +36,32 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: /vexlap-app
           STATIC_EXPORT: "1"
         run: npm run build
+      - name: Ask GitHub to enable Pages on gh-pages
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          {
+            echo "== POST /pages (create)"
+            curl -sS -o /tmp/post.json -w 'status=%{http_code}\n' -X POST \
+              -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages" \
+              -d '{"source":{"branch":"gh-pages","path":"/"}}'
+            cat /tmp/post.json
+            echo
+            echo "== PUT /pages (update source)"
+            curl -sS -o /tmp/put.json -w 'status=%{http_code}\n' -X PUT \
+              -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages" \
+              -d '{"source":{"branch":"gh-pages","path":"/"}}'
+            cat /tmp/put.json
+            echo
+          } > out/pages-api.txt 2>&1
+          cat out/pages-api.txt
+
       - name: Publish to the gh-pages branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
