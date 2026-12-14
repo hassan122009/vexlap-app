@@ -210,6 +210,22 @@ export default function StudentsPage() {
     await reload();
   }
 
+  async function toggleActive(student: Student) {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setBusy(true);
+    const { error: updateError } = await supabase
+      .from("students")
+      .update({ active: !student.active })
+      .eq("id", student.id);
+    setBusy(false);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    await reload();
+  }
+
   async function importCsv(file: File) {
     const supabase = getSupabase();
     if (!supabase || !school.schoolId) return;
@@ -519,7 +535,9 @@ export default function StudentsPage() {
               return (
                 <div
                   key={student.id}
-                  className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-3"
+                  className={`flex items-center gap-3 rounded-2xl border px-3 py-3 ${
+                    student.active ? "border-line bg-surface" : "border-line/40 bg-surface/50 opacity-70"
+                  }`}
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-2/25 text-sm font-extrabold text-fg">
                     {student.full_name.trim().charAt(0)}
@@ -535,13 +553,25 @@ export default function StudentsPage() {
                       </div>
                     ) : null}
                   </div>
-                  <button
-                    type="button"
-                    className="shrink-0 rounded-xl border border-line px-2.5 py-1.5 text-[11px] font-bold text-muted"
-                    onClick={() => startEdit(student)}
-                  >
-                    تعديل
-                  </button>
+                  <div className="flex shrink-0 flex-col gap-1">
+                    <button
+                      type="button"
+                      className="rounded-xl border border-line px-2.5 py-1.5 text-[11px] font-bold text-muted"
+                      onClick={() => startEdit(student)}
+                    >
+                      تعديل
+                    </button>
+                    <button
+                      type="button"
+                      className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-bold ${
+                        student.active ? "border-line text-muted" : "border-success/50 text-success"
+                      }`}
+                      onClick={() => toggleActive(student)}
+                      disabled={busy}
+                    >
+                      {student.active ? "إيقاف" : "تفعيل"}
+                    </button>
+                  </div>
                 </div>
               );
             })}

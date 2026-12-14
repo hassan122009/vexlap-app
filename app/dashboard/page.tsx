@@ -37,6 +37,9 @@ export default function DashboardPage() {
   const [groups, setGroups] = useState<GroupSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [flags, setFlags] = useState<
+    { student_id: string; full_name: string; guardian_phone: string | null; group_name: string | null; streak: number }[]
+  >([]);
 
   useEffect(() => {
     setToday(todayISO());
@@ -46,10 +49,15 @@ export default function DashboardPage() {
     const supabase = getSupabase();
     if (!supabase || !school.schoolId || !today) return;
     setLoading(true);
-    Promise.all([listSessionsForDay(supabase, school.schoolId, today), listGroups(supabase, school.schoolId)])
-      .then(([sessionRows, groupRows]) => {
+    Promise.all([
+      listSessionsForDay(supabase, school.schoolId, today),
+      listGroups(supabase, school.schoolId),
+      supabase.rpc("absence_flags", { p_school_id: school.schoolId, p_threshold: 3 }),
+    ])
+      .then(([sessionRows, groupRows, flagRows]) => {
         setSessions(sessionRows);
         setGroups(groupRows);
+        setFlags((flagRows.data ?? []) as typeof flags);
         setError(null);
       })
       .catch((err: Error) => setError(err.message))
@@ -92,6 +100,44 @@ export default function DashboardPage() {
           ))}
         </div>
       </section>
+
+      {flags.length > 0 ? (
+        <section className="mt-6">
+          <h2 className="mb-3 text-sm font-bold text-fg">غياب متكرر</h2>
+          <ul className="space-y-2">
+            {flags.map((flag) => {
+              const phone = (flag.guardian_phone ?? "").replace(/[^0-9]/g, "");
+              const wa = phone
+                ? `https://wa.me/${phone.startsWith("0") ? "2" + phone : phone}?text=${encodeURIComponent(
+                    `السلام عليكم، ${flag.full_name} غاب ${flag.streak} حصص ورا بعض في ${flag.group_name ?? ""}. حبيت أطمن حضرتك.`,
+                  )}`
+                : null;
+              return (
+                <li key={flag.student_id} className="flex items-center gap-3 rounded-[20px] border border-warn/40 bg-warn/10 px-3 py-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-bold text-fg">{flag.full_name}</div>
+                    <div className="text-[11px] text-muted">
+                      غايب {flag.streak} حصص ورا بعض · {flag.group_name ?? "—"}
+                    </div>
+                  </div>
+                  {wa ? (
+                    <a
+                      href={wa}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-xl bg-warn/20 px-3 py-1.5 text-[11px] font-bold text-warn"
+                    >
+                      واتساب
+                    </a>
+                  ) : (
+                    <span className="text-[11px] text-muted">مفيش رقم</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="mt-6">
         <div className="mb-3 flex items-center justify-between">

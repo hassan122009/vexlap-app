@@ -116,10 +116,10 @@ export default function FinancePage() {
         </button>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="mt-3">
         <button
           type="button"
-          className={ghostButton}
+          className={`${ghostButton} w-full`}
           disabled={busy}
           onClick={async () => {
             const supabase = getSupabase();
@@ -167,20 +167,20 @@ export default function FinancePage() {
       ) : null}
 
       <div className="mt-3 rounded-[22px] border border-line/70 bg-gradient-to-br from-surface-2 to-surface p-4">
-        <div className="text-[11px] text-muted">تم التحصيل</div>
+        <div className="text-[11px] text-muted">تم التحصيل (إجمالي)</div>
         <div className="mt-1 text-2xl font-extrabold text-success">{egp(totals.paid)}</div>
         <div className="mt-4 grid grid-cols-3 divide-x divide-line/60 text-center">
           <div>
             <div className="text-sm font-extrabold text-danger">{egp(totals.due)}</div>
-            <div className="text-[10px] text-muted">المتبقي</div>
+            <div className="text-[10px] text-muted">المتبقي (إجمالي)</div>
           </div>
           <div>
             <div className="text-sm font-extrabold text-fg">{egp(totals.charged)}</div>
-            <div className="text-[10px] text-muted">المطلوب</div>
+            <div className="text-[10px] text-muted">إجمالي المطلوب</div>
           </div>
           <div>
             <div className="text-sm font-extrabold text-warn">{egp(expenses)}</div>
-            <div className="text-[10px] text-muted">المصاريف</div>
+            <div className="text-[10px] text-muted">مصاريف {MONTHS[month]}</div>
           </div>
         </div>
       </div>
