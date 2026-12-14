@@ -36,7 +36,7 @@ export default function FinancePage() {
   const [payNote, setPayNote] = useState("");
   const [historyFor, setHistoryFor] = useState<BalanceRow | null>(null);
   const [history, setHistory] = useState<
-    { id: string; receipt_no: string | null; amount: number; method: string; paid_at: string }[]
+    { id: string; receipt_no: string | null; amount: number; method: string; paid_at: string; cancelled: boolean }[]
   >([]);
   const [ledgerFor, setLedgerFor] = useState<BalanceRow | null>(null);
   const [ledger, setLedger] = useState<
@@ -95,6 +95,32 @@ export default function FinancePage() {
       return true;
     });
   }, [rows, chip, search]);
+
+  async function cancelPayment(item: { id: string; receipt_no: string | null; amount: number }) {
+    const supabase = getSupabase();
+    if (!supabase || !historyFor) return;
+    const before = historyFor.balance;
+    const after = before + item.amount;
+    const ok = window.confirm(
+      `هتلغي الدفعة #${item.receipt_no ?? "—"} بمبلغ ${egp(item.amount)}؟\nالرصيد هيتغير من ${egp(before)} لـ ${egp(after)}.`,
+    );
+    if (!ok) return;
+    setBusy(true);
+    setError(null);
+    const { data, error: rpcError } = await supabase.rpc("cancel_payment", {
+      p_payment_id: item.id,
+      p_reason: "إلغاء من شاشة المالية",
+    });
+    setBusy(false);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    const row = ((data ?? []) as { balance_after?: number }[])[0];
+    setMessage(`اتلغت الدفعة. الرصيد بقى ${egp(Number(row?.balance_after ?? after))}.`);
+    setHistoryFor(null);
+    setReloadKey((value) => value + 1);
+  }
 
   async function openLedger(row: BalanceRow) {
     const supabase = getSupabase();
@@ -160,7 +186,7 @@ export default function FinancePage() {
     setHistory([]);
     const { data, error: readError } = await supabase
       .from("payments")
-      .select("id, receipt_no, amount, method, paid_at")
+      .select("id, receipt_no, amount, method, paid_at, cancelled_at")
       .eq("enrolment_id", row.enrolment_id)
       .order("paid_at", { ascending: false });
     if (readError) {
@@ -168,13 +194,14 @@ export default function FinancePage() {
       return;
     }
     setHistory(
-      ((data ?? []) as { id: string; receipt_no: string | null; amount: number | string; method: string; paid_at: string }[]).map(
+      ((data ?? []) as { id: string; receipt_no: string | null; amount: number | string; method: string; paid_at: string; cancelled_at: string | null }[]).map(
         (item) => ({
           id: item.id,
           receipt_no: item.receipt_no,
           amount: Number(item.amount ?? 0),
           method: item.method,
           paid_at: item.paid_at,
+          cancelled: item.cancelled_at !== null,
         }),
       ),
     );
@@ -541,15 +568,17 @@ export default function FinancePage() {
             ) : (
               <ul className="mt-3 space-y-2">
                 {history.map((item) => (
-                  <li key={item.id} className="flex items-center justify-between rounded-xl border border-line bg-surface-2 px-3 py-2">
+                  <li key={item.id} className={`flex items-center justify-between rounded-xl border px-3 py-2 ${item.cancelled ? "border-danger/40 bg-danger/5" : "border-line bg-surface-2"}`}>
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-fg" dir="ltr">
+                      <div className={`text-xs font-bold ${item.cancelled ? "text-muted line-through" : "text-fg"}`} dir="ltr">
                         #{item.receipt_no ?? "—"} · {item.amount} ج.م
                       </div>
+                      {item.cancelled ? <div className="text-[10px] font-bold text-danger">ملغي</div> : null}
                       <div className="text-[10px] text-muted">
                         {formatArabicDate(item.paid_at.slice(0, 10))} · {METHOD_LABELS[item.method] ?? item.method}
                       </div>
                     </div>
+                    <div className="flex items-center gap-1">
                     <button
                       type="button"
                       className="rounded-lg border border-accent/40 px-2 py-1 text-[10px] font-bold text-accent"
@@ -567,6 +596,17 @@ export default function FinancePage() {
                     >
                       الإيصال
                     </button>
+                    {!item.cancelled ? (
+                      <button
+                        type="button"
+                        className="rounded-lg border border-danger/40 px-2 py-1 text-[10px] font-bold text-danger"
+                        disabled={busy}
+                        onClick={() => cancelPayment(item)}
+                      >
+                        إلغاء
+                      </button>
+                    ) : null}
+                    </div>
                   </li>
                 ))}
               </ul>
