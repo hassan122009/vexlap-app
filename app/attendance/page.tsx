@@ -231,6 +231,12 @@ export default function AttendancePage() {
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
       <SectionTitle hint={date ? formatArabicDate(date) : ""}>الحصة</SectionTitle>
+      <a
+        href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/register/"}
+        className="mb-3 inline-block text-xs font-bold text-accent"
+      >
+        سجل الحضور الشهري
+      </a>
 
       <Card className="mb-4">
         <div className="grid gap-3 sm:grid-cols-4">
