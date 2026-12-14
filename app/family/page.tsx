@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Card, Field, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { egp } from "@/lib/groups";
-import { formatArabicDate, toLatinDigits } from "@/lib/format";
+import { formatArabicDate, monthName, toLatinDigits, waNumber } from "@/lib/format";
 
 interface Child {
   student_id: string;
@@ -20,8 +20,9 @@ interface ChildData {
   group: string | null;
   school: string;
   attendance: { present: number; absent: number; excused: number; sessions: { date: string; status: string }[] };
+  school_phone?: string | null;
   exams: { title: string; score: number; max: number; date: string }[];
-  money: { charged: number; paid: number };
+  money: { charged: number; paid: number; months?: { period: string; charged: number; paid: number }[] };
 }
 
 const STATUS: Record<string, string> = { present: "حاضر", absent: "غايب", late: "متأخر", excused: "بإذن" };
@@ -268,15 +269,45 @@ export default function FamilyPage() {
                 <div className="text-[10px] text-muted">{remaining > 0 ? "الباقي" : "رصيد دائن"}</div>
               </div>
             </div>
+            {(data.money.months ?? []).length > 0 ? (
+              <ul className="mt-3 space-y-1 border-t border-line/60 pt-2">
+                {(data.money.months ?? []).slice(0, 12).map((month) => {
+                  const left = month.charged - month.paid;
+                  return (
+                    <li key={month.period} className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="font-bold text-fg">{monthName(month.period)}</span>
+                      <span className="text-muted">
+                        {egp(month.charged)} مطلوب · {egp(month.paid)} مدفوع
+                      </span>
+                      <span className={left > 0 ? "font-bold text-danger" : "font-bold text-success"}>
+                        {left > 0 ? `${egp(left)} الباقي` : left < 0 ? `${egp(Math.abs(left))} زيادة` : "خلص"}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+            {waNumber(data.school_phone) ? (
+              <a
+                href={`https://wa.me/${waNumber(data.school_phone)}?text=${encodeURIComponent(
+                  `السلام عليكم، مع حضرتك ولي أمر ${data.student}. متبقي ${egp(Math.max(remaining, 0))} على ${data.group ?? ""}. عايز أسأل عن الحساب أو أحوّل المبلغ.`,
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className={`${primaryButton} mt-3 block w-full text-center`}
+              >
+                كلّم المؤسسة
+              </a>
+            ) : null}
           </Card>
 
           <Card>
-            <div className="text-sm font-bold text-fg">آخر الحضور</div>
+            <div className="text-sm font-bold text-fg">آخر ٥ حصص</div>
             {data.attendance.sessions.length === 0 ? (
               <div className="mt-2 text-xs text-muted">مفيش حضور مسجل لسه.</div>
             ) : (
               <ul className="mt-2 space-y-1">
-                {data.attendance.sessions.slice(0, 12).map((session, index) => (
+                {data.attendance.sessions.slice(0, 5).map((session, index) => (
                   <li key={`${session.date}-${index}`} className="flex items-center justify-between text-[11px]">
                     <span className="text-muted">{formatArabicDate(session.date)}</span>
                     <span className={session.status === "absent" ? "font-bold text-danger" : session.status === "late" ? "font-bold text-warn" : "font-bold text-success"}>

@@ -111,3 +111,12 @@ export function waNumber(raw: string | null | undefined): string {
   if (digits.length === 10 && digits.startsWith("1")) return "20" + digits;
   return digits;
 }
+
+/** "2026-12" -> "ديسمبر 2026", for month rows on the guardian screen. */
+export function monthName(period: string): string {
+  const [year, month] = (period ?? "").split("-");
+  const index = Number(month) - 1;
+  if (!year || Number.isNaN(index) || index < 0 || index > 11) return period ?? "";
+  const current = new Date().getFullYear();
+  return Number(year) === current ? AR_MONTHS[index] : `${AR_MONTHS[index]} ${year}`;
+}
