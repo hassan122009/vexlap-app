@@ -184,8 +184,9 @@ export default function DashboardPage() {
           <ul className="space-y-2">
             {sessions.map((session) => (
               <li key={session.id} className="flex items-center gap-3 rounded-[20px] border border-line/60 bg-surface px-3 py-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-2/20 text-xs font-extrabold text-fg">
-                  {formatTime(session.starts_at).split(":")[0]}
+                <span className="flex h-10 w-10 flex-col items-center justify-center rounded-2xl bg-accent-2/20 text-fg">
+                  <span className="text-xs font-extrabold leading-none">{session.student_count}</span>
+                  <span className="text-[8px] leading-tight text-muted">طالب</span>
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-bold text-fg">{session.group_name}</div>

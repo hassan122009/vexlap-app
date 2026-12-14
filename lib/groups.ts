@@ -96,6 +96,9 @@ export interface DaySession {
   status: string;
   group_name: string;
   price: number;
+  class_id: string | null;
+  /** Active students in the class, counted from the same table the attendance roster reads. */
+  student_count: number;
 }
 
 export async function listSessionsForDay(
@@ -108,24 +111,45 @@ export async function listSessionsForDay(
   end.setDate(end.getDate() + 1);
   const { data, error } = await supabase
     .from("sessions")
-    .select("id, starts_at, ends_at, status, classes(name)")
+    .select("id, starts_at, ends_at, status, classes(id, name)")
     .eq("school_id", schoolId)
     .gte("starts_at", start.toISOString())
     .lt("starts_at", end.toISOString())
     .order("starts_at", { ascending: true });
   if (error) throw new Error(error.message);
-  return ((data ?? []) as Record<string, unknown>[]).map((row) => {
-    const joined = row.classes as { name?: string } | { name?: string }[] | null;
-    const name = Array.isArray(joined) ? joined[0]?.name : joined?.name;
+  const sessions = ((data ?? []) as Record<string, unknown>[]).map((row) => {
+    const joined = row.classes as { id?: string; name?: string } | { id?: string; name?: string }[] | null;
+    const cls = Array.isArray(joined) ? joined[0] : joined;
     return {
       id: String(row.id),
       starts_at: String(row.starts_at),
       ends_at: (row.ends_at as string | null) ?? null,
       status: String(row.status ?? "upcoming"),
-      group_name: name ?? "مجموعة",
+      group_name: cls?.name ?? "مجموعة",
       price: 0,
+      class_id: cls?.id ?? null,
+      student_count: 0,
     };
   });
+
+  const classIds = [...new Set(sessions.map((session) => session.class_id).filter((id): id is string => Boolean(id)))];
+  if (classIds.length > 0) {
+    const { data: studentRows } = await supabase
+      .from("students")
+      .select("class_id")
+      .eq("school_id", schoolId)
+      .eq("active", true)
+      .in("class_id", classIds);
+    const counts = new Map<string, number>();
+    for (const row of (studentRows ?? []) as { class_id: string | null }[]) {
+      if (!row.class_id) continue;
+      counts.set(row.class_id, (counts.get(row.class_id) ?? 0) + 1);
+    }
+    for (const session of sessions) {
+      if (session.class_id) session.student_count = counts.get(session.class_id) ?? 0;
+    }
+  }
+  return sessions;
 }
 
 export interface BalanceRow {
