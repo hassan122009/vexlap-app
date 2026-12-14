@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
+import DateField from "@/components/DateField";
 import CardScanner from "@/components/CardScanner";
 import SetupNotice from "@/components/SetupNotice";
 import {
@@ -240,13 +241,7 @@ export default function AttendancePage() {
             </select>
           </Field>
           <Field label="التاريخ">
-            <input
-              className={inputClass}
-              type="date"
-              dir="ltr"
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
-            />
+            <DateField value={date} onChange={setDate} />
           </Field>
           <Field label="الحصة">
             <select

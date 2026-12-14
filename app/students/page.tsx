@@ -60,6 +60,8 @@ export default function StudentsPage() {
   const [editDraft, setEditDraft] = useState<Draft>(EMPTY_DRAFT);
   const fileInput = useRef<HTMLInputElement>(null);
   const [csvName, setCsvName] = useState<string | null>(null);
+  const [dupWarning, setDupWarning] = useState<string | null>(null);
+  const dupConfirmed = useRef(false);
 
   const reload = useCallback(async () => {
     const supabase = getSupabase();
@@ -112,22 +114,58 @@ export default function StudentsPage() {
     }
     setBusy(true);
     setMessage(null);
-    const { error: insertError } = await supabase.from("students").insert({
+    setError(null);
+
+    const phones = [draft.student_phone, draft.father_phone, draft.mother_phone, draft.guardian_phone]
+      .map((value) => value.trim())
+      .filter(Boolean);
+    if (phones.length > 0 && !dupConfirmed.current) {
+      const { data: samePhone } = await supabase
+        .from("students")
+        .select("full_name, student_phone, guardian_phone")
+        .eq("school_id", school.schoolId)
+        .or(
+          phones
+            .flatMap((phone) => [`student_phone.eq.${phone}`, `guardian_phone.eq.${phone}`])
+            .join(","),
+        )
+        .limit(3);
+      if (samePhone && samePhone.length > 0) {
+        const names = (samePhone as { full_name: string }[]).map((row) => row.full_name).join("، ");
+        setDupWarning(`الرقم ده مستخدم قبل كده مع: ${names}. أضيف الطالب برضه؟`);
+        setBusy(false);
+        return;
+      }
+    }
+
+    const baseCode =
+      draft.student_code.trim() || draft.full_name.trim().replace(/\s+/g, "-").slice(0, 24);
+    const payload = {
       school_id: school.schoolId,
       full_name: draft.full_name.trim(),
-      student_code: draft.student_code.trim() || draft.full_name.trim().replace(/\s+/g, "-").slice(0, 24),
       class_id: draft.class_id,
       student_phone: draft.student_phone.trim() || null,
       father_phone: draft.father_phone.trim() || null,
       mother_phone: draft.mother_phone.trim() || null,
       guardian_name: draft.guardian_name.trim() || null,
       guardian_phone: draft.guardian_phone.trim() || null,
-    });
+    };
+
+    let insertError: { code?: string; message: string } | null = null;
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const code = attempt === 0 ? baseCode : `${baseCode}-${attempt + 1}`;
+      const { error } = await supabase.from("students").insert({ ...payload, student_code: code });
+      insertError = error;
+      if (!error) break;
+      if (error.code !== "23505") break;
+    }
     setBusy(false);
     if (insertError) {
       setError(insertError.message);
       return;
     }
+    setDupWarning(null);
+    dupConfirmed.current = false;
     setDraft({ ...EMPTY_DRAFT, class_id: draft.class_id });
     await reload();
   }
@@ -242,7 +280,7 @@ export default function StudentsPage() {
       <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <Card>
           <h3 className="mb-3 text-sm font-bold text-fg">ضيف طالب</h3>
-          <form onSubmit={addStudent} className="grid gap-3 sm:grid-cols-2">
+          <form id="add-student-form" onSubmit={addStudent} className="grid gap-3 sm:grid-cols-2">
             <Field label="اسم الطالب">
               <input
                 className={inputClass}
@@ -321,6 +359,23 @@ export default function StudentsPage() {
                 {busy ? "..." : "ضيف الطالب"}
               </button>
             </div>
+            {dupWarning ? (
+              <div className="sm:col-span-2">
+                <Notice tone="info">{dupWarning}</Notice>
+                <button
+                  type="button"
+                  className={`${ghostButton} mt-2 w-full`}
+                  disabled={busy}
+                  onClick={() => {
+                    dupConfirmed.current = true;
+                    setDupWarning(null);
+                    (document.getElementById("add-student-form") as HTMLFormElement | null)?.requestSubmit();
+                  }}
+                >
+                  أيوه، ضيفه
+                </button>
+              </div>
+            ) : null}
           </form>
         </Card>
 

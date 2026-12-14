@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
-import { Avatar, EmptyState, Notice, SearchField, Spinner } from "@/components/ui";
+import { Avatar, EmptyState, Notice, SearchField, Spinner, ghostButton } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
@@ -25,6 +25,10 @@ export default function FinancePage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -53,7 +57,7 @@ export default function FinancePage() {
       })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [school.schoolId, month]);
+  }, [school.schoolId, month, reloadKey]);
 
   const totals = useMemo(() => {
     const charged = rows.reduce((sum, row) => sum + row.charged, 0);
@@ -111,6 +115,56 @@ export default function FinancePage() {
           <Icon name="chevronLeft" className="h-4 w-4" />
         </button>
       </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className={ghostButton}
+          disabled={busy}
+          onClick={async () => {
+            const supabase = getSupabase();
+            if (!supabase || !school.schoolId) return;
+            setBusy(true);
+            setMessage(null);
+            setError(null);
+            const year = new Date().getFullYear();
+            const period = `${year}-${String(month + 1).padStart(2, "0")}`;
+            const { data, error: rpcError } = await supabase.rpc("run_monthly_charges", {
+              p_school_id: school.schoolId,
+              p_period: period,
+            });
+            setBusy(false);
+            if (rpcError) {
+              setError(rpcError.message);
+              return;
+            }
+            const made = Number(data ?? 0);
+            setMessage(
+              made === 0
+                ? `اشتراكات ${MONTHS[month]} متولدة بالفعل.`
+                : made === 1
+                  ? `اتولد اشتراك واحد لشهر ${MONTHS[month]}.`
+                  : made === 2
+                    ? `اتولد اشتراكين لشهر ${MONTHS[month]}.`
+                    : `اتولدت ${made} اشتراكات لشهر ${MONTHS[month]}.`,
+            );
+            setReloadKey((value) => value + 1);
+          }}
+        >
+          {busy ? "..." : `توليد اشتراكات ${MONTHS[month]}`}
+        </button>
+      </div>
+
+      {message ? (
+        <div className="mt-2">
+          <Notice tone="success">{message}</Notice>
+        </div>
+      ) : null}
+      {error ? (
+        <div className="mt-2">
+          <Notice tone="error">{error}</Notice>
+        </div>
+      ) : null}
 
       <div className="mt-3 rounded-[22px] border border-line/70 bg-gradient-to-br from-surface-2 to-surface p-4">
         <div className="text-[11px] text-muted">تم التحصيل</div>
