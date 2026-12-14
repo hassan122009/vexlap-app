@@ -9,6 +9,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { listGroups, listSessionsForDay, type DaySession, type GroupSummary } from "@/lib/groups";
 import { todayISO } from "@/lib/format";
+import SlotEditor from "@/components/SlotEditor";
 
 const AR_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
@@ -230,11 +231,15 @@ export default function SchedulePage() {
         <div className="mt-4">
           <EmptyState
             title="الجدول الثابت لسه فاضي"
-            hint="الجدول الأسبوعي لكل مجموعة هيتبني في الخطوة الجاية، والحصص هتتولد منه أوتوماتيك."
+            hint="ضيف مواعيد الأسبوع وولّد منها الحصص."
             illustration="calendar"
           />
         </div>
       )}
+
+      <div className="mt-4">
+        <SlotEditor />
+      </div>
     </AppShell>
   );
 }
