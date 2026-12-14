@@ -479,7 +479,19 @@ export default function FinancePage() {
               <li key={row.enrolment_id} className="flex items-center gap-3 rounded-[20px] border border-line/60 bg-surface px-3 py-3">
                 <Avatar name={row.student_name} size={40} />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-bold text-fg">{row.student_name}</div>
+                  <div className="flex items-center gap-1">
+                    <span className="truncate text-sm font-bold text-fg">{row.student_name}</span>
+                    {row.student_active === false ? (
+                      <span className="shrink-0 rounded-full border border-warn/50 bg-warn/10 px-1.5 py-0.5 text-[9px] font-bold text-warn">
+                        موقوف
+                      </span>
+                    ) : null}
+                    {row.group_active === false ? (
+                      <span className="shrink-0 rounded-full border border-line bg-surface-2 px-1.5 py-0.5 text-[9px] font-bold text-muted">
+                        {isSchool ? "فصل موقوف" : "مجموعة موقوفة"}
+                      </span>
+                    ) : null}
+                  </div>
                   <div className="truncate text-[11px] text-muted">{row.group_name}</div>
                 </div>
                 <div className="text-end">
