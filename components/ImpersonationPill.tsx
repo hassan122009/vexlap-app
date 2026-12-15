@@ -20,6 +20,7 @@ interface Saved {
 export default function ImpersonationPill() {
   const [saved, setSaved] = useState<Saved | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -34,14 +35,22 @@ export default function ImpersonationPill() {
 
   async function exit() {
     const supabase = getSupabase();
+    if (!supabase || !saved) return;
     setBusy(true);
+    setError(null);
     try {
-      if (supabase && saved) {
-        await supabase.rpc("impersonation_close", { p_token: saved.token, p_outcome: "closed by operator" });
-        await supabase.auth.setSession({ access_token: saved.adminAccess, refresh_token: saved.adminRefresh });
+      const closed = await supabase.rpc("impersonation_close", { p_token: saved.token, p_outcome: "closed by operator" });
+      const body = closed.data as { ok?: boolean; error?: string } | null;
+      if (closed.error || body?.ok === false) {
+        setError(closed.error?.message ?? body?.error ?? "مش قادر أقفل الجلسة");
+        setBusy(false);
+        return;
       }
-    } catch {
-      // the session is closed by the database either way; the reload below still happens
+      await supabase.auth.setSession({ access_token: saved.adminAccess, refresh_token: saved.adminRefresh });
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "مش قادر أقفل الجلسة");
+      setBusy(false);
+      return;
     }
     try {
       window.localStorage.removeItem(KEY);
@@ -57,6 +66,7 @@ export default function ImpersonationPill() {
       <div className="flex items-center gap-2 rounded-full border border-danger/50 bg-surface px-3 py-1.5 shadow-lg">
         <span className="h-2 w-2 rounded-full bg-danger" />
         <span className="text-[11px] font-bold text-fg">جلسة متابعة: {saved.targetName}</span>
+        {error ? <span className="text-[10px] font-bold text-danger">{error}</span> : null}
         <button
           type="button"
           onClick={exit}
