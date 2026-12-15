@@ -6,6 +6,7 @@ import { Card, Field, Notice, inputClass, primaryButton } from "@/components/ui"
 import { getSupabase } from "@/lib/supabase/client";
 
 export default function ResetPage() {
+  const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -28,6 +29,7 @@ export default function ResetPage() {
     if (!supabase) return;
     setBusy(true);
     const { data, error: rpcError } = await supabase.rpc("redeem_reset_code", {
+      p_email: email.trim(),
       p_code: code.trim(),
       p_password: password,
     });
@@ -61,9 +63,20 @@ export default function ResetPage() {
           <>
             <h1 className="text-lg font-extrabold text-fg">كود إعادة تعيين كلمة السر</h1>
             <p className="mt-1 text-xs leading-6 text-muted">
-              اكتب الكود اللي المؤسسة بعتتهولك، واختار كلمة سر جديدة بنفسك. محدش هيعرفها غيرك.
+              اكتب إيميلك والكود اللي المؤسسة بعتتهولك، واختار كلمة سر جديدة بنفسك. محدش هيعرفها غيرك.
             </p>
             <form onSubmit={submit} className="mt-4 space-y-3">
+              <Field label="الإيميل" hint="نفس الإيميل اللي بتدخل بيه.">
+                <input
+                  className={inputClass}
+                  type="email"
+                  dir="ltr"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@example.com"
+                />
+              </Field>
               <Field label="الكود">
                 <input
                   className={inputClass}
@@ -71,7 +84,7 @@ export default function ResetPage() {
                   required
                   value={code}
                   onChange={(event) => setCode(event.target.value.toUpperCase())}
-                  placeholder="A1B2C3D4"
+                  placeholder="A1B2C3D4E5F6"
                 />
               </Field>
               <Field label="كلمة السر الجديدة" hint="٨ حروف على الأقل.">
