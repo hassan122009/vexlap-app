@@ -102,13 +102,13 @@ export default function AppShell({
           <h1 className="min-w-0 flex-1 truncate text-lg font-extrabold text-fg">{resolvedTitle}</h1>
           <div className="ms-auto flex items-center gap-1.5">
             {actions}
-            <button
-              type="button"
+            <Link
+              href="/notifications"
               aria-label="الإشعارات"
               className="flex h-9 w-9 items-center justify-center rounded-xl text-muted transition hover:bg-surface"
             >
               <Icon name="bell" className="h-5 w-5" />
-            </button>
+            </Link>
             <button
               type="button"
               aria-label="الحساب"

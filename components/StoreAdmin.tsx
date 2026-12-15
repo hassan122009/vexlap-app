@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase/client";
-import { Card, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
+import { Card, Field, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
 import { priceText } from "@/lib/format";
 
 const ROLES = [
@@ -199,25 +199,30 @@ export default function StoreAdmin() {
         </div>
       ) : null}
       {note ? (
-        <div className="mt-3">
-          <Notice>{note}</Notice>
+        <div className="mt-2 flex items-center gap-1.5 text-[11px] font-bold text-accent">
+          <span aria-hidden>✓</span>
+          {note}
         </div>
       ) : null}
 
       {open ? (
         <Card className="mt-3 space-y-2">
-          <input
-            className={inputClass}
-            placeholder="عنوان العنصر"
-            value={form.title}
-            onChange={(event) => setForm({ ...form, title: event.target.value })}
-          />
-          <textarea
-            className={`${inputClass} min-h-20`}
-            placeholder="وصف قصير"
-            value={form.body}
-            onChange={(event) => setForm({ ...form, body: event.target.value })}
-          />
+          <Field label="العنوان">
+            <input
+              className={inputClass}
+              placeholder="مثال: تقارير متقدمة"
+              value={form.title}
+              onChange={(event) => setForm({ ...form, title: event.target.value })}
+            />
+          </Field>
+          <Field label="الوصف" hint="سطرين يكفي.">
+            <textarea
+              className={`${inputClass} min-h-20`}
+              placeholder="بتعمل إيه بالظبط"
+              value={form.body}
+              onChange={(event) => setForm({ ...form, body: event.target.value })}
+            />
+          </Field>
           <div className="flex gap-2">
             <input
               className={inputClass}
