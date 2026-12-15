@@ -13,14 +13,20 @@ import { egp, listGroups, listSessionsForDay, type DaySession, type GroupSummary
 import { arabicCount, formatArabicDate, studentsCount, todayISO, waNumber } from "@/lib/format";
 import { canManage, canUse } from "@/lib/permissions";
 
-const QUICK: { label: string; icon: string; href: string; needs?: "attendance" | "students" | "finance" }[] = [
+const QUICK: { label: string; icon: string; href: string; needs?: "attendance" | "students" | "finance" | "classes" }[] = [
   { label: "تسجيل الحضور", icon: "check", href: "/attendance", needs: "attendance" },
   { label: "إضافة طالب", icon: "userPlus", href: "/students", needs: "students" },
-  { label: "حصة جديدة", icon: "calendarPlus", href: "/schedule" },
+  { label: "حصة جديدة", icon: "calendarPlus", href: "/schedule", needs: "classes" },
   { label: "التقارير", icon: "chart", href: "/attendance/today", needs: "attendance" },
   { label: "تقارير أولياء الأمور", icon: "guardians", href: "/students", needs: "students" },
   { label: "طلاب عليهم متأخرات", icon: "wallet", href: "/finance/?chip=due", needs: "finance" },
 ];
+
+/** owner and admins do everything; everyone else follows the role's grants */
+function may(school: { role?: string | null; grants?: Record<string, boolean> }, key: string): boolean {
+  if (school.role === "owner" || school.role === "admin") return true;
+  return Boolean(school.grants?.[key]);
+}
 
 function formatTime(iso: string): string {
   const date = new Date(iso);
@@ -332,7 +338,7 @@ export default function DashboardPage() {
       {stats ? (
         <section className="mb-6">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {canUse(school, "students") ? (
+            {may(school, "students_read") ? (
               <Link
                 href="/students"
                 className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
@@ -348,7 +354,7 @@ export default function DashboardPage() {
               <div className="text-xl font-extrabold text-fg">{stats.classes}</div>
               <div className="text-[10px] text-muted">عدد {t.unitPluralDef}</div>
             </Link>
-            {canUse(school, "finance") ? (
+            {may(school, "finance") ? (
               <Link
                 href="/finance/?chip=due"
                 className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
@@ -359,7 +365,7 @@ export default function DashboardPage() {
                 <div className="text-[10px] text-muted">المتأخرات</div>
               </Link>
             ) : null}
-            {canUse(school, "attendance") ? (
+            {may(school, "attendance") ? (
               <Link
                 href="/attendance/today"
                 className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
@@ -387,13 +393,17 @@ export default function DashboardPage() {
           {QUICK.filter((action) => {
             if (!action.needs) return true;
             const ownerLike = school.role === "owner" || school.role === "admin";
-            if (ownerLike) return canUse(school, action.needs);
+            if (ownerLike) {
+              return action.needs === "classes" ? true : canUse(school, action.needs);
+            }
             const key =
               action.needs === "attendance"
                 ? "attendance"
                 : action.needs === "finance"
                   ? "finance"
-                  : "students_read";
+                  : action.needs === "classes"
+                    ? "classes_read"
+                    : "students_read";
             return Boolean(school.grants?.[key]);
           }).map((action) => (
             <Link
