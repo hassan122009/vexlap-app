@@ -769,6 +769,9 @@ export default function StudentsPage() {
                       <div className="mt-2 text-[11px] text-muted" dir="ltr">
                         {waNumber(student.guardian_phone) ? `wa.me/${waNumber(student.guardian_phone)}` : "مفيش رقم ولي أمر مسجل"}
                       </div>
+                      <div className="mt-1 text-[11px] leading-6 text-danger">
+                        الكود ده هو المفتاح: اللي معاه بيفتح حضور {student.full_name} ودرجاته. ابعته لولي الأمر بس، ولو بعته بالغلط الغيه من هنا.
+                      </div>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <a
                           href={`https://wa.me/${waNumber(student.guardian_phone)}?text=${encodeURIComponent(`تقرير ${student.full_name}: ${report.url}`)}`}
@@ -856,6 +859,28 @@ export default function StudentsPage() {
                         >
                           ابعت على واتساب
                         </a>
+                        <button
+                          type="button"
+                          className="rounded-xl border border-danger/50 px-3 py-1.5 text-[11px] font-bold text-danger"
+                          disabled={busy}
+                          onClick={async () => {
+                            const supabase = getSupabase();
+                            if (!supabase) return;
+                            setBusy(true);
+                            const { error: rpcError } = await supabase.rpc("revoke_guardian_invite_by_code", {
+                              p_code: invite.code,
+                            });
+                            setBusy(false);
+                            if (rpcError) {
+                              setError(rpcError.message);
+                              return;
+                            }
+                            setInvite(null);
+                            setMessage("اتلغى الكود. مبقاش شغال.");
+                          }}
+                        >
+                          الغي الكود
+                        </button>
                         <button
                           type="button"
                           className="rounded-xl border border-line px-3 py-1.5 text-[11px] font-bold text-muted"
