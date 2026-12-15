@@ -304,6 +304,26 @@ export default function StaffPage() {
                     </select>
                   </div>
 
+                  {isOwner && school.role === "owner" && row.user_id !== school.userId ? (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        className={`${ghostButton}`}
+                        disabled={busy}
+                        onClick={() => {
+                          const alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+                          let generated = "";
+                          const bytes = new Uint32Array(12);
+                          window.crypto.getRandomValues(bytes);
+                          for (const byte of bytes) generated += alphabet[byte % alphabet.length];
+                          setPasswordReset({ userId: row.user_id, name: row.full_name, password: `${generated}-9A`, done: false });
+                        }}
+                      >
+                        كلمة سر جديدة
+                      </button>
+                    </div>
+                  ) : null}
+
                   {!isOwner ? (
                     <>
                       <div className="mt-2 flex flex-wrap gap-2">
@@ -433,7 +453,7 @@ export default function StaffPage() {
                 <p className="mt-1 text-xs leading-6 text-muted">
                   هيتعمل كلمة سر جديدة: <span className="font-bold" dir="ltr">{passwordReset.password}</span>
                   <br />
-                  المدرس هيتقفل من كل الأجهزة، وانت اللي هتبعتهاله.
+                  الحساب هيتقفل من كل الأجهزة، وانت اللي هتبعتهاله.
                 </p>
                 <div className="mt-3 flex gap-2">
                   <button
