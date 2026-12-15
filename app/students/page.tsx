@@ -839,46 +839,45 @@ export default function StudentsPage() {
                             >
                               ضيف رقم ولي الأمر
                             </button>
+                          ) : !hasAccount ? (
+                            <button
+                              type="button"
+                              className="rounded-xl bg-accent px-3 py-1.5 text-[11px] font-bold text-white"
+                              disabled={busy}
+                              onClick={() => {
+                                setCodesMenu(null);
+                                makeInvite(student);
+                              }}
+                            >
+                              كود دعوة للحساب
+                            </button>
                           ) : (
-                            <>
-                              {!hasAccount ? (
-                                <button
-                                  type="button"
-                                  className="rounded-xl bg-accent px-3 py-1.5 text-[11px] font-bold text-white"
-                                  disabled={busy}
-                                  onClick={() => {
-                                    setCodesMenu(null);
-                                    makeInvite(student);
-                                  }}
-                                >
-                                  كود دعوة للحساب
-                                </button>
-                              ) : null}
-                              <button
-                                type="button"
-                                className="rounded-xl border border-accent/40 px-3 py-1.5 text-[11px] font-bold text-accent"
-                                disabled={busy}
-                                onClick={() => {
-                                  setCodesMenu(null);
-                                  makeGuardianPin(student);
-                                }}
-                              >
-                                رقم سري (دخول من غير حساب)
-                              </button>
-                              <button
-                                type="button"
-                                className={`rounded-xl border px-3 py-1.5 text-[11px] font-bold ${hasAccount ? "border-accent/40 text-accent" : "border-line text-muted/60"}`}
-                                disabled={busy || !hasAccount}
-                                onClick={() => {
-                                  setCodesMenu(null);
-                                  makeRecoveryCode(student);
-                                }}
-                              >
-                                كود استرجاع
-                              </button>
-                            </>
+                            <button
+                              type="button"
+                              className="rounded-xl bg-accent px-3 py-1.5 text-[11px] font-bold text-white"
+                              disabled={busy}
+                              onClick={() => {
+                                setCodesMenu(null);
+                                makeRecoveryCode(student);
+                              }}
+                            >
+                              كود استرجاع
+                            </button>
                           )}
                         </div>
+                        {hasPhone && !hasAccount ? (
+                          <button
+                            type="button"
+                            className="mt-2 text-[11px] font-bold text-accent underline decoration-accent/40 underline-offset-4"
+                            disabled={busy}
+                            onClick={() => {
+                              setCodesMenu(null);
+                              makeGuardianPin(student);
+                            }}
+                          >
+                            أو رقم سري للدخول من غير حساب
+                          </button>
+                        ) : null}
                         {hasPhone && !hasAccount ? (
                           <div className="mt-2 text-[10px] leading-5 text-muted">
                             كود الاسترجاع يشتغل بعد ما ولي الأمر يعمل حساب. دلوقتي ابعتهوله كود الدعوة أو الرقم السري.
