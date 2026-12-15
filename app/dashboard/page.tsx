@@ -389,6 +389,22 @@ export default function DashboardPage() {
         </section>
       ) : null}
 
+      {QUICK.some((action) => {
+        const ownerLike = school.role === "owner" || school.role === "admin";
+        if (!action.needs) return true;
+        if (ownerLike) return true;
+        return Boolean(
+          school.grants?.[
+            action.needs === "attendance"
+              ? "attendance"
+              : action.needs === "finance"
+                ? "finance"
+                : action.needs === "classes"
+                  ? "classes_read"
+                  : "students_read"
+          ],
+        );
+      }) ? (
       <section>
         <h2 className="mb-3 text-sm font-bold text-muted">إجراءات سريعة</h2>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -421,6 +437,7 @@ export default function DashboardPage() {
           ))}
         </div>
       </section>
+      ) : null}
 
       {flags.length > 0 ? (
         <section className="mt-6">
@@ -460,6 +477,7 @@ export default function DashboardPage() {
         </section>
       ) : null}
 
+      {may(school, "classes_read") || may(school, "attendance") ? (
       <section className="mt-6">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold text-fg">حصص اليوم</h2>
@@ -523,6 +541,7 @@ export default function DashboardPage() {
           </ul>
         )}
       </section>
+      ) : null}
       </>
     </AppShell>
   );
