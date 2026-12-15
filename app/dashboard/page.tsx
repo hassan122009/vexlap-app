@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
+import StoreSection from "@/components/StoreSection";
 import { EmptyState, Spinner, primaryButton } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
@@ -542,6 +543,7 @@ export default function DashboardPage() {
         )}
       </section>
       ) : null}
+      <StoreSection schoolId={school.schoolId} />
       </>
     </AppShell>
   );

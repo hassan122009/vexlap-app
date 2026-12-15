@@ -5,6 +5,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { Card, Notice, Spinner, ghostButton, primaryButton } from "@/components/ui";
 import { formatArabicDate } from "@/lib/format";
 import { arabicCount } from "@/lib/format";
+import StoreAdmin from "@/components/StoreAdmin";
 
 interface OrgRow {
   school_id: string;
@@ -307,6 +308,7 @@ export default function PlatformPage() {
           </div>
         </div>
       ) : null}
+      <StoreAdmin />
     </main>
   );
 }
