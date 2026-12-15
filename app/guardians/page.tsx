@@ -115,6 +115,31 @@ export default function GuardiansPage() {
     await load();
   }
 
+  async function issueEveryone() {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId) return;
+    const ok = window.confirm(
+      `ده هيلغي كل الأكواد الموجودة (${counts?.phones ?? withPhoneCount()}) ويعمل كود جديد للكل، وكل ولي أمر داخل هيتقفل ويدخل تاني بالكود الجديد. الكشف اللي هيتنزّل هو اللي لازم تحتفظ بيه. نكمل؟`,
+    );
+    if (!ok) return;
+    setBusy(true);
+    const { data, error: rpcError } = await supabase.rpc("issue_guardian_pins_bulk", {
+      p_school_id: school.schoolId,
+      p_only_missing: false,
+    });
+    setBusy(false);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    setIssued((data ?? []) as { full_name: string; student_code: string; pin: string }[]);
+    await load();
+  }
+
+  function withPhoneCount() {
+    return overview.filter((row) => row.guardian_phone).length;
+  }
+
   async function removeLink(id: string) {
     const supabase = getSupabase();
     if (!supabase) return;
@@ -190,6 +215,16 @@ export default function GuardiansPage() {
             {missing > 0 ? (
               <button type="button" className={`${primaryButton} mt-3 w-full`} disabled={busy} onClick={issueAll}>
                 {busy ? "..." : `اعمل أكواد لـ${arabicCount(missing, "ولي أمر واحد", "ولي أمرين", "أولياء أمور", "ولي أمر")}`}
+              </button>
+            ) : null}
+            {withPhone.length > 0 ? (
+              <button
+                type="button"
+                className={`${ghostButton} mt-2 w-full`}
+                disabled={busy}
+                onClick={issueEveryone}
+              >
+                أعِد أكواد الكل من جديد
               </button>
             ) : null}
             {issued && issued.length > 0 ? (
