@@ -603,7 +603,7 @@ export default function FinancePage() {
         {lateJoins.length > 0 ? (
           <div className="mt-3 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2">
             <div className="text-[11px] font-bold text-warn">
-              {studentsCount(lateJoins.length)} اشتركوا بعد أول {MONTHS[month]} ومستحق عليهم شهر كامل
+              {studentsCount(lateJoins.length)} {lateJoins.length === 1 ? "اشترك" : "اشتركوا"} بعد أول {MONTHS[month]} ومستحق {lateJoins.length === 1 ? "عليه" : "عليهم"} شهر كامل
             </div>
             <ul className="mt-1 space-y-1">
               {lateJoins.map((row) => (
