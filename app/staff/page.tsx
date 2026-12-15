@@ -422,7 +422,7 @@ export default function StaffPage() {
               <>
                 <div className="text-sm font-bold text-fg">كلمة السر الجديدة لـ{passwordReset.name}</div>
                 <p className="mt-1 text-xs leading-6 text-muted">
-                  دي المرة الوحيدة اللي هتشوفها. ابعتها للمدرس وقوله يدخل بيها، والجلسات القديمة اتقفلت.
+                  دي المرة الوحيدة اللي هتشوفها. ابعتها لصاحب الحساب وقوله يدخل بيها، والجلسات القديمة اتقفلت.
                 </p>
                 <div className="mt-3 rounded-xl border border-accent/40 bg-accent/10 px-3 py-3 text-center text-lg font-extrabold tracking-wider text-fg" dir="ltr">
                   {passwordReset.password}
