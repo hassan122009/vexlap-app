@@ -35,7 +35,7 @@ export default function StaffPage() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("assistant");
   const [inviteLink, setInviteLink] = useState<string | null>(null);
-  const [passwordReset, setPasswordReset] = useState<{ userId: string; name: string; password: string; done: boolean } | null>(null);
+  const [passwordReset, setPasswordReset] = useState<{ userId: string; name: string; role: string; password: string; done: boolean } | null>(null);
   const [classes, setClasses] = useState<{ id: string; name: string }[]>([]);
   const [assigned, setAssigned] = useState<Record<string, string[]>>({});
   const [openClasses, setOpenClasses] = useState<string | null>(null);
@@ -214,6 +214,7 @@ export default function StaffPage() {
               <option value="assistant">مساعد</option>
               <option value="teacher">مدرس</option>
               <option value="admin">أدمن</option>
+              {school.role === "owner" ? <option value="owner">مالك</option> : null}
             </select>
           </Field>
           <div className="sm:col-span-2">
@@ -239,6 +240,12 @@ export default function StaffPage() {
             if (!supabase || !school.schoolId) return;
             setBusy(true);
             setError(null);
+            if (role === "owner") {
+              const ok = window.confirm(
+                "الدعوة دي هتخلي الشخص مالك معاك: يقدر يغيّر كلمة سرك، ويشيل أي حد، ويشوف كل حاجة في المؤسسة. متبعتش اللينك لحد مش واثق فيه. نكمل؟",
+              );
+              if (!ok) return;
+            }
             const { data, error: rpcError } = await supabase.rpc("create_staff_invite", {
               p_school_id: school.schoolId,
               p_role: role,
@@ -316,7 +323,7 @@ export default function StaffPage() {
                           const bytes = new Uint32Array(12);
                           window.crypto.getRandomValues(bytes);
                           for (const byte of bytes) generated += alphabet[byte % alphabet.length];
-                          setPasswordReset({ userId: row.user_id, name: row.full_name, password: `${generated}-9A`, done: false });
+                          setPasswordReset({ userId: row.user_id, name: row.full_name, role: row.role, password: `${generated}-9A`, done: false });
                         }}
                       >
                         كلمة سر جديدة
@@ -359,7 +366,7 @@ export default function StaffPage() {
                             const bytes = new Uint32Array(12);
                             window.crypto.getRandomValues(bytes);
                             for (const byte of bytes) generated += alphabet[byte % alphabet.length];
-                            setPasswordReset({ userId: row.user_id, name: row.full_name, password: `${generated}-9A`, done: false });
+                            setPasswordReset({ userId: row.user_id, name: row.full_name, role: row.role, password: `${generated}-9A`, done: false });
                           }}
                         >
                           كلمة سر جديدة
@@ -420,9 +427,9 @@ export default function StaffPage() {
           <div className="w-full rounded-2xl border border-line bg-surface p-4">
             {passwordReset.done ? (
               <>
-                <div className="text-sm font-bold text-fg">كلمة السر الجديدة لـ{passwordReset.name}</div>
+                <div className="text-sm font-bold text-fg">كلمة السر الجديدة لـ{passwordReset.name} ({ROLES[passwordReset.role] ?? passwordReset.role})</div>
                 <p className="mt-1 text-xs leading-6 text-muted">
-                  دي المرة الوحيدة اللي هتشوفها. ابعتها لصاحب الحساب وقوله يدخل بيها، والجلسات القديمة اتقفلت.
+                  دي المرة الوحيدة اللي هتشوفها. ابعتها لـ{passwordReset.name} ({ROLES[passwordReset.role] ?? passwordReset.role}) وقوله يدخل بيها، والجلسات القديمة اتقفلت.
                 </p>
                 <div className="mt-3 rounded-xl border border-accent/40 bg-accent/10 px-3 py-3 text-center text-lg font-extrabold tracking-wider text-fg" dir="ltr">
                   {passwordReset.password}
@@ -449,7 +456,7 @@ export default function StaffPage() {
               </>
             ) : (
               <>
-                <div className="text-sm font-bold text-fg">تغيير كلمة سر {passwordReset.name}</div>
+                <div className="text-sm font-bold text-fg">تغيير كلمة سر {passwordReset.name} ({ROLES[passwordReset.role] ?? passwordReset.role})</div>
                 <p className="mt-1 text-xs leading-6 text-muted">
                   هيتعمل كلمة سر جديدة: <span className="font-bold" dir="ltr">{passwordReset.password}</span>
                   <br />

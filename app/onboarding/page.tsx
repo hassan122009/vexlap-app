@@ -19,6 +19,8 @@ export default function OnboardingPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [recoveryCode, setRecoveryCode] = useState("");
+  const [savedCode, setSavedCode] = useState(false);
+  const [downloadedCode, setDownloadedCode] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -208,11 +210,71 @@ export default function OnboardingPage() {
           </p>
           <button
             type="button"
+            className={`${ghostButton} mt-2 w-full`}
+            onClick={() => {
+              const canvas = document.createElement("canvas");
+              canvas.width = 1000;
+              canvas.height = 620;
+              const ctx = canvas.getContext("2d");
+              if (!ctx) return;
+              ctx.fillStyle = "#0b1020";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.fillStyle = "#5b8cff";
+              ctx.fillRect(0, 0, canvas.width, 10);
+              ctx.direction = "rtl";
+              ctx.textAlign = "right";
+              ctx.fillStyle = "#ffffff";
+              ctx.font = "bold 44px Arial";
+              ctx.fillText("فيكس لاب — كود الاستعادة", 940, 120);
+              ctx.fillStyle = "#9aa4bf";
+              ctx.font = "28px Arial";
+              ctx.fillText(email || "", 940, 180);
+              ctx.fillStyle = "#0b1020";
+              ctx.fillStyle = "#ffffff";
+              ctx.font = "bold 86px Arial";
+              ctx.textAlign = "center";
+              ctx.fillText(recoveryCode, 500, 330);
+              ctx.textAlign = "right";
+              ctx.fillStyle = "#ffb4b4";
+              ctx.font = "26px Arial";
+              ctx.fillText("لو ضاع الكود ومش قادر تدخل، مفيش طريقة تانية ترجع بيها لوحدك.", 940, 440);
+              ctx.fillStyle = "#9aa4bf";
+              ctx.font = "22px Arial";
+              ctx.fillText("احفظ الصورة دي في مكان آمن. الكود هو طريقك الوحيد لو نسيت كلمة السر.", 940, 500);
+              const link = document.createElement("a");
+              link.download = "vexlap-recovery-code.png";
+              link.href = canvas.toDataURL("image/png");
+              link.click();
+              setDownloadedCode(true);
+            }}
+          >
+            نزّل الكود صورة
+          </button>
+          <button
+            type="button"
+            className={`mt-3 w-full rounded-xl border px-3 py-3 text-sm font-bold ${
+              savedCode ? "border-success/60 bg-success/10 text-success" : "border-line text-fg"
+            }`}
+            onClick={() => setSavedCode((value) => !value)}
+          >
+            {savedCode ? "✓ حفظت الكود في مكان آمن" : "أنا حفظت الكود في مكان آمن"}
+          </button>
+          <p className="mt-2 text-[11px] leading-6 text-danger">
+            لو ضاع الكود ومش قادر تدخل، مفيش طريقة تانية ترجع بيها لوحدك.
+          </p>
+          <button
+            type="button"
             className={`${primaryButton} mt-4 w-full`}
+            disabled={!savedCode}
             onClick={() => setStep("type")}
           >
-            حفظته، كمّل
+            كمّل
           </button>
+          {!savedCode ? (
+            <p className="mt-2 text-center text-[11px] text-muted">
+              {downloadedCode ? "نزّلت الصورة. علّم على إنك حفظتها عشان تكمل." : "لازم تحفظ الكود الأول قبل ما تكمل."}
+            </p>
+          ) : null}
         </Card>
       ) : step === "type" ? (
         <Card>
