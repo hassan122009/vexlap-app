@@ -682,7 +682,7 @@ export default function StudentsPage() {
               return (
                 <div
                   key={student.id}
-                  className={`flex items-center gap-3 rounded-2xl border px-3 py-3 ${
+                  className={`flex flex-wrap items-start gap-3 rounded-2xl border px-3 py-3 ${
                     student.active ? "border-line bg-surface" : "border-line/40 bg-surface/50 opacity-70"
                   }`}
                 >
@@ -702,7 +702,7 @@ export default function StudentsPage() {
                         {student.guardian_phone}
                       </div>
                     ) : null}
-                    <div className={`text-[10px] font-bold ${linkedStudents.has(student.id) ? "text-success" : "text-muted/70"}`}>
+                    <div className={`break-words text-[10px] font-bold leading-tight ${linkedStudents.has(student.id) ? "text-success" : "text-muted/70"}`}>
                       {linkedStudents.has(student.id)
                         ? "ولي الأمر مربوط بالتطبيق"
                         : student.guardian_phone
