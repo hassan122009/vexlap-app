@@ -13,7 +13,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [resetSent, setResetSent] = useState(false);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -38,25 +37,6 @@ export default function LoginPage() {
       .limit(1)
       .maybeSingle();
     router.push(membership ? "/dashboard" : "/child");
-  }
-
-  async function sendReset() {
-    const supabase = getSupabase();
-    if (!supabase || !email) {
-      setError("اكتب إيميلك الأول عشان نبعتلك لينك.");
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/login/`,
-    });
-    setBusy(false);
-    if (resetError) {
-      setError(arabicAuthError(resetError.message));
-      return;
-    }
-    setResetSent(true);
   }
 
   return (
@@ -112,11 +92,6 @@ export default function LoginPage() {
         <Link href="/recover" className="mt-4 block w-full text-center text-xs font-bold text-accent">
           نسيت كلمة السر؟
         </Link>
-        {resetSent ? (
-          <div className="mt-3">
-            <Notice tone="success">بعتنالك لينك تغيير كلمة السر على إيميلك.</Notice>
-          </div>
-        ) : null}
         <Link
           href="/family"
           className="mt-4 block w-full rounded-xl border border-line px-4 py-2 text-center text-xs font-bold text-fg"

@@ -2,7 +2,7 @@
 export function arabicAuthError(message: string): string {
   const text = (message ?? "").toLowerCase();
   if (text.includes("rate limit") || text.includes("too many")) {
-    return "الحد المسموح من إيميلات التأكيد خلص دلوقتي. استنى شوية وجرب تاني، أو كلم الدعم.";
+    return "حاول تاني بعد شوية.";
   }
   if (text.includes("invalid email") || text.includes("unable to validate email")) {
     return "الإيميل مش صحيح. راجع الكتابة وجرب تاني.";
@@ -11,7 +11,7 @@ export function arabicAuthError(message: string): string {
     return "الإيميل أو كلمة السر غلط.";
   }
   if (text.includes("email not confirmed")) {
-    return "الإيميل لسه مش متأكد. افتح رسالة التأكيد الأول، أو اطلب من الإدارة تقفل التأكيد.";
+    return "مش قادرين ندخلك بالإيميل ده. راجع البيانات، أو كلم مالك المؤسسة.";
   }
   if (text.includes("user already registered") || text.includes("already been registered")) {
     return "الإيميل ده معمول بيه حساب قبل كده. جرّب تسجيل الدخول.";
