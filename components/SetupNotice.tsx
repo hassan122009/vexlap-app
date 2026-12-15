@@ -27,6 +27,26 @@ export default function SetupNotice({ problem }: { problem: string }) {
     );
   }
 
+  if (problem === "suspended") {
+    return (
+      <Card>
+        <h2 className="text-lg font-bold text-fg">حساب المؤسسة موقوف</h2>
+        <p className="mt-1 text-sm leading-6 text-muted">
+          الحساب ده موقوف دلوقتي، فمفيش بيانات هتظهر لحد ما يترجع. كل حاجة محفوظة زي ما هي، ومفيش حاجة اتشالت.
+        </p>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          لو ده مش متوقع، كلّم فيكس لاب وهنرجع الحساب على طول.
+        </p>
+        <Link
+          href="/login"
+          className="mt-4 inline-flex rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg hover:bg-surface-2"
+        >
+          تسجيل خروج
+        </Link>
+      </Card>
+    );
+  }
+
   if (problem === "no-school") {
     return (
       <Card>

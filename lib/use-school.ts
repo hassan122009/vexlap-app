@@ -58,10 +58,9 @@ export function useSchool(): SchoolContextState {
         return;
       }
 
-      const { data: rows, error } = await supabase
-        .from("memberships")
-        .select("role, school_id, permissions, schools(name, org_type, currency)")
-        .eq("user_id", user.id);
+      // my_orgs() answers even for a suspended org, so the app can say why it is
+      // closed instead of pretending the account has no organisation.
+      const { data: rows, error } = await supabase.rpc("my_orgs");
 
       if (cancelled) return;
 
@@ -80,19 +79,31 @@ export function useSchool(): SchoolContextState {
         role?: Role;
         school_id: string;
         permissions?: { attendance?: boolean; students?: boolean; finance?: boolean };
-        schools?: { name?: string; org_type?: string; currency?: string } | { name?: string; org_type?: string; currency?: string }[];
+        name?: string;
+        org_type?: string;
+        currency?: string;
+        suspended_at?: string | null;
       }[];
-      const orgs = list.map((row) => {
-        const joined = Array.isArray(row.schools) ? row.schools[0] : row.schools;
-        return {
-          id: row.school_id,
-          name: joined?.name ?? "بدون اسم",
-          orgType: joined?.org_type ?? "school",
-          role: (row.role ?? "teacher") as string,
-        };
-      });
+      const orgs = list.map((row) => ({
+        id: row.school_id,
+        name: row.name ?? "بدون اسم",
+        orgType: row.org_type ?? "school",
+        role: (row.role ?? "teacher") as string,
+      }));
       const saved = typeof window !== "undefined" ? window.localStorage.getItem("vexlap.org") : null;
       const data = list.find((row) => row.school_id === saved) ?? list[0];
+
+      if (data?.suspended_at) {
+        setState({
+          ...INITIAL,
+          loading: false,
+          userId: user.id,
+          userEmail: user.email ?? null,
+          orgs,
+          problem: "suspended",
+        });
+        return;
+      }
 
       if (!data) {
         setState({
@@ -105,19 +116,17 @@ export function useSchool(): SchoolContextState {
         return;
       }
 
-      const joined = (data as { schools?: { name?: string; org_type?: string; currency?: string } | { name?: string; org_type?: string; currency?: string }[] }).schools;
-      const row = Array.isArray(joined) ? joined[0] : joined;
-      const schoolName = row?.name ?? null;
-      const orgType = row?.org_type ?? "school";
-      setActiveCurrency(row?.currency ?? "EGP");
+      const schoolName = data.name ?? null;
+      const orgType = data.org_type ?? "school";
+      setActiveCurrency(data.currency ?? "EGP");
 
       setState({
         loading: false,
         userId: user.id,
         userEmail: user.email ?? null,
-        schoolId: (data as { school_id: string }).school_id,
+        schoolId: data.school_id,
         schoolName,
-        role: ((data as { role?: Role }).role ?? null) as Role | null,
+        role: (data.role ?? null) as Role | null,
         orgType,
         orgs,
         switchOrg: (id: string) => {
