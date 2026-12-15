@@ -9,8 +9,8 @@ import { arabicAuthError } from "@/lib/auth-errors";
 export default function JoinPage() {
   const [code, setCode] = useState("");
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [needsSignIn, setNeedsSignIn] = useState(false);
 
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,25 +57,25 @@ export default function JoinPage() {
     if (!supabase) return;
     setBusy(true);
     setError(null);
-    const { data, error: rpcError } = await supabase.rpc("accept_guardian_invite", {
+    const { data, error: rpcError } = await supabase.rpc("accept_guardian_phone_invite", {
       p_code: code.trim().toUpperCase(),
-      p_full_name: fullName.trim(),
-      p_email: email.trim(),
       p_password: password,
+      p_full_name: fullName.trim(),
     });
     if (rpcError) {
       setBusy(false);
       setError(rpcError.message);
       return;
     }
-    const result = data as { ok?: boolean; message?: string } | null;
+    const result = data as { ok?: boolean; message?: string; existing?: boolean; email?: string } | null;
     if (!result?.ok) {
       setBusy(false);
       setError(result?.message ?? "مش عارفين نربط الحساب دلوقتي.");
+      if (result?.existing) setNeedsSignIn(true);
       return;
     }
     const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
+      email: String(result.email ?? ""),
       password,
     });
     setBusy(false);
@@ -83,7 +83,7 @@ export default function JoinPage() {
       setError(arabicAuthError(signInError.message));
       return;
     }
-    setDone(true);
+    window.location.href = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/child/`;
   }
 
   return (
@@ -127,7 +127,7 @@ export default function JoinPage() {
               {signedIn === false ? (
                 <>
                   <Notice tone="info">
-                    اكتب اسمك وإيميلك وكلمة سر، والكود هيربطك بابنك على طول. مفيش إيميل هيتأكد. عايز تدخل بالرقم
+                    مفيش إيميل ومفيش تأكيد. اكتب اسمك وكلمة سر، والكود هيربطك بابنك على طول. عايز تدخل بالرقم
                     السري بدل حساب؟{" "}
                     <Link href="/family" className="font-bold text-accent">
                       صفحة ولي الأمر
@@ -136,19 +136,8 @@ export default function JoinPage() {
                   <Field label="اسمك">
                     <input
                       className={inputClass}
-                      required
                       value={fullName}
                       onChange={(event) => setFullName(event.target.value)}
-                    />
-                  </Field>
-                  <Field label="الإيميل">
-                    <input
-                      className={inputClass}
-                      type="email"
-                      required
-                      dir="ltr"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
                     />
                   </Field>
                   <Field label="كلمة السر" hint="8 حروف على الأقل.">
@@ -162,6 +151,15 @@ export default function JoinPage() {
                       onChange={(event) => setPassword(event.target.value)}
                     />
                   </Field>
+                  {needsSignIn ? (
+                    <Notice tone="info">
+                      الرقم ده عليه حساب قبل كده.{" "}
+                      <Link href="/login" className="font-bold text-accent">
+                        سجّل دخول
+                      </Link>{" "}
+                      وبعدها افتح الكود تاني.
+                    </Notice>
+                  ) : null}
                 </>
               ) : null}
               <button
