@@ -2,7 +2,9 @@
 -- item stops showing, a cancel that hides it from people who have not seen it,
 -- and a list the person opens. Phone push comes later with the PWA.
 
-create table if not exists notifications (
+drop table if exists notification_reads cascade;
+
+create table if not exists app_notifications (
   id uuid primary key default gen_random_uuid(),
   school_id uuid not null references schools(id) on delete cascade,
   title text not null,
@@ -18,8 +20,8 @@ create table if not exists notifications (
   canceled_by uuid
 );
 
-create table if not exists notification_reads (
-  notification_id uuid not null references notifications(id) on delete cascade,
+create table if not exists app_notification_reads (
+  notification_id uuid not null references app_notifications(id) on delete cascade,
   user_id uuid not null,
   opens integer not null default 0,
   first_open_at timestamptz,
@@ -27,12 +29,12 @@ create table if not exists notification_reads (
   primary key (notification_id, user_id)
 );
 
-alter table notifications enable row level security;
-alter table notification_reads enable row level security;
+alter table app_notifications enable row level security;
+alter table app_notification_reads enable row level security;
 -- no policies: reads and writes go through the definer functions below
 
 -- does this notification belong to this person right now?
-create or replace function notification_shows(p_row notifications, p_user uuid)
+create or replace function notification_shows(p_row app_notifications, p_user uuid)
 returns boolean
 language plpgsql
 stable
@@ -44,7 +46,7 @@ begin
      and (p_row.show_days is null or p_row.created_at + make_interval(days => p_row.show_days) > now())
      and (
        p_row.show_opens is null
-       or coalesce((select r.opens from notification_reads r
+       or coalesce((select r.opens from app_notification_reads r
                      where r.notification_id = p_row.id and r.user_id = p_user), 0) < p_row.show_opens
      );
 end;
@@ -67,10 +69,10 @@ begin
     select coalesce(jsonb_agg(jsonb_build_object(
              'id', n.id, 'title', n.title, 'body', n.body, 'at', n.created_at,
              'school', (select s.name from schools s where s.id = n.school_id),
-             'opened', coalesce((select r.opens from notification_reads r
+             'opened', coalesce((select r.opens from app_notification_reads r
                                   where r.notification_id = n.id and r.user_id = v_uid), 0) > 0
            ) order by n.created_at desc), '[]'::jsonb)
-    from notifications n
+    from app_notifications n
     where n.school_id in (select my_school_ids())
       and (
         n.audience_kind = 'all'
@@ -95,10 +97,10 @@ begin
     return jsonb_build_object('ok', false, 'error', 'not signed in');
   end if;
 
-  insert into notification_reads (notification_id, user_id, opens, first_open_at, last_open_at)
+  insert into app_notification_reads (notification_id, user_id, opens, first_open_at, last_open_at)
   values (p_id, v_uid, 1, now(), now())
   on conflict (notification_id, user_id) do update
-    set opens = notification_reads.opens + 1,
+    set opens = app_notification_reads.opens + 1,
         last_open_at = now();
 
   return jsonb_build_object('ok', true);
@@ -134,7 +136,7 @@ begin
     return jsonb_build_object('ok', false, 'error', 'اختار الشخص');
   end if;
 
-  insert into notifications (school_id, title, body, audience_kind, audience_role, audience_user,
+  insert into app_notifications (school_id, title, body, audience_kind, audience_role, audience_user,
                              show_days, show_opens, created_by)
   values (p_school, trim(p_title), nullif(trim(coalesce(p_body, '')), ''),
           p_audience_kind,
@@ -166,9 +168,9 @@ begin
              'audience_kind', n.audience_kind, 'audience_role', n.audience_role,
              'show_days', n.show_days, 'show_opens', n.show_opens,
              'canceled', n.canceled_at is not null,
-             'opened', (select count(*) from notification_reads r where r.notification_id = n.id)
+             'opened', (select count(*) from app_notification_reads r where r.notification_id = n.id)
            ) order by n.created_at desc), '[]'::jsonb)
-    from notifications n
+    from app_notifications n
     where n.school_id = p_school
     limit 100
   ));
@@ -183,7 +185,7 @@ set search_path = public
 as $$
 declare v_school uuid;
 begin
-  select school_id into v_school from notifications where id = p_id;
+  select school_id into v_school from app_notifications where id = p_id;
   if v_school is null then
     return jsonb_build_object('ok', false, 'error', 'الإشعار مش موجود');
   end if;
@@ -191,7 +193,7 @@ begin
     return jsonb_build_object('ok', false, 'error', 'مش مسموح');
   end if;
 
-  update notifications set canceled_at = now(), canceled_by = auth.uid() where id = p_id;
+  update app_notifications set canceled_at = now(), canceled_by = auth.uid() where id = p_id;
   return jsonb_build_object('ok', true);
 end;
 $$;
