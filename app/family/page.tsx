@@ -250,6 +250,11 @@ export default function FamilyPage() {
             <div className="mt-1 text-[11px] text-muted">
               {data.group ?? "—"} · <span dir="ltr">{data.code}</span> · {data.school}
             </div>
+            {remaining < 0 ? (
+              <div className="mt-2 rounded-xl border border-success/40 bg-success/10 px-2.5 py-2 text-[11px] font-bold text-success">
+                مفيش عليك حاجة، وفيه رصيد {egp(Math.abs(remaining))} لصالحكم.
+              </div>
+            ) : null}
             <div className="mt-3 text-[11px] text-muted">الحضور من أول السنة الدراسية</div>
             {data.attendance.sessions.length === 0 ? (
               <div className="mt-2 rounded-xl border border-line/70 bg-surface-2 px-3 py-2 text-[11px] leading-6 text-muted">
@@ -303,11 +308,11 @@ export default function FamilyPage() {
             <div className="mt-3 grid grid-cols-3 divide-x divide-line/60 text-center">
               <div>
                 <div className="text-sm font-extrabold text-fg">{egp(data.money.charged)}</div>
-                <div className="text-[10px] text-muted">المطلوب</div>
+                <div className="text-[10px] text-muted">المستحق</div>
               </div>
               <div>
                 <div className="text-sm font-extrabold text-success">{egp(data.money.paid)}</div>
-                <div className="text-[10px] text-muted">اتحصل</div>
+                <div className="text-[10px] text-muted">المدفوع</div>
               </div>
               <div>
                 <div className={`text-sm font-extrabold ${remaining > 0 ? "text-danger" : "text-success"}`}>{egp(Math.abs(remaining))}</div>
@@ -322,7 +327,7 @@ export default function FamilyPage() {
                     <li key={month.period} className="flex items-center justify-between gap-2 text-[11px]">
                       <span className="font-bold text-fg">{monthName(month.period)}</span>
                       <span className="text-muted">
-                        {egp(month.charged)} مطلوب · {egp(month.paid)} مدفوع
+                        {egp(month.charged)} مستحق · {egp(month.paid)} مدفوع
                       </span>
                       <span className={left > 0 ? "font-bold text-danger" : "font-bold text-success"}>
                         {left > 0 ? `${egp(left)} الباقي` : left < 0 ? `${egp(Math.abs(left))} زيادة` : "خلص"}
