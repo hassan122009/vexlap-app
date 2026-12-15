@@ -401,7 +401,7 @@ export default function StudentsPage() {
     if (rpcError) {
       if (rpcError.message.includes("معملش حساب")) {
         setNeedsInvite({ studentId: student.id, name: student.full_name });
-        setError(null);
+        setError(`${student.full_name} لسه معملتش حساب. كود الدعوة هو طريقها للدخول.`);
         return;
       }
       setError(rpcError.message);
