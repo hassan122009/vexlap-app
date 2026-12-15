@@ -49,10 +49,14 @@ export default function AppShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const school = useSchool();
   const terms = termsFor(school.orgType);
+  const ownerLike = school.role === "owner" || school.role === "admin";
+  const may = (key: string) => (ownerLike ? true : Boolean(school.grants?.[key]));
   const tabs = TABS.filter((tab) => {
-    if (tab.href === "/finance") return canUse(school, "finance");
-    if (tab.href === "/students") return canUse(school, "students");
-    if (tab.href === "/attendance") return canUse(school, "attendance");
+    if (tab.href === "/finance") return may("finance") && canUse(school, "finance");
+    if (tab.href === "/students") return may("students_read") && canUse(school, "students");
+    if (tab.href === "/attendance") return may("attendance");
+    if (tab.href === "/exams") return may("marks_write") || may("attendance");
+    if (tab.href === "/groups" || tab.href === "/schedule") return may("classes_read");
     return true;
   }).map((tab) =>
     tab.href === "/groups" ? { ...tab, label: terms.screen } : tab,

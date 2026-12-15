@@ -177,6 +177,12 @@ export default function LoginPage() {
         >
           نسيت كلمة السر؟
         </Link>
+        <p className="mt-2 text-xs text-muted">
+          معاك كود إعادة تعيين من المؤسسة؟{" "}
+          <Link href="/reset" className="font-bold text-accent">
+            غيّر كلمة السر بالكود
+          </Link>
+        </p>
         <p className="mt-4 text-sm text-muted">
           مفيش حساب؟{" "}
           <Link href="/onboarding" className="font-semibold text-accent">

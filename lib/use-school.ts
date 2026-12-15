@@ -16,6 +16,8 @@ export interface SchoolContextState {
   orgs: { id: string; name: string; orgType: string; role: string }[];
   /** true only for a VexLap platform admin: the database decides, not the UI */
   platformAdmin: boolean;
+  /** what the signed-in role may actually do here, straight from the database */
+  grants: Record<string, boolean>;
   switchOrg: (id: string) => void;
   permissions: { attendance?: boolean; students?: boolean; finance?: boolean };
   /** "not-configured" | "signed-out" | "no-school" | error message */
@@ -32,6 +34,7 @@ const INITIAL: SchoolContextState = {
   orgType: null,
   orgs: [],
   platformAdmin: false,
+  grants: {},
   switchOrg: () => {},
   permissions: { attendance: true, students: true, finance: false },
   problem: null,
@@ -125,10 +128,14 @@ export function useSchool(): SchoolContextState {
       const orgType = data.org_type ?? "school";
       setActiveCurrency(data.currency ?? "EGP");
 
+      const { data: grantRows } = await supabase.rpc("my_grants", { p_school_id: data.school_id });
+      const grants = (grantRows ?? {}) as Record<string, boolean>;
+
       setState({
         loading: false,
         userId: user.id,
         userEmail: user.email ?? null,
+        grants,
         schoolId: data.school_id,
         schoolName,
         role: (data.role ?? null) as Role | null,

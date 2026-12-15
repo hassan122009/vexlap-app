@@ -52,12 +52,20 @@ export default function SetupNotice({ problem }: { problem: string }) {
       <Card>
         <h2 className="text-lg font-bold text-fg">الحساب مش مربوط بمؤسسة</h2>
         <p className="mt-1 text-sm text-muted">كمّل التسجيل عشان تشوف مجموعاتك وطلابك.</p>
-        <Link
-          href="/onboarding"
-          className="mt-4 inline-flex rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white hover:brightness-110"
-        >
-          اعمل حساب
-        </Link>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            href="/onboarding"
+            className="inline-flex rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white hover:brightness-110"
+          >
+            اعمل حساب
+          </Link>
+          <Link
+            href="/join-request"
+            className="inline-flex rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg hover:bg-surface-2"
+          >
+            عندي كود مؤسسة
+          </Link>
+        </div>
       </Card>
     );
   }
