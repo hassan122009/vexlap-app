@@ -205,9 +205,11 @@ export default function OnboardingPage() {
           >
             انسخ الكود
           </button>
-          <p className="mt-2 text-[11px] leading-6 text-danger">
-            تحذير: الكود ده هو الطريقة الوحيدة ترجع بيها لو نسيت كلمة السر، لأن مفيش إيميل بيتبعت. لو ضاع، اعمل واحد جديد من الإعدادات وانت داخل.
-          </p>
+          <div className="mt-2">
+            <Notice tone="warn">
+              لو ضاع الكود، اعمل واحد جديد من الإعدادات وانت لسه داخل.
+            </Notice>
+          </div>
           <button
             type="button"
             className={`${ghostButton} mt-2 w-full`}
@@ -259,9 +261,6 @@ export default function OnboardingPage() {
           >
             {savedCode ? "✓ حفظت الكود في مكان آمن" : "أنا حفظت الكود في مكان آمن"}
           </button>
-          <p className="mt-2 text-[11px] leading-6 text-danger">
-            لو ضاع الكود ومش قادر تدخل، مفيش طريقة تانية ترجع بيها لوحدك.
-          </p>
           <button
             type="button"
             className={`${primaryButton} mt-4 w-full`}

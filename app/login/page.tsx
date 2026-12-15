@@ -14,6 +14,7 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guardianMode, setGuardianMode] = useState(false);
+  const [guardianDoor, setGuardianDoor] = useState(false);
   const [phone, setPhone] = useState("");
 
   async function submit(event: React.FormEvent) {
@@ -115,24 +116,59 @@ export default function LoginPage() {
           </div>
         ) : null}
 
-        <button
-          type="button"
-          className="mt-3 block w-full text-center text-xs font-bold text-accent"
-          onClick={() => {
-            setGuardianMode((value) => !value);
-            setError(null);
-          }}
-        >
-          {guardianMode ? "دخول الموظفين بالإيميل" : "ولي أمر؟ دخول برقم الموبايل"}
-        </button>
+        {guardianMode ? (
+          <button
+            type="button"
+            className="mt-3 block w-full text-center text-xs font-bold text-accent"
+            onClick={() => {
+              setGuardianMode(false);
+              setError(null);
+            }}
+          >
+            دخول الموظفين بالإيميل
+          </button>
+        ) : guardianDoor ? (
+          <div className="mt-4 rounded-2xl border border-line bg-surface-2 p-3">
+            <div className="text-xs font-bold text-fg">عندك حساب على التطبيق؟</div>
+            <button
+              type="button"
+              className="mt-2 w-full rounded-xl bg-accent px-3 py-2 text-xs font-bold text-white"
+              onClick={() => {
+                setGuardianMode(true);
+                setGuardianDoor(false);
+                setError(null);
+              }}
+            >
+              أيوه، عندي حساب — دخول برقم الموبايل
+            </button>
+            <Link
+              href="/family"
+              className="mt-2 block w-full rounded-xl border border-line px-3 py-2 text-center text-xs font-bold text-fg"
+            >
+              لأ، معنديش — دخول بكود الطالب والرقم السري
+            </Link>
+            <button
+              type="button"
+              className="mt-2 block w-full text-center text-[11px] font-bold text-muted"
+              onClick={() => setGuardianDoor(false)}
+            >
+              رجوع
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="mt-4 block w-full rounded-xl border border-line px-4 py-2 text-center text-xs font-bold text-fg"
+            onClick={() => {
+              setGuardianDoor(true);
+              setError(null);
+            }}
+          >
+            دخول ولي الأمر
+          </button>
+        )}
         <Link href="/recover" className="mt-4 block w-full text-center text-xs font-bold text-accent">
           نسيت كلمة السر؟
-        </Link>
-        <Link
-          href="/family"
-          className="mt-4 block w-full rounded-xl border border-line px-4 py-2 text-center text-xs font-bold text-fg"
-        >
-          دخول ولي الأمر — كود الطالب والرقم السري
         </Link>
         <p className="mt-4 text-sm text-muted">
           مفيش حساب؟{" "}
