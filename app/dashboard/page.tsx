@@ -40,6 +40,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [staffCount, setStaffCount] = useState(0);
+  const [staffDismissed, setStaffDismissed] = useState(false);
   const [flags, setFlags] = useState<
     { student_id: string; full_name: string; guardian_phone: string | null; group_name: string | null; streak: number }[]
   >([]);
@@ -57,9 +58,11 @@ export default function DashboardPage() {
       listGroups(supabase, school.schoolId),
       supabase.rpc("absence_flags", { p_school_id: school.schoolId, p_threshold: 3 }),
       supabase.from("memberships").select("user_id").eq("school_id", school.schoolId),
+      supabase.from("schools").select("setup_staff_dismissed").eq("id", school.schoolId).maybeSingle(),
     ])
-      .then(([sessionRows, groupRows, flagRows, memberRows]) => {
+      .then(([sessionRows, groupRows, flagRows, memberRows, flagRow]) => {
         setStaffCount(((memberRows.data ?? []) as { user_id: string }[]).length);
+        setStaffDismissed(Boolean((flagRow.data as { setup_staff_dismissed?: boolean } | null)?.setup_staff_dismissed));
         setSessions(sessionRows);
         setGroups(groupRows.filter((row) => row.active));
         setFlags((flagRows.data ?? []) as typeof flags);
@@ -90,10 +93,11 @@ export default function DashboardPage() {
   const showsStaffStep = school.orgType !== "private";
   const staffRequired = school.orgType === "school";
   const hasStaff = staffCount > 1;
-  const setupDone = hasClass && hasStudents;
+  const staffStepOpen = staffRequired && !hasStaff && !staffDismissed;
+  const setupDone = hasClass && hasStudents && !staffStepOpen;
   const requiredSteps = staffRequired ? 3 : 2;
   const doneSteps = (hasClass ? 1 : 0) + (hasStudents ? 1 : 0) + (staffRequired && hasStaff ? 1 : 0);
-  const currentStep = !hasClass ? 1 : !hasStudents ? 2 : staffRequired && !hasStaff ? 3 : 0;
+  const currentStep = !hasClass ? 1 : !hasStudents ? 2 : staffStepOpen ? 3 : 0;
   const setupSteps: { n: number; title: string; hint: string; href: string; action: string; done: boolean; optional?: boolean }[] = [
     {
       n: 1,
@@ -158,7 +162,7 @@ export default function DashboardPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className={`text-xs font-bold ${step.done ? "text-muted line-through" : "text-fg"}`}>{step.title}</span>
+                      <span className={`text-xs font-bold ${step.done ? "text-muted" : "text-fg"}`}>{step.title}</span>
                       {step.optional ? (
                         <span className="rounded-md bg-surface px-1.5 py-0.5 text-[9px] font-bold text-muted">اختياري</span>
                       ) : null}
@@ -169,6 +173,20 @@ export default function DashboardPage() {
                     <Link href={step.href} className={`${primaryButton} shrink-0 px-3 py-1.5 text-[11px]`}>
                       {step.action}
                     </Link>
+                  ) : null}
+                  {isCurrent && step.n === 3 ? (
+                    <button
+                      type="button"
+                      className="shrink-0 text-[10px] font-bold text-muted underline decoration-line underline-offset-4"
+                      onClick={async () => {
+                        const supabase = getSupabase();
+                        if (!supabase || !school.schoolId) return;
+                        setStaffDismissed(true);
+                        await supabase.from("schools").update({ setup_staff_dismissed: true }).eq("id", school.schoolId);
+                      }}
+                    >
+                      مش محتاج مدرسين دلوقتي
+                    </button>
                   ) : null}
                 </li>
               );
