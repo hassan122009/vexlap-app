@@ -63,12 +63,50 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     display: block;
     width: 100%;
   }
+  .print-sheet {
+    background: #ffffff !important;
+    color: #111111 !important;
+    padding: 0;
+  }
+  .print-sheet * {
+    color: #111111 !important;
+    background: #ffffff !important;
+    border-color: #666666 !important;
+  }
+  .print-sheet .print-head {
+    border-bottom: 2px solid #111111 !important;
+    margin: 0 0 6mm !important;
+    padding-bottom: 3mm !important;
+    font-size: 15pt !important;
+  }
   .print-sheet .print-card {
     break-inside: avoid;
     page-break-inside: avoid;
+    border: 1.5px dashed #666666 !important;
+    border-radius: 4mm !important;
+    padding: 5mm !important;
+    margin: 0 0 6mm !important;
+    min-height: 42mm;
+  }
+  .print-sheet .print-name {
+    font-size: 12pt !important;
+    font-weight: 800 !important;
+  }
+  .print-sheet .print-code {
+    font-size: 9pt !important;
+  }
+  .print-sheet .print-pin {
+    font-size: 30pt !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.12em !important;
+    direction: ltr;
+    text-align: left;
+  }
+  .print-sheet .print-hint {
+    font-size: 8pt !important;
   }
   @page {
     size: A4;
-    margin: 12mm;
+    margin: 14mm;
   }
 }

@@ -112,14 +112,14 @@ export default function GuardiansPage() {
       .join("");
     const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">` +
       `<title>أكواد أولياء الأمور — ${escapeHtml(schoolName)}</title><style>` +
-      `@page{size:A4;margin:12mm}` +
-      `body{font-family:Arial,sans-serif;margin:0;padding:0;color:#111}` +
-      `h1{font-size:15pt;margin:0 0 6mm;border-bottom:2px solid #111;padding-bottom:3mm}` +
-      `.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}` +
-      `.card{border:1px solid #999;border-radius:4mm;padding:5mm;break-inside:avoid;page-break-inside:avoid}` +
+      `@page{size:A4;margin:14mm}` +
+      `body{font-family:Arial,sans-serif;margin:0;padding:0;color:#111;background:#fff}` +
+      `h1{font-size:15pt;margin:0 0 7mm;border-bottom:2px solid #111;padding:0 0 3mm}` +
+      `.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;align-items:start}` +
+      `.card{border:1.5px dashed #666;border-radius:4mm;padding:5mm;min-height:42mm;break-inside:avoid;page-break-inside:avoid}` +
       `.name{font-size:11pt;font-weight:700;margin-bottom:2mm}` +
       `.code{font-size:9pt;color:#444;margin-bottom:1mm}` +
-      `.pin{font-size:26pt;font-weight:800;letter-spacing:.12em;direction:ltr;text-align:left;margin:2mm 0}` +
+      `.pin{font-size:30pt;font-weight:800;letter-spacing:.12em;direction:ltr;text-align:left;margin:2mm 0}` +
       `.hint{font-size:8pt;color:#666}` +
       `</style></head><body><h1>${escapeHtml(schoolName)} — أكواد دخول أولياء الأمور</h1>` +
       `<div class="grid">${cards}</div></body></html>`;
@@ -304,15 +304,15 @@ export default function GuardiansPage() {
 
       {issued && issued.length > 0 ? (
         <div className="print-sheet">
-          <div className="mb-3 border-b border-line pb-2 text-sm font-extrabold">
+          <div className="print-head mb-3 border-b border-line pb-2 text-sm font-extrabold">
             {school.schoolName} — أكواد دخول أولياء الأمور
           </div>
           {issued.map((row) => (
             <div key={row.student_code} className="print-card mb-3 rounded-xl border border-line p-3">
-              <div className="text-sm font-bold">{row.full_name}</div>
-              <div className="text-[11px]">كود الطالب: {row.student_code}</div>
-              <div className="text-lg font-extrabold" dir="ltr">{row.pin}</div>
-              <div className="text-[10px]">افتح فيكس لاب ← دخول ولي الأمر</div>
+              <div className="print-name text-sm font-bold">{row.full_name}</div>
+              <div className="print-code text-[11px]">كود الطالب: {row.student_code}</div>
+              <div className="print-pin text-lg font-extrabold" dir="ltr">{row.pin}</div>
+              <div className="print-hint text-[10px]">افتح فيكس لاب ← دخول ولي الأمر</div>
             </div>
           ))}
         </div>
