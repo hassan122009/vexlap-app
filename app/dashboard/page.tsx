@@ -282,6 +282,17 @@ export default function DashboardPage() {
 
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
+      {school.platformAdmin ? (
+        <section className="mb-4">
+          <a
+            href="/platform/"
+            className="flex items-center justify-between rounded-[18px] border border-accent/40 bg-accent/10 px-3 py-2 text-[11px] font-bold text-accent"
+          >
+            إدارة المنصة
+            <span className="text-[10px] text-muted">كل المؤسسات</span>
+          </a>
+        </section>
+      ) : null}
       {createdName ? (
         <section className="mb-4">
           <div className="rounded-[18px] border border-success/40 bg-success/10 px-3 py-2 text-[11px] font-bold leading-5 text-success">

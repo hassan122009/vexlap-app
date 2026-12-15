@@ -14,6 +14,8 @@ export interface SchoolContextState {
   role: Role | null;
   orgType: string | null;
   orgs: { id: string; name: string; orgType: string; role: string }[];
+  /** true only for a VexLap platform admin: the database decides, not the UI */
+  platformAdmin: boolean;
   switchOrg: (id: string) => void;
   permissions: { attendance?: boolean; students?: boolean; finance?: boolean };
   /** "not-configured" | "signed-out" | "no-school" | error message */
@@ -29,6 +31,7 @@ const INITIAL: SchoolContextState = {
   role: null,
   orgType: null,
   orgs: [],
+  platformAdmin: false,
   switchOrg: () => {},
   permissions: { attendance: true, students: true, finance: false },
   problem: null,
@@ -53,6 +56,8 @@ export function useSchool(): SchoolContextState {
 
       const { data: userData } = await supabase.auth.getUser();
       const user = userData?.user;
+      const { data: adminFlag } = await supabase.rpc("is_platform_admin");
+      const platformAdmin = adminFlag === true;
       if (!user) {
         if (!cancelled) setState({ ...INITIAL, loading: false, problem: "signed-out" });
         return;
@@ -129,6 +134,7 @@ export function useSchool(): SchoolContextState {
         role: (data.role ?? null) as Role | null,
         orgType,
         orgs,
+        platformAdmin,
         switchOrg: (id: string) => {
           try {
             window.localStorage.setItem("vexlap.org", id);
