@@ -87,7 +87,6 @@ export default function StudentsPage() {
   const [guardianPin, setGuardianPin] = useState<{ studentId: string; pin: string } | null>(null);
   const [askPhone, setAskPhone] = useState<{ studentId: string; name: string; phone: string } | null>(null);
   const [recovery, setRecovery] = useState<{ studentId: string; code: string } | null>(null);
-  const [needsInvite, setNeedsInvite] = useState<{ studentId: string; name: string } | null>(null);
   const [codesMenu, setCodesMenu] = useState<string | null>(null);
   const [report, setReport] = useState<{ studentId: string; url: string } | null>(null);
   const [detail, setDetail] = useState<{ student: Student } | null>(null);
@@ -405,8 +404,7 @@ export default function StudentsPage() {
     setBusy(false);
     if (rpcError) {
       if (rpcError.message.includes("معملش حساب")) {
-        setNeedsInvite({ studentId: student.id, name: student.full_name });
-        setError(`${student.full_name} لسه من غير حساب. كود الدعوة هو طريق الدخول.`);
+        setError(`${student.full_name} لسه من غير حساب. كود الدعوة هو طريق الدخول، وبيتعمل من قائمة أكواد ولي الأمر.`);
         return;
       }
       setError(rpcError.message);
@@ -756,9 +754,7 @@ export default function StudentsPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-bold text-fg">{student.full_name}</div>
-                    <div className="truncate text-[11px] text-muted">
-                      {className(student.class_id)} · <span dir="ltr">{student.student_code}</span>
-                    </div>
+                    <div className="truncate text-[11px] text-muted">{className(student.class_id)}</div>
                     {student.guardian_name ? (
                       <div className="truncate text-[11px] text-muted">ولي الأمر: {student.guardian_name}</div>
                     ) : null}
@@ -767,6 +763,9 @@ export default function StudentsPage() {
                         {student.guardian_phone}
                       </div>
                     ) : null}
+                    <div className="text-[11px] text-muted">
+                      كود الطالب: <span dir="ltr">{student.student_code}</span>
+                    </div>
                     <div className={`break-words text-[10px] font-bold leading-tight ${linkedStudents.has(student.id) ? "text-success" : "text-muted/70"}`}>
                       {linkedStudents.has(student.id)
                         ? "ولي الأمر مربوط بالتطبيق"
@@ -823,7 +822,7 @@ export default function StudentsPage() {
                       ? "من غير رقم ولي أمر"
                       : hasAccount
                         ? "ولي الأمر عنده حساب على التطبيق"
-                        : "عنده رقم ولسه معملش حساب";
+                        : "عنده رقم ولسه من غير حساب";
                     return (
                       <div className="mt-2 w-full basis-full rounded-xl border border-line/70 bg-surface-2 px-3 py-2">
                         <div className="text-[11px] font-bold text-fg">{state}</div>
@@ -849,7 +848,7 @@ export default function StudentsPage() {
                                 makeInvite(student);
                               }}
                             >
-                              كود دعوة للحساب
+                              اعمل كود دعوة
                             </button>
                           ) : (
                             <button
