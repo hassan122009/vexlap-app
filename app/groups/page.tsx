@@ -367,12 +367,12 @@ export default function GroupsPage() {
                       </div>
                       {feePreview.priceChanges > 0 ? (
                         <div className="mt-1 text-warn">
-                          {studentsCount(feePreview.priceChanges)} سعرهم هيتغير لـ {egp(feePreview.price)}
+                          {studentsCount(feePreview.priceChanges)} {feePreview.priceChanges === 1 ? "سعره" : "سعرهم"} هيتغير لـ {egp(feePreview.price)}
                         </div>
                       ) : null}
                       {feePreview.planChanges > 0 ? (
                         <div className="mt-1 text-warn">
-                          {studentsCount(feePreview.planChanges)} خطتهم هتتغير لـ {PLAN_LABELS[feePreview.plan]}
+                          {studentsCount(feePreview.planChanges)} {feePreview.planChanges === 1 ? "خطته" : "خطتهم"} هتتغير لـ {PLAN_LABELS[feePreview.plan]}
                         </div>
                       ) : null}
                       {feePreview.students === 0 ? <div className="mt-1 text-muted">مفيش طلبة في الفصل.</div> : null}
