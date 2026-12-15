@@ -836,7 +836,7 @@ export default function StudentsPage() {
                     </div>
                   ) : null}
                   {invite && invite.studentId === student.id ? (
-                    <div className="mt-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2">
+                    <div className="mt-2 w-full basis-full rounded-xl border border-accent/40 bg-accent/10 px-3 py-2">
                       <div className="text-[11px] text-muted">كود دعوة ولي الأمر (صالح 7 أيام، مرة واحدة)</div>
                       <div className="mt-1 text-lg font-extrabold tracking-widest text-fg" dir="ltr">
                         {invite.code}
