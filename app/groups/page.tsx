@@ -14,6 +14,16 @@ import { studentsCount } from "@/lib/format";
 import { PLAN_LABELS, SCHOOL_GRADES, createGroup, egp, listGroups, type GroupSummary, type PaymentPlan } from "@/lib/groups";
 import { academicYearNow, toLatinDigits } from "@/lib/format";
 
+/** Class names all start with "الصف", so the card badge takes the last part: "الثالث الثانوي - ج" reads ج. */
+function groupMark(name: string): string {
+  const parts = (name ?? "")
+    .split(/[-–—]/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const last = parts[parts.length - 1] ?? name ?? "";
+  return (last || "?").charAt(0);
+}
+
 export default function GroupsPage() {
   const school = useSchool();
   const t = termsFor(school.orgType);
@@ -293,7 +303,7 @@ export default function GroupsPage() {
                       </div>
                     </div>
                     <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-2/20 text-sm font-extrabold text-fg">
-                      {group.group_name.trim().charAt(0)}
+                      {groupMark(group.group_name)}
                     </span>
                   </div>
                   <div className="mt-3 flex items-center gap-2 px-4">

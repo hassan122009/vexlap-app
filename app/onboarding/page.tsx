@@ -131,9 +131,9 @@ export default function OnboardingPage() {
         <Card>جاري التحميل...</Card>
       ) : step === "account" ? (
         <Card>
-          <h1 className="text-xl font-extrabold text-fg">{t.signupTitle}</h1>
+          <h1 className="text-xl font-extrabold text-fg">اعمل حسابك</h1>
           <p className="mt-1 text-sm text-muted">
-            الإيميل ده هو اللي هتدخل بيه، والحساب ده هيبقى {t.owner}.
+            الإيميل ده هو اللي هتدخل بيه، وأنت هتبقى صاحب الحساب. نوع الحساب هتختاره في الخطوة الجاية.
           </p>
           <form onSubmit={createAccount} className="mt-5 space-y-3">
             <Field label="اسمك">

@@ -640,7 +640,7 @@ export default function StudentsPage() {
           value={classFilter}
           onChange={(event) => setClassFilter(event.target.value)}
         >
-          <option value="">كل {t.unitPlural}</option>
+          <option value="">كل {t.unitPluralDef}</option>
           {classes.map((row) => (
             <option key={row.id} value={row.id}>
               {row.name}
@@ -1284,7 +1284,7 @@ export default function StudentsPage() {
               />
             </Field>
             <p className="mt-1 text-[10px] leading-5 text-muted">
-              كل سطر طالب. الفصل مطلوب، والكود لو مش موجود بيتعمل من الاسم.
+              كل سطر طالب. {t.unitDef} مطلوب، والكود لو مش موجود بيتعمل من الاسم.
             </p>
             <button
               type="button"

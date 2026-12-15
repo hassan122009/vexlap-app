@@ -28,8 +28,8 @@ export default function FinancePage() {
   const [rows, setRows] = useState<BalanceRow[]>([]);
 
   const owing = useMemo(() => {
-    const owingRows = rows.filter((row) => row.balance > 0);
-    return { count: owingRows.length, total: owingRows.reduce((sum, row) => sum + row.balance, 0) };
+    const owingRows = rows.filter((row) => row.period_due > 0);
+    return { count: owingRows.length, total: owingRows.reduce((sum, row) => sum + row.period_due, 0) };
   }, [rows]);
   const [expenses, setExpenses] = useState(0);
   const [month, setMonth] = useState(() => new Date().getMonth());
@@ -57,7 +57,19 @@ export default function FinancePage() {
     { key: string; kind: "charge" | "payment"; label: string; amount: number; date: string; running: number }[]
   >([]);
   const [receipt, setReceipt] = useState<
-    { no: string; name: string; group: string; amount: number; method: string; date: string; code?: string; remaining?: number } | null
+    {
+      no: string;
+      name: string;
+      group: string;
+      amount: number;
+      method: string;
+      date: string;
+      code?: string;
+      remaining?: number;
+      period?: string;
+      periodRemaining?: number;
+      overallRemaining?: number;
+    } | null
   >(null);
 
   const [reloadKey, setReloadKey] = useState(0);
@@ -166,7 +178,7 @@ export default function FinancePage() {
   const totals = useMemo(() => {
     const charged = rows.reduce((sum, row) => sum + row.charged, 0);
     const paid = rows.reduce((sum, row) => sum + row.paid, 0);
-    const due = rows.reduce((sum, row) => sum + Math.max(row.balance, 0), 0);
+    const due = rows.reduce((sum, row) => sum + row.period_due, 0);
     const credit = rows.reduce((sum, row) => sum + Math.max(-row.balance, 0), 0);
     return { charged, paid, due, credit };
   }, [rows]);
@@ -175,7 +187,7 @@ export default function FinancePage() {
     const phone = waNumber(phones[row.student_id]);
     if (!phone) return null;
     const groupPhrase = row.group_name.trim().startsWith(t.unit) ? row.group_name.trim() : `${t.unitTo} ${row.group_name}`;
-    const text = `السلام عليكم، مع حضرتك ${school.schoolName ?? ""}. متبقي على ${row.student_name} ${egp(row.balance)} ${groupPhrase} عن شهر ${MONTHS[month]}. لو تحب نبعت تفاصيل الحساب أو تحدد ميعاد، أنا تحت أمرك.`;
+    const text = `السلام عليكم، مع حضرتك ${school.schoolName ?? ""}. متبقي على ${row.student_name} ${egp(row.period_due > 0 ? row.period_due : row.balance)} ${groupPhrase} عن شهر ${MONTHS[month]}. لو تحب نبعت تفاصيل الحساب أو تحدد ميعاد، أنا تحت أمرك.`;
     return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   }
 
@@ -183,8 +195,8 @@ export default function FinancePage() {
     const term = search.trim();
     return rows.filter((row) => {
       if (term && !row.student_name.includes(term)) return false;
-      if (chip === "due") return row.balance > 0;
-      if (chip === "paid") return row.balance <= 0;
+      if (chip === "due") return row.period_due > 0;
+      if (chip === "paid") return row.period_due <= 0 && row.balance <= 0;
       if (chip === "extra") return row.charged > row.paid && row.paid > 0;
       return true;
     });
@@ -238,7 +250,7 @@ export default function FinancePage() {
       return;
     }
     const CHARGES: Record<string, string> = {
-      lesson: "اشتراك",
+      lesson: "حصة",
       book: "كتاب",
       notes: "مذكرات",
       exam: "امتحان",
@@ -246,10 +258,12 @@ export default function FinancePage() {
     };
     const rows: { key: string; kind: "charge" | "payment"; label: string; amount: number; date: string }[] = [];
     for (const item of (charges.data ?? []) as { id: string; kind: string; amount: number | string; period: string | null; note: string | null; created_at: string }[]) {
+      const note = (item.note ?? "").trim();
+      const base = note || CHARGES[item.kind] || item.kind;
       rows.push({
         key: `c-${item.id}`,
         kind: "charge",
-        label: `${CHARGES[item.kind] ?? item.kind}${item.period ? ` · ${item.period}` : ""}`,
+        label: `${base}${item.period && !base.includes(item.period) ? ` · ${item.period}` : ""}`,
         amount: Number(item.amount ?? 0),
         date: item.created_at,
       });
@@ -312,6 +326,11 @@ export default function FinancePage() {
     return list;
   }
 
+  function monthPeriod(): string {
+    const year = new Date().getFullYear();
+    return `${year}-${String(month + 1).padStart(2, "0")}`;
+  }
+
   function periodLabel(period: string): string {
     const [year, month] = period.split("-").map((part) => Number(part));
     return `${MONTHS[(month ?? 1) - 1] ?? ""} ${year}`;
@@ -346,6 +365,31 @@ export default function FinancePage() {
       return;
     }
     const saved = data as { receipt_no?: string; amount?: number; paid_at?: string };
+    // The verdict belongs to the month the money was booked to, not to the year's net.
+    const booked = payPeriod || monthPeriod();
+    const [{ data: chargeRows }, { data: payRows }] = await Promise.all([
+      supabase.from("charges").select("amount, period").eq("enrolment_id", paying.enrolment_id),
+      supabase
+        .from("payments")
+        .select("amount, period")
+        .eq("enrolment_id", paying.enrolment_id)
+        .is("cancelled_at", null),
+    ]);
+    const perPeriod = new Map<string, { charged: number; paid: number }>();
+    const bucket = (key: string) => {
+      const current = perPeriod.get(key) ?? { charged: 0, paid: 0 };
+      perPeriod.set(key, current);
+      return current;
+    };
+    for (const row of (chargeRows ?? []) as { amount: number | string; period: string | null }[]) {
+      bucket(row.period ?? "").charged += Number(row.amount ?? 0);
+    }
+    for (const row of (payRows ?? []) as { amount: number | string; period: string | null }[]) {
+      bucket(row.period ?? "").paid += Number(row.amount ?? 0);
+    }
+    const bookedBucket = perPeriod.get(booked) ?? { charged: 0, paid: 0 };
+    let overallRemaining = 0;
+    for (const value of perPeriod.values()) overallRemaining += Math.max(value.charged - value.paid, 0);
     setReceipt({
       no: saved.receipt_no ?? "—",
       name: paying.student_name,
@@ -355,6 +399,9 @@ export default function FinancePage() {
       date: saved.paid_at ?? new Date().toISOString(),
       code: paying.student_code,
       remaining: paying.balance - amount,
+      period: booked,
+      periodRemaining: bookedBucket.charged - bookedBucket.paid,
+      overallRemaining,
     });
     const over = amount - paying.balance;
     if (over > 0.001) {
@@ -368,7 +415,7 @@ export default function FinancePage() {
   }
 
   function exportBalances() {
-    const header = ["الاسم", "الكود", "المجموعة", "المطلوب", "المدفوع", "المتبقي", "الحالة"];
+    const header = ["الاسم", "الكود", t.unitColumn, "المطلوب", "المدفوع", "المتبقي", "الحالة"];
     const lines = [header.join(",")];
     for (const row of visible) {
       lines.push(
@@ -420,7 +467,7 @@ export default function FinancePage() {
               <span className="font-bold text-fg">{receipt.name}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted">المجموعة</span>
+              <span className="text-muted">{t.unitColumn}</span>
               <span className="text-fg">{receipt.group}</span>
             </div>
             <div className="flex justify-between">
@@ -435,13 +482,31 @@ export default function FinancePage() {
               <span className="text-muted">كود الطالب</span>
               <span className="font-bold text-fg" dir="ltr">{receipt.code || "—"}</span>
             </div>
-            {typeof receipt.remaining === "number" ? (
-              <div className="flex justify-between">
-                <span className="text-muted">الباقي بعد الدفعة</span>
-                <span className={`font-bold ${receipt.remaining > 0 ? "text-danger" : "text-success"}`} dir="ltr">
-                  {receipt.remaining > 0 ? egp(receipt.remaining) : receipt.remaining < 0 ? `رصيد دائن ${egp(-receipt.remaining)}` : "خلاص سدد"}
-                </span>
-              </div>
+            {typeof receipt.periodRemaining === "number" ? (
+              <>
+                <div className="flex justify-between">
+                  <span className="text-muted">{`الباقي على ${periodLabel(receipt.period ?? monthPeriod())}`}</span>
+                  <span className={`font-bold ${receipt.periodRemaining > 0 ? "text-danger" : "text-success"}`} dir="ltr">
+                    {receipt.periodRemaining > 0 ? egp(receipt.periodRemaining) : "خلاص سدد"}
+                  </span>
+                </div>
+                {receipt.periodRemaining <= 0 && (receipt.overallRemaining ?? 0) > 0.001 ? (
+                  <div className="flex justify-between">
+                    <span className="text-muted">لسه على الطالب في شهور تانية</span>
+                    <span className="font-bold text-danger" dir="ltr">
+                      {egp(receipt.overallRemaining ?? 0)}
+                    </span>
+                  </div>
+                ) : null}
+                {receipt.periodRemaining < -0.001 ? (
+                  <div className="flex justify-between">
+                    <span className="text-muted">{`دفعت زيادة في ${periodLabel(receipt.period ?? monthPeriod())}`}</span>
+                    <span className="font-bold text-success" dir="ltr">
+                      {egp(-receipt.periodRemaining)}
+                    </span>
+                  </div>
+                ) : null}
+              </>
             ) : null}
             <div className="flex justify-between">
               <span className="text-muted">المؤسسة</span>
@@ -754,7 +819,7 @@ export default function FinancePage() {
                     ) : null}
                   </div>
                   <div className="truncate text-[11px] text-muted">{row.group_name}</div>
-                  {row.balance > 0 ? (
+                  {row.period_due > 0 ? (
                     reminderHref(row) ? (
                       <a
                         href={reminderHref(row) as string}
@@ -770,8 +835,12 @@ export default function FinancePage() {
                   ) : null}
                 </div>
                 <div className="text-end">
-                  <div className={`text-sm font-extrabold ${row.balance > 0 ? "text-danger" : row.balance < 0 ? "text-success" : "text-muted"}`}>
-                    {egp(Math.abs(row.balance))}
+                  <div
+                    className={`text-sm font-extrabold ${
+                      row.period_due > 0 ? "text-danger" : row.balance < 0 ? "text-success" : "text-muted"
+                    }`}
+                  >
+                    {egp(row.period_due > 0 ? row.period_due : Math.abs(row.balance))}
                   </div>
                   <div className="mt-1 flex gap-1">
                     <button
@@ -779,8 +848,8 @@ export default function FinancePage() {
                       className="rounded-lg border border-accent/40 px-2 py-1 text-[10px] font-bold text-accent"
                       onClick={() => {
                         setPaying(row);
-                        setPayAmount(row.balance > 0 ? String(row.balance) : "");
-                        setPayPeriod(recentPeriods()[0] ?? "");
+                        setPayAmount(row.period_due > 0 ? String(row.period_due) : "");
+                        setPayPeriod(monthPeriod());
                       }}
                     >
                       سجّل دفعة

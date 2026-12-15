@@ -6,7 +6,7 @@ import SetupNotice from "@/components/SetupNotice";
 import { EmptyState, Notice, Spinner, ghostButton, primaryButton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
-import { arabicCount } from "@/lib/format";
+import { arabicCount, waNumber } from "@/lib/format";
 
 interface LinkRow {
   id: string;
@@ -31,18 +31,21 @@ export default function GuardiansPage() {
   const [busy, setBusy] = useState(false);
   const [overview, setOverview] = useState<
     {
+      phone: string;
+      guardian_name: string;
+      children: string;
+      student_codes: string;
       student_id: string;
-      full_name: string;
-      student_code: string;
-      class_name: string | null;
-      guardian_phone: string | null;
       has_pin: boolean;
       last_seen: string | null;
       sessions: number;
     }[]
   >([]);
   const [accessFilter, setAccessFilter] = useState<"all" | "phone" | "in" | "out">("all");
-  const [issued, setIssued] = useState<{ full_name: string; student_code: string; pin: string }[] | null>(null);
+  const [issued, setIssued] = useState<
+    { phone: string; guardian_name: string; children: string; student_codes: string; pin: string }[] | null
+  >(null);
+  const [copied, setCopied] = useState<string | null>(null);
   const [counts, setCounts] = useState<{ phones: number; signed_in: number } | null>(null);
 
   const load = useCallback(async () => {
@@ -105,13 +108,16 @@ export default function GuardiansPage() {
     );
   }
 
-  function downloadSheet(rows: { full_name: string; student_code: string; pin: string }[]) {
+  function downloadSheet(
+    rows: { phone: string; guardian_name: string; children: string; student_codes: string; pin: string }[],
+  ) {
     const schoolName = school.schoolName ?? "";
     const cards = rows
       .map(
         (row) =>
-          `<div class="card"><div class="name">${escapeHtml(row.full_name)}</div>` +
-          `<div class="code">كود الطالب: ${escapeHtml(row.student_code)}</div>` +
+          `<div class="card"><div class="name">${escapeHtml(row.guardian_name)}</div>` +
+          `<div class="code">الطلبة: ${escapeHtml(row.children)}</div>` +
+          `<div class="code">كود الطالب: ${escapeHtml(row.student_codes)}</div>` +
           `<div class="pin">${escapeHtml(row.pin)}</div>` +
           `<div class="hint">افتح ${escapeHtml(familyUrl)} ← دخول ولي الأمر</div></div>`,
       )
@@ -141,7 +147,7 @@ export default function GuardiansPage() {
   async function issueAll() {
     const supabase = getSupabase();
     if (!supabase || !school.schoolId) return;
-    const missing = overview.filter((row) => row.guardian_phone && !row.has_pin).length;
+    const missing = overview.filter((row) => row.phone && !row.has_pin).length;
     const ok = window.confirm(
       `هيتعمل كود جديد لعدد ${missing} من أولياء الأمور لسه من غير كود، والأكواد القديمة بتاعتهم هتبطل. نكمل؟`,
     );
@@ -156,7 +162,7 @@ export default function GuardiansPage() {
       setError(rpcError.message);
       return;
     }
-    setIssued((data ?? []) as { full_name: string; student_code: string; pin: string }[]);
+    setIssued((data ?? []) as { phone: string; guardian_name: string; children: string; student_codes: string; pin: string }[]);
     await load();
   }
 
@@ -177,14 +183,14 @@ export default function GuardiansPage() {
       setError(rpcError.message);
       return;
     }
-    const rows = (data ?? []) as { full_name: string; student_code: string; pin: string }[];
+    const rows = (data ?? []) as { phone: string; guardian_name: string; children: string; student_codes: string; pin: string }[];
     setIssued(rows);
     if (rows.length > 0) downloadSheet(rows);
     await load();
   }
 
   function withPhoneCount() {
-    return overview.filter((row) => row.guardian_phone).length;
+    return overview.filter((row) => row.phone).length;
   }
 
   async function removeLink(id: string) {
@@ -223,12 +229,11 @@ export default function GuardiansPage() {
 
 
       {(() => {
-        const withPhone = overview.filter((row) => row.guardian_phone);
+        const withPhone = overview.filter((row) => row.phone);
         const signedIn = withPhone.filter((row) => row.sessions > 0);
         const shown = withPhone.filter((row) => {
           if (accessFilter === "in") return row.sessions > 0;
           if (accessFilter === "out") return row.sessions === 0;
-          if (accessFilter === "phone") return Boolean(row.guardian_phone);
           return true;
         });
         const missing = withPhone.filter((row) => !row.has_pin).length;
@@ -277,7 +282,9 @@ export default function GuardiansPage() {
             {issued && issued.length > 0 ? (
               <div className="mt-3 rounded-xl border border-success/40 bg-success/10 px-3 py-2">
                 <div className="text-[11px] font-bold text-success">
-                  اتعمل {arabicCount(issued.length, "كود واحد", "كودين", "أكواد", "كود")}. دي المرة الوحيدة اللي هتشوفهم فيها.
+                  اتعمل {arabicCount(issued.length, "كود واحد", "كودين", "أكواد", "كود")} لـ{" "}
+                  {arabicCount(issued.length, "ولي أمر واحد", "ولي أمرين", "أولياء أمور", "ولي أمر")}. الكود بيغطي كل
+                  أولاده، ودي المرة الوحيدة اللي هتشوفه فيها.
                 </div>
                 <button type="button" className={`${ghostButton} mt-2 w-full`} onClick={() => window.print()}>
                   اطبع الكشف
@@ -286,12 +293,14 @@ export default function GuardiansPage() {
             ) : null}
             <ul className="mt-3 space-y-1.5">
               {shown.slice(0, 40).map((row) => (
-                <li key={row.student_id} className="flex items-center justify-between gap-2 text-[11px]">
+                <li key={row.phone} className="flex items-center justify-between gap-2 text-[11px]">
                   <span className="min-w-0">
-                    <span className="block truncate text-fg">{row.full_name}</span>
+                    <span className="block truncate text-fg">{row.guardian_name}</span>
+                    <span className="block truncate text-[10px] text-muted">
+                      {row.children}
+                    </span>
                     <span className="block text-[10px] text-muted" dir="ltr">
-                      {row.student_code}
-                      {row.class_name ? ` · ${row.class_name}` : ""}
+                      {row.phone} · {row.student_codes}
                     </span>
                   </span>
                   <span className={`shrink-0 font-bold ${row.sessions > 0 ? "text-success" : row.has_pin ? "text-warn" : "text-muted"}`}>
@@ -309,15 +318,74 @@ export default function GuardiansPage() {
       })()}
 
       {issued && issued.length > 0 ? (
+        <div className="mb-4 rounded-[22px] border border-success/40 bg-surface p-4 print:hidden">
+          <div className="text-sm font-bold text-fg">أكواد النهاردة</div>
+          <div className="mt-1 text-[11px] leading-5 text-muted">
+            الكود الواحد بيفتح كل أولاد ولي الأمر. ابعت لكل واحد كوده على واتساب، أو انسخه وابعته بنفسك.
+          </div>
+          <ul className="mt-3 space-y-2">
+            {issued.map((row) => {
+              const wa = waNumber(row.phone);
+              const message = `السلام عليكم، مع حضرتك ${school.schoolName ?? ""}. كود متابعة ابنك على فيكس لاب: ${row.student_codes}. افتح ${familyUrl} واكتب كود الطالب والرقم السري ${row.pin}.`;
+              return (
+                <li key={row.phone} className="rounded-xl border border-line/70 bg-surface-2 px-3 py-3">
+                  <div className="text-[11px] font-bold text-fg">{row.guardian_name}</div>
+                  <div className="mt-0.5 text-[10px] text-muted">{row.children}</div>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="text-lg font-extrabold tracking-[0.18em] text-fg" dir="ltr">
+                      {row.pin}
+                    </span>
+                    <span className="text-[10px] text-muted" dir="ltr">
+                      {row.student_codes}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      type="button"
+                      className={`${ghostButton} flex-1 px-2 py-1.5 text-[11px]`}
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(row.pin);
+                          setCopied(row.phone);
+                          window.setTimeout(() => setCopied(null), 2000);
+                        } catch {
+                          setError("المتصفح مش سامح بالنسخ. اكتب الرقم من الشاشة.");
+                        }
+                      }}
+                    >
+                      {copied === row.phone ? "اتنسخ" : "انسخ الكود"}
+                    </button>
+                    {wa ? (
+                      <a
+                        href={`https://wa.me/${wa}?text=${encodeURIComponent(message)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`${ghostButton} flex-1 px-2 py-1.5 text-center text-[11px]`}
+                      >
+                        واتساب
+                      </a>
+                    ) : (
+                      <span className="flex-1 text-center text-[10px] text-muted">مفيش رقم</span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+
+      {issued && issued.length > 0 ? (
         <div className="print-sheet">
           <div className="print-head mb-3 border-b border-line pb-2 text-sm font-extrabold">
             {school.schoolName} — أكواد دخول أولياء الأمور
           </div>
           <div className="print-grid">
           {issued.map((row) => (
-            <div key={row.student_code} className="print-card mb-3 rounded-xl border border-line p-3">
-              <div className="print-name text-sm font-bold">{row.full_name}</div>
-              <div className="print-code text-[11px]">كود الطالب: {row.student_code}</div>
+            <div key={row.phone} className="print-card mb-3 rounded-xl border border-line p-3">
+              <div className="print-name text-sm font-bold">{row.guardian_name}</div>
+              <div className="print-code text-[11px]">الطلبة: {row.children}</div>
+              <div className="print-code text-[11px]">كود الطالب: {row.student_codes}</div>
               <div className="print-pin text-lg font-extrabold" dir="ltr">{row.pin}</div>
               <div className="print-hint text-[10px]">افتح {familyUrl} ← دخول ولي الأمر</div>
             </div>

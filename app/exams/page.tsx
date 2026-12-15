@@ -171,15 +171,19 @@ export default function ExamsPage() {
         problems[student.id] = "مش رقم";
         continue;
       }
-      if (value < 0 || value > max) {
-        problems[student.id] = `من 0 إلى ${max}`;
+      if (value < 0) {
+        problems[student.id] = "أقل من صفر";
+        continue;
+      }
+      if (value > max) {
+        problems[student.id] = `أعلى من ${max}`;
         continue;
       }
       payload.push({ exam_id: openExam.id, student_id: student.id, score: value });
     }
     setFieldErrors(problems);
     if (Object.keys(problems).length > 0) {
-      setError("فيه درجات برّه المدى. صحّحها في الخانة اللي عليها علامة، والباقي هيتحفظ معاها.");
+      setError("فيه درجات مش مظبوطة: الدرجة أعلى من أقصى درجة في الامتحان. صحّح الخانة اللي عليها علامة، والباقي هيتحفظ معاها.");
       return;
     }
     setError(null);
@@ -319,7 +323,14 @@ export default function ExamsPage() {
         {loading ? (
           <Spinner />
         ) : exams.length === 0 ? (
-          <EmptyState title="مفيش امتحانات لسه" hint={`اعمل ${t.unit} الأول، وبعدها أضف امتحان ودرجاته.`} />
+          <EmptyState
+            title="مفيش امتحانات لسه"
+            hint={
+              groups.length === 0
+                ? `اعمل ${t.unit} الأول، وبعدها أضف امتحان ودرجاته.`
+                : "أضف امتحان من فوق، وبعدها سجّل درجات الطلبة."
+            }
+          />
         ) : (
           <ul className="space-y-2">
             {exams.map((exam) => (
@@ -338,10 +349,10 @@ export default function ExamsPage() {
                       </div>
                     </div>
                     <div className="text-end">
-                      <div className="text-sm font-extrabold text-accent">
-                        {exam.average === null ? "—" : Math.round(exam.average * 10) / 10}
+                      <div className="text-[11px] font-extrabold text-accent">
+                        {exam.average === null ? "—" : `${Math.round(exam.average * 10) / 10} من ${exam.max_score}`}
                       </div>
-                      <div className="text-[10px] text-muted">متوسط</div>
+                      <div className="text-[10px] text-muted">المتوسط</div>
                     </div>
                   </div>
                 </button>
@@ -379,7 +390,9 @@ export default function ExamsPage() {
             {summary ? (
               <div className="mt-3 grid grid-cols-3 divide-x divide-line/60 rounded-xl border border-line bg-surface-2 py-2 text-center">
                 <div>
-                  <div className="text-sm font-extrabold text-fg">{Math.round(summary.average * 10) / 10}</div>
+                  <div className="text-sm font-extrabold text-fg">
+                    {Math.round(summary.average * 10) / 10} من {openExam.max_score}
+                  </div>
                   <div className="text-[11px] text-muted">المتوسط</div>
                 </div>
                 <div>

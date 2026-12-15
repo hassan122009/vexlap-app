@@ -235,7 +235,7 @@ export default function StaffPage() {
         <h3 className="mb-2 text-sm font-bold text-fg">دعوة بلينك</h3>
         <p className="text-xs leading-6 text-muted">
           لو المدرس معندوش حساب، اعمل دعوة بلينك وابعتهاله على واتساب. هيفتح اللينك، يكتب اسمه وإيميله وكلمة سر،
-          ويدخل بالصلاحيات اللي مختارة هنا من غير أي تأكيد إيميل.
+          ويدخل على طول بصلاحيات الدور اللي هتختاره، من غير أي تأكيد إيميل.
         </p>
         <button
           type="button"

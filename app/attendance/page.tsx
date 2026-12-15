@@ -25,6 +25,8 @@ import { STATUS_LABELS, STATUS_ORDER, STATUS_ACTIVE, formatArabicDate, studentsC
 import { ar } from "@/lib/org";
 import type { AttendanceStatus, ClassRow, Student } from "@/lib/types";
 
+const PERIOD_ORDINALS = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة"];
+
 interface Mark {
   status: AttendanceStatus;
   method: "card" | "manual";
@@ -37,7 +39,8 @@ export default function AttendancePage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [classId, setClassId] = useState("");
   const [date, setDate] = useState("");
-  const [period, setPeriod] = useState("morning");
+  const [period, setPeriod] = useState("1");
+  const [slots, setSlots] = useState<{ value: string; label: string }[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [marks, setMarks] = useState<Record<string, Mark>>({});
   const [dirty, setDirty] = useState(false);
@@ -47,6 +50,54 @@ export default function AttendancePage() {
   const [flash, setFlash] = useState<string | null>(null);
   const [cardUid, setCardUid] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
+
+  // The period picker reads the class's own timetable, so الحصة الأولى is the first
+  // slot it actually has, not a generic list.
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase || !classId) {
+      setSlots([]);
+      return;
+    }
+    let cancelled = false;
+    supabase
+      .from("sessions")
+      .select("starts_at")
+      .eq("class_id", classId)
+      .order("starts_at", { ascending: true })
+      .then(({ data }) => {
+        if (cancelled) return;
+        const seen = new Set<string>();
+        const times: string[] = [];
+        for (const row of (data ?? []) as { starts_at: string }[]) {
+          const date = new Date(row.starts_at);
+          if (Number.isNaN(date.getTime())) continue;
+          const key = `${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          times.push(key);
+        }
+        times.sort((a, b) => {
+          const [ah, am] = a.split(":").map(Number);
+          const [bh, bm] = b.split(":").map(Number);
+          return ah * 60 + am - (bh * 60 + bm);
+        });
+        setSlots(
+          times.map((key, index) => {
+            const [hour, minute] = key.split(":").map(Number);
+            const suffix = hour < 12 ? "ص" : "م";
+            const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+            return {
+              value: String(index + 1),
+              label: `الحصة ${PERIOD_ORDINALS[index] ?? index + 1} — ${hour12}:${String(minute).padStart(2, "0")} ${suffix}`,
+            };
+          }),
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [classId]);
 
   useEffect(() => {
     setDate(todayISO());
@@ -266,11 +317,17 @@ export default function AttendancePage() {
               value={period}
               onChange={(event) => setPeriod(event.target.value)}
             >
-              <option value="morning">الصبح</option>
-              <option value="1">الحصة الأولى</option>
-              <option value="2">الحصة الثانية</option>
-              <option value="3">الحصة الثالثة</option>
-              <option value="4">الحصة الرابعة</option>
+              {slots.length > 0
+                ? slots.map((slot) => (
+                    <option key={slot.value} value={slot.value}>
+                      {slot.label}
+                    </option>
+                  ))
+                : PERIOD_ORDINALS.map((name, index) => (
+                    <option key={index} value={String(index + 1)}>
+                      الحصة {name}
+                    </option>
+                  ))}
             </select>
           </Field>
           <div className="flex items-end">

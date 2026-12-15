@@ -77,7 +77,9 @@ export default function DashboardPage() {
             .select("id", { count: "exact", head: true })
             .eq("school_id", schoolId)
             .eq("active", true),
-          supabase.rpc("school_balances", { p_school_id: schoolId }),
+          canUse(school, "finance")
+            ? supabase.rpc("school_balances", { p_school_id: schoolId })
+            : Promise.resolve({ data: [] as { balance: number }[], error: null }),
         ]);
         if (cancelled) return;
 
@@ -128,7 +130,7 @@ export default function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [school.schoolId, today]);
+  }, [school.schoolId, today, school.role, school.permissions]);
 
   if (school.loading) {
     return (
@@ -152,9 +154,8 @@ export default function DashboardPage() {
   const staffRequired = school.orgType === "school";
   const hasStaff = staffCount > 1;
   const staffStepOpen = staffRequired && !hasStaff && !staffDismissed;
-  const setupDone = hasClass && hasStudents && !staffStepOpen;
-  const requiredSteps = staffRequired ? 3 : 2;
-  const doneSteps = (hasClass ? 1 : 0) + (hasStudents ? 1 : 0) + (staffRequired && hasStaff ? 1 : 0);
+  const hasBasics = hasClass && hasStudents;
+  const setupDone = hasBasics && !staffStepOpen;
   const currentStep = !hasClass ? 1 : !hasStudents ? 2 : staffStepOpen ? 3 : 0;
   const setupSteps: { n: number; title: string; hint: string; href: string; action: string; done: boolean; optional?: boolean }[] = [
     {
@@ -186,14 +187,19 @@ export default function DashboardPage() {
     });
   }
 
+  const listedSteps = setupSteps.length;
+  const listedDone = setupSteps.filter((step) => step.done).length;
+
   const setupBlock =
-    canManage(school) && !setupDone ? (
+    canManage(school) && !hasBasics ? (
       <section>
         <div className="rounded-[22px] border border-accent/40 bg-surface p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-fg">جهّز {t.orgDef} في {requiredSteps} خطوات</h2>
+            <h2 className="text-sm font-extrabold text-fg">
+              جهّز {t.orgDef} في {arabicCount(listedSteps, "خطوة", "خطوتين", "خطوات", "خطوة")}
+            </h2>
             <span className="rounded-lg bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">
-              {doneSteps} من {requiredSteps}
+              {listedDone} من {listedSteps}
             </span>
           </div>
           <ol className="mt-3 space-y-2">
@@ -258,7 +264,8 @@ export default function DashboardPage() {
             })}
           </ol>
           <p className="mt-3 text-[11px] leading-5 text-muted">
-            لما يبقى عندك {t.unit} وطلبة، حصص اليوم والإجراءات السريعة هيظهروا هنا لوحدهم.
+            الأرقام والإجراءات السريعة بتظهر أول ما يبقى عندك {t.unit} وطالب. اللي هنا خطوات التجهيز بس، وأي خطوة
+            فاضلة بتفضل سطر واحد فوق اللوحة.
           </p>
         </div>
       </section>
@@ -267,18 +274,46 @@ export default function DashboardPage() {
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
       {setupBlock}
-      {setupBlock ? null : (
+      {canManage(school) && hasBasics && staffStepOpen ? (
+        <section className="mb-4">
+          <div className="flex items-center gap-2 rounded-[18px] border border-accent/40 bg-accent/10 px-3 py-2">
+            <span className="min-w-0 flex-1 text-[11px] font-bold leading-5 text-fg">
+              فاضل خطوة واحدة: اعمل دعوة للمدرسين
+            </span>
+            <Link href="/staff" className="shrink-0 rounded-xl bg-accent px-3 py-1.5 text-[11px] font-bold text-white">
+              دعوة مدرس
+            </Link>
+            <button
+              type="button"
+              className="shrink-0 text-[10px] font-bold text-muted underline decoration-line underline-offset-4"
+              onClick={async () => {
+                const supabase = getSupabase();
+                if (!supabase || !school.schoolId) return;
+                const { error: dismissError } = await supabase
+                  .from("schools")
+                  .update({ setup_staff_dismissed: true })
+                  .eq("id", school.schoolId);
+                if (!dismissError) setStaffDismissed(true);
+              }}
+            >
+              مش محتاج
+            </button>
+          </div>
+        </section>
+      ) : null}
       <>
       {stats ? (
         <section className="mb-6">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Link
-              href="/students"
-              className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
-            >
-              <div className="text-xl font-extrabold text-fg">{stats.students}</div>
-              <div className="text-[10px] text-muted">عدد الطلاب</div>
-            </Link>
+            {canUse(school, "students") ? (
+              <Link
+                href="/students"
+                className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
+              >
+                <div className="text-xl font-extrabold text-fg">{stats.students}</div>
+                <div className="text-[10px] text-muted">عدد الطلاب</div>
+              </Link>
+            ) : null}
             <Link
               href="/groups"
               className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
@@ -286,22 +321,28 @@ export default function DashboardPage() {
               <div className="text-xl font-extrabold text-fg">{stats.classes}</div>
               <div className="text-[10px] text-muted">عدد {t.unitPluralDef}</div>
             </Link>
-            <Link
-              href="/finance/?chip=due"
-              className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
-            >
-              <div className={`text-xl font-extrabold ${stats.due > 0 ? "text-danger" : "text-muted"}`}>{egp(stats.due)}</div>
-              <div className="text-[10px] text-muted">المتأخرات</div>
-            </Link>
-            <Link
-              href="/attendance/today"
-              className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
-            >
-              <div className="text-xl font-extrabold text-accent">
-                {stats.present} من {stats.expected}
-              </div>
-              <div className="text-[10px] text-muted">حضور اليوم</div>
-            </Link>
+            {canUse(school, "finance") ? (
+              <Link
+                href="/finance/?chip=due"
+                className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
+              >
+                <div className={`text-xl font-extrabold ${stats.due > 0 ? "text-danger" : "text-muted"}`}>
+                  {egp(stats.due)}
+                </div>
+                <div className="text-[10px] text-muted">المتأخرات</div>
+              </Link>
+            ) : null}
+            {canUse(school, "attendance") ? (
+              <Link
+                href="/attendance/today"
+                className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
+              >
+                <div className="text-xl font-extrabold text-accent">
+                  {stats.present} من {stats.expected}
+                </div>
+                <div className="text-[10px] text-muted">حضور اليوم</div>
+              </Link>
+            ) : null}
           </div>
           <p className="mt-2 text-[11px] text-muted">
             {stats.sessionsToday === 0
@@ -429,7 +470,6 @@ export default function DashboardPage() {
         )}
       </section>
       </>
-      )}
     </AppShell>
   );
 }

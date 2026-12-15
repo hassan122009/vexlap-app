@@ -163,6 +163,8 @@ export interface BalanceRow {
   student_code: string;
   student_active: boolean;
   group_active: boolean;
+  /** what is still owed once each month's charges are matched to that month's payments */
+  period_due: number;
 }
 
 export async function listBalances(supabase: SupabaseClient, schoolId: string): Promise<BalanceRow[]> {
@@ -179,6 +181,7 @@ export async function listBalances(supabase: SupabaseClient, schoolId: string): 
     student_active: row.student_active !== false,
     group_active: row.group_active !== false,
     balance: Number(row.balance ?? 0),
+    period_due: Number(row.period_due ?? 0),
   }));
 }
 

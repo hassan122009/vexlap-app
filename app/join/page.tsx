@@ -134,8 +134,7 @@ export default function JoinPage() {
               {signedIn === false ? (
                 <>
                   <Notice tone="info">
-                    مفيش إيميل ومفيش تأكيد. اكتب اسمك وكلمة سر، والكود هيربطك بابنك على طول. عايز تدخل بالرقم
-                    السري بدل حساب؟{" "}
+                    مفيش إيميل ومفيش تأكيد: اسمك وكلمة سر بس. عندك رقم سري من المؤسسة؟{" "}
                     <Link href="/family" className="font-bold text-accent">
                       صفحة ولي الأمر
                     </Link>
