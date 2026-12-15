@@ -93,6 +93,45 @@ export default function GuardiansPage() {
     if (school.schoolId) load();
   }, [school.schoolId, load]);
 
+  function escapeHtml(value: string) {
+    return value.replace(/[&<>"']/g, (char) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char,
+    );
+  }
+
+  function downloadSheet(rows: { full_name: string; student_code: string; pin: string }[]) {
+    const schoolName = school.schoolName ?? "";
+    const cards = rows
+      .map(
+        (row) =>
+          `<div class="card"><div class="name">${escapeHtml(row.full_name)}</div>` +
+          `<div class="code">كود الطالب: ${escapeHtml(row.student_code)}</div>` +
+          `<div class="pin">${escapeHtml(row.pin)}</div>` +
+          `<div class="hint">افتح فيكس لاب ← دخول ولي الأمر</div></div>`,
+      )
+      .join("");
+    const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">` +
+      `<title>أكواد أولياء الأمور — ${escapeHtml(schoolName)}</title><style>` +
+      `@page{size:A4;margin:12mm}` +
+      `body{font-family:Arial,sans-serif;margin:0;padding:0;color:#111}` +
+      `h1{font-size:15pt;margin:0 0 6mm;border-bottom:2px solid #111;padding-bottom:3mm}` +
+      `.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}` +
+      `.card{border:1px solid #999;border-radius:4mm;padding:5mm;break-inside:avoid;page-break-inside:avoid}` +
+      `.name{font-size:11pt;font-weight:700;margin-bottom:2mm}` +
+      `.code{font-size:9pt;color:#444;margin-bottom:1mm}` +
+      `.pin{font-size:26pt;font-weight:800;letter-spacing:.12em;direction:ltr;text-align:left;margin:2mm 0}` +
+      `.hint{font-size:8pt;color:#666}` +
+      `</style></head><body><h1>${escapeHtml(schoolName)} — أكواد دخول أولياء الأمور</h1>` +
+      `<div class="grid">${cards}</div></body></html>`;
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "vexlap-guardian-codes.html";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+
   async function issueAll() {
     const supabase = getSupabase();
     if (!supabase || !school.schoolId) return;
@@ -132,7 +171,9 @@ export default function GuardiansPage() {
       setError(rpcError.message);
       return;
     }
-    setIssued((data ?? []) as { full_name: string; student_code: string; pin: string }[]);
+    const rows = (data ?? []) as { full_name: string; student_code: string; pin: string }[];
+    setIssued(rows);
+    if (rows.length > 0) downloadSheet(rows);
     await load();
   }
 
@@ -262,9 +303,12 @@ export default function GuardiansPage() {
       })()}
 
       {issued && issued.length > 0 ? (
-        <div className="hidden print:block">
+        <div className="print-sheet">
+          <div className="mb-3 border-b border-line pb-2 text-sm font-extrabold">
+            {school.schoolName} — أكواد دخول أولياء الأمور
+          </div>
           {issued.map((row) => (
-            <div key={row.student_code} className="mb-3 rounded-xl border border-line p-3">
+            <div key={row.student_code} className="print-card mb-3 rounded-xl border border-line p-3">
               <div className="text-sm font-bold">{row.full_name}</div>
               <div className="text-[11px]">كود الطالب: {row.student_code}</div>
               <div className="text-lg font-extrabold" dir="ltr">{row.pin}</div>
