@@ -21,6 +21,7 @@ interface StaffRow {
 const ROLES: Record<string, string> = {
   owner: "مالك",
   admin: "أدمن",
+  supervisor: "مشرف",
   teacher: "مدرس",
   assistant: "مساعد",
 };
@@ -34,6 +35,9 @@ export default function StaffPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("assistant");
+  const [pending, setPending] = useState<
+    { user_id: string; full_name: string; email: string | null; role: string }[]
+  >([]);
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [passwordReset, setPasswordReset] = useState<{ userId: string; name: string; role: string; password: string; done: boolean } | null>(null);
   const [classes, setClasses] = useState<{ id: string; name: string }[]>([]);
@@ -85,9 +89,38 @@ export default function StaffPage() {
     });
   }
 
+  const loadPending = useCallback(async () => {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId) return;
+    const { data } = await supabase.rpc("staff_pending", { p_school_id: school.schoolId });
+    setPending(((data ?? []) as { user_id: string; full_name: string; email: string | null; role: string }[]).map((row) => ({ ...row })));
+  }, [school.schoolId]);
+
+  async function decide(row: { user_id: string; full_name: string }, approve: boolean) {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId) return;
+    setBusy(true);
+    const { data, error: rpcError } = await supabase.rpc("staff_decide", {
+      p_school_id: school.schoolId,
+      p_user_id: row.user_id,
+      p_approve: approve,
+    });
+    setBusy(false);
+    const result = data as { ok?: boolean; message?: string } | null;
+    if (rpcError || !result?.ok) {
+      setError(rpcError?.message ?? result?.message ?? "مش عارف أحفظ القرار.");
+      return;
+    }
+    setMessage(approve ? `اتقبل ${row.full_name} في الفريق.` : `اترفض طلب ${row.full_name}.`);
+    await loadPending();
+  }
+
   useEffect(() => {
-    if (school.schoolId) load();
-  }, [school.schoolId, load]);
+    if (school.schoolId) {
+      load();
+      loadPending();
+    }
+  }, [school.schoolId, load, loadPending]);
 
   async function invite(event: React.FormEvent) {
     event.preventDefault();
@@ -191,6 +224,42 @@ export default function StaffPage() {
         أضف مدرس أو مساعد بالإيميل، وحدد إيه اللي يقدر يعمله، وتقدر تشيله في أي وقت.
       </p>
 
+      {pending.length > 0 ? (
+        <section className="mb-4 rounded-[22px] border border-warn/40 bg-warn/10 p-3">
+          <div className="text-sm font-bold text-warn">
+            {arabicCount(pending.length, "طلب انضمام واحد", "طلبين انضمام", "طلبات انضمام", "طلب انضمام")} مستنيين موافقتك
+          </div>
+          <ul className="mt-2 space-y-2">
+            {pending.map((row) => (
+              <li key={row.user_id} className="rounded-xl border border-line/60 bg-surface px-3 py-2">
+                <div className="text-[11px] font-bold text-fg">{row.full_name}</div>
+                <div className="text-[10px] text-muted" dir="ltr">
+                  {row.email} · {ROLES[row.role] ?? row.role}
+                </div>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    className={`${primaryButton} flex-1 px-2 py-1.5 text-[11px]`}
+                    disabled={busy}
+                    onClick={() => decide(row, true)}
+                  >
+                    وافق
+                  </button>
+                  <button
+                    type="button"
+                    className={`${ghostButton} flex-1 px-2 py-1.5 text-[11px] text-danger`}
+                    disabled={busy}
+                    onClick={() => decide(row, false)}
+                  >
+                    ارفض
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {error ? (
         <div className="mb-3">
           <Notice tone="error">{error}</Notice>
@@ -219,6 +288,7 @@ export default function StaffPage() {
             <select className={inputClass} value={role} onChange={(event) => setRole(event.target.value)}>
               <option value="assistant">مساعد</option>
               <option value="teacher">مدرس</option>
+              <option value="supervisor">مشرف</option>
               <option value="admin">أدمن</option>
               {school.role === "owner" ? <option value="owner">مالك</option> : null}
             </select>
