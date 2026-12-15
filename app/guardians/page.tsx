@@ -6,7 +6,7 @@ import SetupNotice from "@/components/SetupNotice";
 import { EmptyState, Notice, Spinner, ghostButton, primaryButton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
-import { studentsCount } from "@/lib/format";
+import { arabicCount } from "@/lib/format";
 
 interface LinkRow {
   id: string;
@@ -160,7 +160,8 @@ export default function GuardiansPage() {
           <div className="mb-4 rounded-[22px] border border-line/70 bg-gradient-to-br from-surface-2 to-surface p-4">
             <div className="text-sm font-bold text-fg">دخول أولياء الأمور</div>
             <div className="mt-1 text-[11px] text-muted">
-              من {studentsCount(withPhone.length)} ولي أمر، {studentsCount(signedIn.length)} دخلوا.
+              من {arabicCount(withPhone.length, "ولي أمر واحد", "ولي أمرين", "أولياء أمور", "ولي أمر")}:{" "}
+              {arabicCount(signedIn.length, "واحد دخل", "اتنين دخلوا", "دخلوا", "دخل")}.
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {(
@@ -184,13 +185,13 @@ export default function GuardiansPage() {
             </div>
             {missing > 0 ? (
               <button type="button" className={`${primaryButton} mt-3 w-full`} disabled={busy} onClick={issueAll}>
-                {busy ? "..." : `اعمل أكواد لـ${studentsCount(missing)} ولي أمر`}
+                {busy ? "..." : `اعمل أكواد لـ${arabicCount(missing, "ولي أمر واحد", "ولي أمرين", "أولياء أمور", "ولي أمر")}`}
               </button>
             ) : null}
             {issued && issued.length > 0 ? (
               <div className="mt-3 rounded-xl border border-success/40 bg-success/10 px-3 py-2">
                 <div className="text-[11px] font-bold text-success">
-                  اتعمل {studentsCount(issued.length)} كود. دي المرة الوحيدة اللي هتشوفهم فيها.
+                  اتعمل {arabicCount(issued.length, "كود واحد", "كودين", "أكواد", "كود")}. دي المرة الوحيدة اللي هتشوفهم فيها.
                 </div>
                 <button type="button" className={`${ghostButton} mt-2 w-full`} onClick={() => window.print()}>
                   اطبع الكشف
@@ -213,7 +214,7 @@ export default function GuardiansPage() {
                 </li>
               ))}
               {shown.length > 40 ? (
-                <li className="text-[10px] text-muted">وفيه {studentsCount(shown.length - 40)} كمان في الكشف.</li>
+                <li className="text-[10px] text-muted">وفيه {shown.length - 40} كمان في الكشف.</li>
               ) : null}
               {shown.length === 0 ? <li className="text-[11px] text-muted">مفيش حد في الفلتر ده.</li> : null}
             </ul>
