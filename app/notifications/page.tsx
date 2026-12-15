@@ -5,7 +5,7 @@ import AppShell from "@/components/AppShell";
 import { Card, EmptyState, Field, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
-import { formatArabicDate } from "@/lib/format";
+import { arabicCount, formatArabicDate, studentsCount } from "@/lib/format";
 import { listGroups, type GroupSummary } from "@/lib/groups";
 
 interface Item {
@@ -202,7 +202,7 @@ export default function NotificationsPage() {
           ) : null}
           {form.kind === "class" && reach ? (
             <div className="rounded-xl border border-accent/40 bg-accent/10 px-2.5 py-2 text-[11px] font-bold text-fg">
-              هيوصل {reach.students} طالب و{reach.guardians} ولي أمر. المدرسين مش هيشوفوه.
+              هيوصل {studentsCount(reach.students)} و{arabicCount(reach.guardians, "ولي أمر واحد", "ولي أمرين", "أولياء أمور", "ولي أمر")}. المدرسين مش هيشوفوه.
             </div>
           ) : null}
           {form.kind === "role" ? (
