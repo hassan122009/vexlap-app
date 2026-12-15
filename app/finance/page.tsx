@@ -582,7 +582,7 @@ export default function FinancePage() {
           </span>
         </div>
         <div className="mt-1 text-[10px] text-muted">
-          {totals.due - totals.credit - expenses >= 0 ? `الطلبة عليهم ${t.orgDef} بعد المصاريف` : "مدفوع زيادة من الطلبة بعد المصاريف"}
+          {totals.due - totals.credit - expenses >= 0 ? `الطلبة عليهم للمدرسة بعد خصم المصاريف` : "مدفوع زيادة من الطلبة بعد المصاريف"}
         </div>
         {totals.credit > 0 ? (
           <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2 py-1 text-[11px] font-bold text-success">
@@ -593,7 +593,7 @@ export default function FinancePage() {
           <div className="text-[11px] font-bold text-muted">مستحقات {MONTHS[month]}</div>
           <div className="mt-1 flex items-center justify-between text-[11px]">
             <span className="text-fg">
-              المطلوب الشهر ده <span className="font-extrabold">{egp(monthCharged)}</span>
+              المطلوب هذا الشهر <span className="font-extrabold">{egp(monthCharged)}</span>
             </span>
             <span className="text-success">
               اتحصل <span className="font-extrabold">{egp(monthPaid)}</span>

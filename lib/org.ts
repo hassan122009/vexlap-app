@@ -38,6 +38,8 @@ export interface Terms {
   unitField: string;
   /** many groups: فصول / مجموعات */
   unitPlural: string;
+  /** the same plural with the article: الفصول / المجموعات */
+  unitPluralDef: string;
   /** "add a group" */
   addUnit: string;
   /** the groups screen title */
@@ -70,6 +72,7 @@ const SCHOOL: Terms = {
   unitTo: "للفصل",
   unitField: "الفصل / الشعبة",
   unitPlural: "فصول",
+  unitPluralDef: "الفصول",
   addUnit: "أضف فصل",
   screen: "الفصول",
   unitName: "اسم الفصل",
@@ -96,6 +99,7 @@ const CENTRE: Terms = {
   unitTo: "للمجموعة",
   unitField: "اسم المجموعة",
   unitPlural: "مجموعات",
+  unitPluralDef: "المجموعات",
   addUnit: "أضف مجموعة",
   screen: "المجموعات",
   unitName: "اسم المجموعة",
@@ -122,6 +126,7 @@ const PRIVATE: Terms = {
   unitTo: "للمجموعة",
   unitField: "اسم المجموعة",
   unitPlural: "مجموعات",
+  unitPluralDef: "المجموعات",
   addUnit: "أضف مجموعة",
   screen: "المجموعات",
   unitName: "اسم المجموعة",

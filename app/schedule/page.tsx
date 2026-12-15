@@ -160,7 +160,7 @@ export default function SchedulePage() {
           onClick={() => setTab("agenda")}
           className={`flex-1 rounded-xl px-3 py-2 text-xs font-bold transition ${tab === "agenda" ? "bg-accent text-white" : "text-muted"}`}
         >
-          حصص اليوم
+          الجدول
         </button>
         <button
           type="button"
