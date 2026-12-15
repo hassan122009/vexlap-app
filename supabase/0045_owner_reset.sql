@@ -22,7 +22,7 @@ begin
     end if;
   else
     if v_caller not in ('owner','admin') then
-      raise exception 'not allowed';
+      raise exception 'مش مسموح: الأدمن والمالك بس هما اللي بيغيّروا كلمات السر.';
     end if;
   end if;
   if p_user_id = auth.uid() then
