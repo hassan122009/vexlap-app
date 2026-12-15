@@ -165,6 +165,8 @@ export interface BalanceRow {
   group_active: boolean;
   /** what is still owed once each month's charges are matched to that month's payments */
   period_due: number;
+  /** every enrolment of this child, so a moved student keeps one balance and one statement */
+  enrolment_ids: string[];
 }
 
 export async function listBalances(supabase: SupabaseClient, schoolId: string): Promise<BalanceRow[]> {
@@ -182,6 +184,7 @@ export async function listBalances(supabase: SupabaseClient, schoolId: string): 
     group_active: row.group_active !== false,
     balance: Number(row.balance ?? 0),
     period_due: Number(row.period_due ?? 0),
+    enrolment_ids: ((row.enrolment_ids ?? []) as string[]).map(String),
   }));
 }
 

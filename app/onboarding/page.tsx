@@ -41,10 +41,19 @@ export default function OnboardingPage() {
       setStep("loading");
       return;
     }
-    supabase.auth.getUser().then(({ data }) => {
+    supabase.auth.getUser().then(async ({ data }) => {
       if (data?.user) {
         setFullName((current) => current || (data.user.user_metadata?.full_name as string) || "");
         setStep("type");
+        // a second org defaults to the kind this account already runs
+        const { data: rows } = await supabase
+          .from("memberships")
+          .select("schools(org_type, created_at)")
+          .eq("user_id", data.user.id);
+        const existing = ((rows ?? []) as { schools?: { org_type?: string } | { org_type?: string }[] | null }[])
+          .map((row) => (Array.isArray(row.schools) ? row.schools[0] : row.schools))
+          .find((row) => row?.org_type);
+        if (existing?.org_type) setOrgType(existing.org_type as OrgType);
       } else {
         setStep("account");
       }
@@ -94,7 +103,7 @@ export default function OnboardingPage() {
     const supabase = getSupabase();
     if (!supabase) return;
     setBusy(true);
-    const { error: rpcError } = await supabase.rpc("create_school_with_owner", {
+    const { data: createdOrg, error: rpcError } = await supabase.rpc("create_school_with_owner", {
       p_name: schoolName.trim(),
       p_slug: slugify(schoolName),
       p_phone: phone.trim() || null,
@@ -107,7 +116,13 @@ export default function OnboardingPage() {
       setError(arabicAuthError(rpcError.message));
       return;
     }
-    router.push("/dashboard");
+    const newId = typeof createdOrg === "string" ? createdOrg : (createdOrg as { id?: string } | null)?.id;
+    try {
+      if (newId) window.localStorage.setItem("vexlap.org", newId);
+    } catch {
+      // storage blocked: the dashboard still says which org was created
+    }
+    router.push(`/dashboard?new=${encodeURIComponent(schoolName.trim())}`);
   }
 
   if (problem) {

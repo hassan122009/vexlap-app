@@ -54,8 +54,17 @@ export default function DashboardPage() {
     { student_id: string; full_name: string; guardian_phone: string | null; group_name: string | null; streak: number }[]
   >([]);
 
+  const [createdName, setCreatedName] = useState("");
+
   useEffect(() => {
     setToday(todayISO());
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const created = params.get("new");
+      if (created) setCreatedName(created);
+    } catch {
+      // no query string: nothing to announce
+    }
   }, []);
 
   useEffect(() => {
@@ -273,6 +282,13 @@ export default function DashboardPage() {
 
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
+      {createdName ? (
+        <section className="mb-4">
+          <div className="rounded-[18px] border border-success/40 bg-success/10 px-3 py-2 text-[11px] font-bold leading-5 text-success">
+            {`اتعملت ${createdName}، وهي اللي مفتوحة دلوقتي.`}
+          </div>
+        </section>
+      ) : null}
       {setupBlock}
       {canManage(school) && hasBasics && staffStepOpen ? (
         <section className="mb-4">

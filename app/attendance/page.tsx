@@ -158,6 +158,23 @@ export default function AttendancePage() {
         nextMarks[record.student_id] = { status: record.status, method: record.method };
       });
       setMarks(nextMarks);
+      // A student who moved class keeps the attendance he already has here, so the
+      // register still shows him for the sessions he actually attended.
+      const known = new Set(students.map((student) => student.id));
+      const missing = existing.map((record) => record.student_id).filter((studentId) => !known.has(studentId));
+      if (missing.length > 0) {
+        const { data: extraRows } = await supabase
+          .from("students")
+          .select("id, school_id, class_id, full_name, student_code, guardian_name, guardian_phone, student_phone, father_phone, mother_phone, active")
+          .in("id", missing);
+        const extra = ((extraRows ?? []) as Student[]).map((student) => ({ ...student }));
+        if (extra.length > 0) {
+          setStudents((current) => [
+            ...current,
+            ...extra.filter((student) => !current.some((row) => row.id === student.id)),
+          ]);
+        }
+      }
       setDirty(false);
       setFlash(`الحصة مفتوحة. اتسجل قبل كده ${studentsCount(existing.length)}.`);
     } catch (err) {

@@ -237,12 +237,12 @@ export default function FinancePage() {
       supabase
         .from("charges")
         .select("id, kind, amount, period, note, created_at")
-        .eq("enrolment_id", row.enrolment_id)
+        .in("enrolment_id", row.enrolment_ids.length > 0 ? row.enrolment_ids : [row.enrolment_id])
         .order("created_at", { ascending: true }),
       supabase
         .from("payments")
         .select("id, amount, method, receipt_no, paid_at")
-        .eq("enrolment_id", row.enrolment_id)
+        .in("enrolment_id", row.enrolment_ids.length > 0 ? row.enrolment_ids : [row.enrolment_id])
         .order("paid_at", { ascending: true }),
     ]);
     if (charges.error || payments.error) {
@@ -295,7 +295,7 @@ export default function FinancePage() {
     const { data, error: readError } = await supabase
       .from("payments")
       .select("id, receipt_no, amount, method, paid_at, cancelled_at")
-      .eq("enrolment_id", row.enrolment_id)
+      .in("enrolment_id", row.enrolment_ids.length > 0 ? row.enrolment_ids : [row.enrolment_id])
       .order("paid_at", { ascending: false });
     if (readError) {
       setError(readError.message);
@@ -368,11 +368,14 @@ export default function FinancePage() {
     // The verdict belongs to the month the money was booked to, not to the year's net.
     const booked = payPeriod || monthPeriod();
     const [{ data: chargeRows }, { data: payRows }] = await Promise.all([
-      supabase.from("charges").select("amount, period").eq("enrolment_id", paying.enrolment_id),
+      supabase
+        .from("charges")
+        .select("amount, period")
+        .in("enrolment_id", paying.enrolment_ids.length > 0 ? paying.enrolment_ids : [paying.enrolment_id]),
       supabase
         .from("payments")
         .select("amount, period")
-        .eq("enrolment_id", paying.enrolment_id)
+        .in("enrolment_id", paying.enrolment_ids.length > 0 ? paying.enrolment_ids : [paying.enrolment_id])
         .is("cancelled_at", null),
     ]);
     const perPeriod = new Map<string, { charged: number; paid: number }>();
