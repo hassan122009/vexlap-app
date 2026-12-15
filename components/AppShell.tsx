@@ -8,6 +8,7 @@ import { Icon } from "./icons";
 import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
 import { canUse } from "@/lib/permissions";
+import ImpersonationPill from "./ImpersonationPill";
 
 const TABS = [
   { href: "/dashboard", label: "الرئيسية", icon: "home" },
@@ -213,6 +214,7 @@ export default function AppShell({
           </div>
         </div>
       </nav>
+      <ImpersonationPill />
     </div>
   );
 }
