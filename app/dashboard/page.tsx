@@ -106,7 +106,7 @@ export default function DashboardPage() {
     {
       n: 2,
       title: `ضيف ${t.unitDef === "الفصل" ? "طلبة الفصل" : "طلبة المجموعة"}`,
-      hint: hasClass ? `افتح ${t.unitDef} وضيف الأسماء والأكواد.` : `بعد ما ${t.unitDef} يبقى موجود.`,
+      hint: hasClass ? `افتح ${t.unitDef} وضيف الأسماء والأكواد.` : `بعد ما تعمل ${t.unitDef}.`,
       href: "/students",
       action: "ضيف طلبة",
       done: hasStudents,
