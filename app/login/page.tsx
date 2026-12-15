@@ -43,13 +43,9 @@ export default function LoginPage() {
     // A guardian has no org and goes to their child's page. An org member always
     // lands on the dashboard, even when the org is suspended, so the app can say
     // why it is closed instead of showing them an empty guardian page.
-    const { data: membership } = await supabase
-      .from("memberships")
-      .select("school_id")
-      .eq("user_id", (await supabase.auth.getUser()).data.user?.id ?? "")
-      .limit(1)
-      .maybeSingle();
-    router.push(membership ? "/dashboard" : "/child");
+    const { data: orgs } = await supabase.rpc("my_orgs");
+    const hasOrg = Array.isArray(orgs) && orgs.length > 0;
+    router.push(hasOrg ? "/dashboard" : "/child");
   }
 
   return (
