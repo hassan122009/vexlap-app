@@ -13,6 +13,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [guardianMode, setGuardianMode] = useState(false);
+  const [phone, setPhone] = useState("");
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -22,8 +24,16 @@ export default function LoginPage() {
       setError("التطبيق مش مربوط بقاعدة البيانات. كلم الدعم.");
       return;
     }
+    // a guardian signs in with the phone the school has, not an email he never chose
+    const identifier = guardianMode
+      ? `${phone.replace(/\D/g, "")}@guardians.vexlap.app`
+      : email;
+    if (guardianMode && phone.replace(/\D/g, "").length < 8) {
+      setError("اكتب رقم الموبايل اللي المدرسة مسجلاه.");
+      return;
+    }
     setBusy(true);
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: identifier, password });
     setBusy(false);
     if (signInError) {
       setError(arabicAuthError(signInError.message));
@@ -60,15 +70,27 @@ export default function LoginPage() {
         ) : null}
 
         <form onSubmit={submit} className="mt-5 space-y-3">
-          <input
-            className={inputClass}
-            type="email"
-            required
-            placeholder="الإيميل"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            dir="ltr"
-          />
+          {guardianMode ? (
+            <input
+              className={inputClass}
+              type="tel"
+              required
+              placeholder="رقم الموبايل"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              dir="ltr"
+            />
+          ) : (
+            <input
+              className={inputClass}
+              type="email"
+              required
+              placeholder="الإيميل"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              dir="ltr"
+            />
+          )}
           <input
             className={inputClass}
             type="password"
@@ -89,6 +111,16 @@ export default function LoginPage() {
           </div>
         ) : null}
 
+        <button
+          type="button"
+          className="mt-3 block w-full text-center text-xs font-bold text-accent"
+          onClick={() => {
+            setGuardianMode((value) => !value);
+            setError(null);
+          }}
+        >
+          {guardianMode ? "دخول الموظفين بالإيميل" : "ولي أمر؟ دخول برقم الموبايل"}
+        </button>
         <Link href="/recover" className="mt-4 block w-full text-center text-xs font-bold text-accent">
           نسيت كلمة السر؟
         </Link>
