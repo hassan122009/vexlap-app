@@ -203,6 +203,7 @@ language plpgsql
 security definer
 set search_path = 'public', 'extensions'
 as $$
+#variable_conflict use_column
 declare
   v_row record;
   v_pin text;
