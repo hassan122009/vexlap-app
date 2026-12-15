@@ -769,9 +769,6 @@ export default function StudentsPage() {
                       <div className="mt-2 text-[11px] text-muted" dir="ltr">
                         {waNumber(student.guardian_phone) ? `wa.me/${waNumber(student.guardian_phone)}` : "مفيش رقم ولي أمر مسجل"}
                       </div>
-                      <div className="mt-1 text-[11px] leading-6 text-danger">
-                        الكود ده هو المفتاح: اللي معاه بيفتح حضور {student.full_name} ودرجاته. ابعته لولي الأمر بس، ولو بعته بالغلط الغيه من هنا.
-                      </div>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <a
                           href={`https://wa.me/${waNumber(student.guardian_phone)}?text=${encodeURIComponent(`تقرير ${student.full_name}: ${report.url}`)}`}
@@ -843,6 +840,9 @@ export default function StudentsPage() {
                       <div className="text-[11px] text-muted">كود دعوة ولي الأمر (صالح 7 أيام، مرة واحدة)</div>
                       <div className="mt-1 text-lg font-extrabold tracking-widest text-fg" dir="ltr">
                         {invite.code}
+                      </div>
+                      <div className="mt-1 text-[11px] leading-6 text-danger">
+                        الكود ده هو المفتاح: اللي معاه بيفتح حضور {student.full_name} ودرجاته. ابعته لولي الأمر بس، ولو بعته بالغلط الغيه من هنا.
                       </div>
                       <div className="mt-2 text-[11px] text-muted" dir="ltr">
                         {waNumber(student.guardian_phone) ? `wa.me/${waNumber(student.guardian_phone)}` : "مفيش رقم ولي أمر مسجل"}
