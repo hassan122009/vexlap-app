@@ -69,6 +69,8 @@ export default function FinancePage() {
       period?: string;
       periodRemaining?: number;
       overallRemaining?: number;
+      nextDuePeriod?: string;
+      nextDueAmount?: number;
     } | null
   >(null);
 
@@ -393,6 +395,18 @@ export default function FinancePage() {
     const bookedBucket = perPeriod.get(booked) ?? { charged: 0, paid: 0 };
     let overallRemaining = 0;
     for (const value of perPeriod.values()) overallRemaining += Math.max(value.charged - value.paid, 0);
+    // the first month still short, so a receipt can name it instead of saying "شهور تانية"
+    let nextDuePeriod: string | undefined;
+    let nextDueAmount = 0;
+    for (const [period, value] of [...perPeriod.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+      if (!period) continue;
+      const remaining = value.charged - value.paid;
+      if (remaining > 0.001) {
+        nextDuePeriod = period;
+        nextDueAmount = remaining;
+        break;
+      }
+    }
     setReceipt({
       no: saved.receipt_no ?? "—",
       name: paying.student_name,
@@ -405,6 +419,8 @@ export default function FinancePage() {
       period: booked,
       periodRemaining: bookedBucket.charged - bookedBucket.paid,
       overallRemaining,
+      nextDuePeriod,
+      nextDueAmount,
     });
     const over = amount - paying.balance;
     if (over > 0.001) {
@@ -495,9 +511,13 @@ export default function FinancePage() {
                 </div>
                 {receipt.periodRemaining <= 0 && (receipt.overallRemaining ?? 0) > 0.001 ? (
                   <div className="flex justify-between">
-                    <span className="text-muted">لسه على الطالب في شهور تانية</span>
+                    <span className="text-muted">
+                      {receipt.nextDuePeriod && receipt.nextDuePeriod !== receipt.period
+                        ? `لسه على ${periodLabel(receipt.nextDuePeriod)}`
+                        : "لسه على الطالب في شهور تانية"}
+                    </span>
                     <span className="font-bold text-danger" dir="ltr">
-                      {egp(receipt.overallRemaining ?? 0)}
+                      {egp(receipt.nextDueAmount && receipt.nextDueAmount > 0 ? receipt.nextDueAmount : (receipt.overallRemaining ?? 0))}
                     </span>
                   </div>
                 ) : null}
