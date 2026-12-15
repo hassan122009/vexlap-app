@@ -181,8 +181,11 @@ export default function DashboardPage() {
                       onClick={async () => {
                         const supabase = getSupabase();
                         if (!supabase || !school.schoolId) return;
-                        setStaffDismissed(true);
-                        await supabase.from("schools").update({ setup_staff_dismissed: true }).eq("id", school.schoolId);
+                        const { error: dismissError } = await supabase
+                          .from("schools")
+                          .update({ setup_staff_dismissed: true })
+                          .eq("id", school.schoolId);
+                        if (!dismissError) setStaffDismissed(true);
                       }}
                     >
                       مش محتاج مدرسين دلوقتي
