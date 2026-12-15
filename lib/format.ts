@@ -133,3 +133,14 @@ export function monthName(period: string): string {
   const current = new Date().getFullYear();
   return Number(year) === current ? AR_MONTHS[index] : `${AR_MONTHS[index]} ${year}`;
 }
+
+/** One price, one shape: the number first, then the currency in Arabic. */
+export const CURRENCY_LABEL: Record<string, string> = { EGP: "ج.م", SAR: "ر.س", USD: "$" };
+
+export function priceText(amount: number | string | null | undefined, currency: string | null | undefined): string | null {
+  if (amount === null || amount === undefined || amount === "") return null;
+  const value = typeof amount === "number" ? amount : Number(amount);
+  if (Number.isNaN(value)) return null;
+  const rounded = Math.round(value * 100) / 100;
+  return `${rounded.toLocaleString("en-EG", { maximumFractionDigits: 2 })} ${CURRENCY_LABEL[currency ?? "EGP"] ?? currency ?? "ج.م"}`;
+}

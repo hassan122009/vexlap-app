@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 import { Card, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
+import { priceText } from "@/lib/format";
 
 const ROLES = [
   { key: "owner", label: "مالك" },
@@ -318,9 +319,7 @@ export default function StoreAdmin() {
                       : ""}
                   </div>
                   <div className="text-[10px] text-muted">
-                    {item.price_amount == null
-                      ? "من غير سعر"
-                      : `${item.price_amount} ${item.price_currency ?? "EGP"}`}
+                    {priceText(item.price_amount, item.price_currency) ?? "من غير سعر"}
                     {item.requests ? ` · ${item.requests} طلب` : ""}
                     {item.new_requests ? ` (${item.new_requests} جديد)` : ""}
                     {item.active ? "" : " · مخفي"}

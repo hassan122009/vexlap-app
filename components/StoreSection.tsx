@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 import { Card, Notice } from "@/components/ui";
+import { priceText } from "@/lib/format";
 
 interface Item {
   id: string;
@@ -16,12 +17,10 @@ interface Item {
   request_status: string | null;
 }
 
-const CURRENCY: Record<string, string> = { EGP: "ج.م", SAR: "ر.س", USD: "$" };
 const STATUS: Record<string, string> = { new: "وصل، هنكلمك", contacted: "اتكلمنا معاك", done: "خلص" };
 
 function priceLabel(item: Item): string | null {
-  if (item.price_amount == null) return null;
-  return `${item.price_amount} ${CURRENCY[item.price_currency ?? "EGP"] ?? item.price_currency}`;
+  return priceText(item.price_amount, item.price_currency);
 }
 
 /**
@@ -118,15 +117,22 @@ export default function StoreSection({ schoolId }: { schoolId: string | null }) 
                 <Notice>{note}</Notice>
               </div>
             ) : null}
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                disabled={busy || open.requested}
-                onClick={() => request(open)}
-                className="flex-1 rounded-xl bg-accent px-3 py-2 text-[12px] font-extrabold text-white disabled:opacity-60"
-              >
-                {open.requested ? "مطلوب بالفعل" : busy ? "..." : "اطلب"}
-              </button>
+            <div className="mt-3 flex items-center gap-2">
+              {open.requested ? (
+                <div className="flex flex-1 items-center gap-1.5 text-[12px] font-bold text-accent">
+                  <span aria-hidden>✓</span>
+                  {STATUS[open.request_status ?? "new"] ?? "مطلوب"}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => request(open)}
+                  className="flex-1 rounded-xl bg-accent px-3 py-2 text-[12px] font-extrabold text-white disabled:opacity-60"
+                >
+                  {busy ? "..." : "اطلب"}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setOpen(null)}
