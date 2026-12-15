@@ -162,7 +162,7 @@ export default function ChildPage() {
                     {egp(Math.abs(row.balance))}
                   </div>
                   <div className="text-[10px] text-muted">
-                    {row.balance > 0 ? "عليه" : row.balance < 0 ? "له رصيد" : "مسدد"}
+                    {row.balance > 0 ? "عليه" : row.balance < 0 ? "رصيد دائن" : "مسدد"}
                   </div>
                 </div>
               </div>

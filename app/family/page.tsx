@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Card, Field, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { egp } from "@/lib/groups";
-import { formatArabicDate, monthName, toLatinDigits, waNumber } from "@/lib/format";
+import { arabicCount, formatArabicDate, monthName, toLatinDigits, waNumber } from "@/lib/format";
 
 interface Child {
   student_id: string;
@@ -314,7 +314,9 @@ export default function FamilyPage() {
           </Card>
 
           <Card>
-            <div className="text-sm font-bold text-fg">آخر 5 حصص</div>
+            <div className="text-sm font-bold text-fg">
+              آخر {arabicCount(Math.min(data.attendance.sessions.length, 5), "حصة واحدة", "حصتين", "حصص", "حصة")}
+            </div>
             {data.attendance.sessions.length === 0 ? (
               <div className="mt-2 text-xs text-muted">مفيش حضور مسجل لسه.</div>
             ) : (
