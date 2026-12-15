@@ -6,6 +6,7 @@ import { Card, EmptyState, Field, Notice, Spinner, ghostButton, inputClass, prim
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { formatArabicDate } from "@/lib/format";
+import { listGroups, type GroupSummary } from "@/lib/groups";
 
 interface Item {
   id: string;
@@ -46,6 +47,9 @@ export default function NotificationsPage() {
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ title: "", body: "", kind: "all", role: "teacher", days: "", opens: "" });
+  const [classes, setClasses] = useState<GroupSummary[]>([]);
+  const [classId, setClassId] = useState("");
+  const [reach, setReach] = useState<{ students: number; guardians: number } | null>(null);
 
   const canCompose = school.role === "owner" || school.role === "admin";
 
@@ -72,6 +76,28 @@ export default function NotificationsPage() {
     if (!school.loading) load();
   }, [school.loading, load]);
 
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId || !canCompose) return;
+    listGroups(supabase, school.schoolId)
+      .then((rows) => setClasses(rows))
+      .catch(() => setClasses([]));
+  }, [school.schoolId, canCompose]);
+
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId || !classId) {
+      setReach(null);
+      return;
+    }
+    supabase
+      .rpc("class_audience_count", { p_school: school.schoolId, p_class: classId })
+      .then(({ data }) => {
+        const payload = data as { students?: number; guardians?: number } | null;
+        setReach(payload ? { students: payload.students ?? 0, guardians: payload.guardians ?? 0 } : null);
+      });
+  }, [school.schoolId, classId]);
+
   async function open(item: Item) {
     setOpenId(openId === item.id ? null : item.id);
     if (item.opened) return;
@@ -93,6 +119,7 @@ export default function NotificationsPage() {
       p_audience_kind: form.kind,
       p_audience_role: form.kind === "role" ? form.role : null,
       p_audience_user: null,
+      p_audience_class: form.kind === "class" ? classId || null : null,
       p_show_days: form.days.trim() === "" ? null : Number(form.days),
       p_show_opens: form.opens.trim() === "" ? null : Number(form.opens),
     });
@@ -152,10 +179,32 @@ export default function NotificationsPage() {
               value={form.kind}
               onChange={(event) => setForm({ ...form, kind: event.target.value })}
             >
-              <option value="all">الكل</option>
-              <option value="role">دور معين</option>
+              <option value="all">كل الفريق</option>
+              <option value="role">دور معين من الفريق</option>
+              <option value="class">فصل معين (أولياء الأمور والطلاب)</option>
             </select>
           </Field>
+          {form.kind === "class" ? (
+            <Field label="الفصل" hint="ده بيوصل لأولياء أمور الفصل وطلابه، ومش للمدرسين.">
+              <select
+                className={inputClass}
+                value={classId}
+                onChange={(event) => setClassId(event.target.value)}
+              >
+                <option value="">اختار الفصل</option>
+                {classes.map((row) => (
+                  <option key={row.group_id} value={row.group_id}>
+                    {row.group_name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          ) : null}
+          {form.kind === "class" && reach ? (
+            <div className="rounded-xl border border-accent/40 bg-accent/10 px-2.5 py-2 text-[11px] font-bold text-fg">
+              هيوصل {reach.students} طالب و{reach.guardians} ولي أمر. المدرسين مش هيشوفوه.
+            </div>
+          ) : null}
           {form.kind === "role" ? (
             <Field label="الدور">
               <select

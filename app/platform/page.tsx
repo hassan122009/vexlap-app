@@ -340,11 +340,14 @@ export default function PlatformPage() {
                   <div className="text-[11px] font-bold text-fg">الفريق</div>
                   <ul className="mt-1 space-y-1">
                     {detail.staff.map((member) => (
-                      <li key={`${member.email}-${member.role}`} className="flex items-center justify-between gap-2 text-[11px]">
-                        <span className="min-w-0 truncate text-fg">{member.name}</span>
-                        <span className="shrink-0 text-[10px] text-muted">
-                          {ROLE_LABEL[member.role] ?? member.role} · {member.email ?? "—"}
-                        </span>
+                      <li key={`${member.email}-${member.role}`} className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-[11px]">
+                        <span className="min-w-0 flex-1 truncate text-fg">{member.name}</span>
+                        <span className="shrink-0 text-[10px] text-muted">{ROLE_LABEL[member.role] ?? member.role}</span>
+                        {member.email ? (
+                          <span dir="ltr" className="w-full break-all text-[10px] text-muted">
+                            {member.email}
+                          </span>
+                        ) : null}
                       </li>
                     ))}
                   </ul>

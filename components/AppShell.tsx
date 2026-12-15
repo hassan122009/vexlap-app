@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 import { Icon } from "./icons";
 import { useSchool } from "@/lib/use-school";
@@ -67,6 +67,22 @@ export default function AppShell({
     (pathname.startsWith("/groups") || pathname.startsWith("/classes")
       ? terms.screen
       : TITLES.find((entry) => pathname.startsWith(entry.match))?.title ?? "فيكس لاب");
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    supabase.rpc("notifications_inbox").then(({ data }) => {
+      if (cancelled) return;
+      const payload = data as { ok?: boolean; items?: { opened: boolean }[] } | null;
+      if (payload?.ok) setUnread((payload.items ?? []).filter((item) => !item.opened).length);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
+
   const roleLabel =
     role === "owner" ? "مالك" : role === "admin" ? "أدمن" : role === "teacher" ? "مدرس" : "";
 
@@ -106,9 +122,14 @@ export default function AppShell({
             <Link
               href="/notifications"
               aria-label="الإشعارات"
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-muted transition hover:bg-surface"
+              className="relative flex h-9 w-9 items-center justify-center rounded-xl text-muted transition hover:bg-surface"
             >
               <Icon name="bell" className="h-5 w-5" />
+              {unread > 0 ? (
+                <span className="absolute -top-0.5 end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9px] font-extrabold text-white">
+                  {unread > 9 ? "٩+" : unread}
+                </span>
+              ) : null}
             </Link>
             <button
               type="button"

@@ -62,7 +62,9 @@ export default function ImpersonationPill() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-24 z-40 flex justify-center px-4">
+    <>
+      <div aria-hidden className="h-32" />
+      <div className="fixed inset-x-0 bottom-24 z-40 flex justify-center px-4">
       <div className="flex items-center gap-2 rounded-full border border-danger/50 bg-surface px-3 py-1.5 shadow-lg">
         <span className="h-2 w-2 rounded-full bg-danger" />
         <span className="text-[11px] font-bold text-fg">جلسة متابعة: {saved.targetName}</span>
@@ -76,6 +78,7 @@ export default function ImpersonationPill() {
           {busy ? "..." : "إنهاء"}
         </button>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
