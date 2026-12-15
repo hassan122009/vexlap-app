@@ -4,6 +4,7 @@ export interface ParsedStudentRow {
   class_name: string | null;
   guardian_name: string | null;
   guardian_phone: string | null;
+  joined_on: string | null;
 }
 
 export interface CsvParseResult {
@@ -58,7 +59,19 @@ const HEADER_ALIASES: Record<keyof ParsedStudentRow, string[]> = {
   class_name: ["class", "class_name", "grade", "الفصل", "فصل", "الصف"],
   guardian_name: ["guardian", "guardian_name", "parent", "ولي الأمر", "اسم ولي الأمر", "الأب"],
   guardian_phone: ["phone", "guardian_phone", "mobile", "رقم ولي الأمر", "تليفون", "الموبايل", "الهاتف"],
+  joined_on: ["joined_on", "join_date", "joined", "start_date", "تاريخ الانضمام", "تاريخ الاشتراك", "بداية الاشتراك"],
 };
+
+/** Accepts 2026-12-10 or 10/12/2026; anything else means "no join date given". */
+function parseJoinDate(value: string | null): string | null {
+  if (!value) return null;
+  const pad = (part: string) => part.padStart(2, "0");
+  const iso = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (iso) return `${iso[1]}-${pad(iso[2])}-${pad(iso[3])}`;
+  const dmy = value.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if (dmy) return `${dmy[3]}-${pad(dmy[2])}-${pad(dmy[1])}`;
+  return null;
+}
 
 function normalize(header: string): string {
   return header.trim().toLowerCase().replace(/\s+/g, " ");
@@ -111,6 +124,7 @@ export function parseStudentsCsv(text: string): CsvParseResult {
       class_name: pick("class_name", 2),
       guardian_name: pick("guardian_name", 3),
       guardian_phone: pick("guardian_phone", 4),
+      joined_on: parseJoinDate(pick("joined_on", 5)),
     });
   });
 

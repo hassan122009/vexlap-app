@@ -33,6 +33,7 @@ interface Draft {
   mother_phone: string;
   guardian_name: string;
   guardian_phone: string;
+  joined_on: string;
 }
 
 const EMPTY_DRAFT: Draft = {
@@ -44,6 +45,7 @@ const EMPTY_DRAFT: Draft = {
   mother_phone: "",
   guardian_name: "",
   guardian_phone: "",
+  joined_on: "",
 };
 
 export default function StudentsPage() {
@@ -69,6 +71,7 @@ export default function StudentsPage() {
       class_name: string | null;
       guardian_name: string | null;
       guardian_phone: string | null;
+      joined_on: string | null;
       ok: boolean;
       reason?: string;
     }[] | null
@@ -204,6 +207,7 @@ export default function StudentsPage() {
       mother_phone: draft.mother_phone.trim() || null,
       guardian_name: draft.guardian_name.trim() || null,
       guardian_phone: draft.guardian_phone.trim() || null,
+      joined_on: draft.joined_on || null,
     };
 
     const typedCode = draft.student_code.trim() !== "";
@@ -244,6 +248,7 @@ export default function StudentsPage() {
       mother_phone: student.mother_phone ?? "",
       guardian_name: student.guardian_name ?? "",
       guardian_phone: student.guardian_phone ?? "",
+      joined_on: student.joined_on ?? "",
     });
   }
 
@@ -262,6 +267,7 @@ export default function StudentsPage() {
         mother_phone: editDraft.mother_phone.trim() || null,
         guardian_name: editDraft.guardian_name.trim() || null,
         guardian_phone: editDraft.guardian_phone.trim() || null,
+        joined_on: editDraft.joined_on || null,
       })
       .eq("id", id);
     setBusy(false);
@@ -421,6 +427,7 @@ export default function StudentsPage() {
         class_name: row.class_name,
         guardian_name: row.guardian_name,
         guardian_phone: row.guardian_phone,
+        joined_on: row.joined_on,
         ok: !reason,
         reason,
       };
@@ -476,6 +483,7 @@ export default function StudentsPage() {
       class_id: row.class_id,
       guardian_name: row.guardian_name,
       guardian_phone: row.guardian_phone,
+      joined_on: row.joined_on,
     }));
     let inserted = 0;
     for (let index = 0; index < payload.length; index += 100) {
@@ -641,6 +649,14 @@ export default function StudentsPage() {
                         dir="ltr"
                         value={editDraft.guardian_phone}
                         onChange={(event) => setEditDraft({ ...editDraft, guardian_phone: event.target.value })}
+                      />
+                      <input
+                        type="date"
+                        className={inputClass}
+                        dir="ltr"
+                        title="تاريخ الانضمام"
+                        value={editDraft.joined_on}
+                        onChange={(event) => setEditDraft({ ...editDraft, joined_on: event.target.value })}
                       />
                     </div>
                     <div className="mt-2 flex gap-2">
@@ -972,6 +988,15 @@ export default function StudentsPage() {
                 dir="ltr"
                 value={draft.guardian_phone}
                 onChange={(event) => setDraft({ ...draft, guardian_phone: event.target.value })}
+              />
+            </Field>
+            <Field label="تاريخ الانضمام" hint="اختياري. سيبه فاضي لو بياخد الشهر كامل من أوله.">
+              <input
+                type="date"
+                className={inputClass}
+                dir="ltr"
+                value={draft.joined_on}
+                onChange={(event) => setDraft({ ...draft, joined_on: event.target.value })}
               />
             </Field>
             <div className="flex items-end">

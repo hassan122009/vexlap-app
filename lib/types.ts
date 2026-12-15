@@ -26,6 +26,7 @@ export interface Student {
   student_code: string;
   guardian_name: string | null;
   guardian_phone: string | null;
+  joined_on: string | null;
   student_phone: string | null;
   father_phone: string | null;
   mother_phone: string | null;
