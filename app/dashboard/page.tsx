@@ -145,7 +145,7 @@ export default function DashboardPage() {
               return (
                 <li
                   key={step.n}
-                  className={`flex items-center gap-3 rounded-2xl border px-3 py-3 ${
+                  className={`rounded-2xl border px-3 py-3 ${
                     step.done
                       ? "border-success/40 bg-success/5"
                       : isCurrent
@@ -153,43 +153,47 @@ export default function DashboardPage() {
                         : "border-line/60 bg-surface-2 opacity-70"
                   }`}
                 >
-                  <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
-                      step.done ? "bg-success/20 text-success" : isCurrent ? "bg-accent text-white" : "bg-surface text-muted"
-                    }`}
-                  >
-                    {step.done ? <Icon name="check" className="h-4 w-4" /> : step.n}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className={`text-xs font-bold ${step.done ? "text-muted" : "text-fg"}`}>{step.title}</span>
-                      {step.optional ? (
-                        <span className="rounded-md bg-surface px-1.5 py-0.5 text-[9px] font-bold text-muted">اختياري</span>
-                      ) : null}
+                  <div className="flex items-start gap-3">
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                        step.done ? "bg-success/20 text-success" : isCurrent ? "bg-accent text-white" : "bg-surface text-muted"
+                      }`}
+                    >
+                      {step.done ? <Icon name="check" className="h-4 w-4" /> : step.n}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`text-xs font-bold ${step.done ? "text-muted" : "text-fg"}`}>{step.title}</span>
+                        {step.optional ? (
+                          <span className="rounded-md bg-surface px-1.5 py-0.5 text-[9px] font-bold text-muted">اختياري</span>
+                        ) : null}
+                      </div>
+                      <div className="mt-1 text-[11px] leading-5 text-muted">{step.done ? "تم" : step.hint}</div>
                     </div>
-                    <div className="text-[11px] leading-5 text-muted">{step.done ? "تم" : step.hint}</div>
                   </div>
                   {isCurrent ? (
-                    <Link href={step.href} className={`${primaryButton} shrink-0 px-3 py-1.5 text-[11px]`}>
-                      {step.action}
-                    </Link>
-                  ) : null}
-                  {isCurrent && step.n === 3 ? (
-                    <button
-                      type="button"
-                      className="shrink-0 text-[10px] font-bold text-muted underline decoration-line underline-offset-4"
-                      onClick={async () => {
-                        const supabase = getSupabase();
-                        if (!supabase || !school.schoolId) return;
-                        const { error: dismissError } = await supabase
-                          .from("schools")
-                          .update({ setup_staff_dismissed: true })
-                          .eq("id", school.schoolId);
-                        if (!dismissError) setStaffDismissed(true);
-                      }}
-                    >
-                      مش محتاج مدرسين دلوقتي
-                    </button>
+                    <div className="mt-2 flex flex-col items-stretch gap-2 ps-11">
+                      <Link href={step.href} className={`${primaryButton} w-full px-3 py-2 text-[11px]`}>
+                        {step.action}
+                      </Link>
+                      {step.n === 3 ? (
+                        <button
+                          type="button"
+                          className="text-[10px] font-bold text-muted underline decoration-line underline-offset-4"
+                          onClick={async () => {
+                            const supabase = getSupabase();
+                            if (!supabase || !school.schoolId) return;
+                            const { error: dismissError } = await supabase
+                              .from("schools")
+                              .update({ setup_staff_dismissed: true })
+                              .eq("id", school.schoolId);
+                            if (!dismissError) setStaffDismissed(true);
+                          }}
+                        >
+                          مش محتاج مدرسين دلوقتي
+                        </button>
+                      ) : null}
+                    </div>
                   ) : null}
                 </li>
               );
