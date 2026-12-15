@@ -103,12 +103,16 @@ export default function StudentsPage() {
       const [studentRows, classRows, linkRows] = await Promise.all([
         listStudents(supabase, school.schoolId),
         listClasses(supabase, school.schoolId),
-        supabase.from("guardian_links").select("student_id").eq("school_id", school.schoolId),
+        supabase.rpc("guardian_accounts_overview", { p_school_id: school.schoolId }),
       ]);
       setStudents(studentRows);
       setClasses(classRows);
       setLinkedStudents(
-        new Set(((linkRows.data ?? []) as { student_id: string }[]).map((row) => row.student_id)),
+        new Set(
+          ((linkRows.data ?? []) as { student_id: string; account_id: string | null }[])
+            .filter((row) => row.account_id)
+            .map((row) => row.student_id),
+        ),
       );
       setError(null);
     } catch (err) {
