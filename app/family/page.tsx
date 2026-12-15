@@ -268,7 +268,7 @@ export default function FamilyPage() {
               </div>
               <div>
                 <div className="text-sm font-extrabold text-success">{egp(data.money.paid)}</div>
-                <div className="text-[10px] text-muted">المدفوع</div>
+                <div className="text-[10px] text-muted">اتحصل</div>
               </div>
               <div>
                 <div className={`text-sm font-extrabold ${remaining > 0 ? "text-danger" : "text-success"}`}>{egp(Math.abs(remaining))}</div>

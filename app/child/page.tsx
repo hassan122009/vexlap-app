@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Card, EmptyState, Notice, Spinner } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { egp } from "@/lib/groups";
-import { formatArabicDate } from "@/lib/format";
+import { arabicCount, formatArabicDate } from "@/lib/format";
 
 interface ChildRow {
   student_id: string;
@@ -158,16 +158,18 @@ export default function ChildPage() {
                   <div className="text-[10px] text-muted">غياب</div>
                 </div>
                 <div>
-                  <div className={`text-lg font-extrabold ${row.balance > 0 ? "text-danger" : "text-fg"}`}>
-                    {egp(row.balance)}
+                  <div className={`text-lg font-extrabold ${row.balance > 0 ? "text-danger" : "text-success"}`}>
+                    {egp(Math.abs(row.balance))}
                   </div>
-                  <div className="text-[10px] text-muted">المتبقي</div>
+                  <div className="text-[10px] text-muted">
+                    {row.balance > 0 ? "عليه" : row.balance < 0 ? "له رصيد" : "مسدد"}
+                  </div>
                 </div>
               </div>
               {row.sessions.length > 0 ? (
                 <details className="mt-3">
                   <summary className="cursor-pointer text-[11px] font-bold text-accent">
-                    آخر {row.sessions.length} حصة
+                    آخر {arabicCount(row.sessions.length, "حصة واحدة", "حصتين", "حصص", "حصة")}
                   </summary>
                   <ul className="mt-2 space-y-1">
                     {row.sessions.map((session, index) => (
