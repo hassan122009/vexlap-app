@@ -85,6 +85,7 @@ export default function StudentsPage() {
   const [linkedStudents, setLinkedStudents] = useState<Set<string>>(new Set());
   const [invite, setInvite] = useState<{ studentId: string; code: string } | null>(null);
   const [guardianPin, setGuardianPin] = useState<{ studentId: string; pin: string } | null>(null);
+  const [askPhone, setAskPhone] = useState<{ studentId: string; name: string; phone: string } | null>(null);
   const [report, setReport] = useState<{ studentId: string; url: string } | null>(null);
   const [detail, setDetail] = useState<{ student: Student } | null>(null);
   const [detailRows, setDetailRows] = useState<
@@ -369,6 +370,10 @@ export default function StudentsPage() {
   async function makeInvite(student: Student) {
     const supabase = getSupabase();
     if (!supabase) return;
+    if (!student.guardian_phone) {
+      setAskPhone({ studentId: student.id, name: student.full_name, phone: "" });
+      return;
+    }
     setBusy(true);
     setError(null);
     const { data, error: rpcError } = await supabase.rpc("create_guardian_invite", {
@@ -380,6 +385,38 @@ export default function StudentsPage() {
       return;
     }
     setInvite({ studentId: student.id, code: String(data) });
+  }
+
+  async function savePhoneAndInvite() {
+    const supabase = getSupabase();
+    if (!supabase || !askPhone) return;
+    const phone = askPhone.phone.trim();
+    if (phone.length < 8) {
+      setError("اكتب رقم ولي أمر سليم.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const { error: updateError } = await supabase
+      .from("students")
+      .update({ guardian_phone: phone })
+      .eq("id", askPhone.studentId);
+    if (updateError) {
+      setBusy(false);
+      setError(arabicError(updateError.message));
+      return;
+    }
+    const { data, error: rpcError } = await supabase.rpc("create_guardian_invite", {
+      p_student_id: askPhone.studentId,
+    });
+    setBusy(false);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    setInvite({ studentId: askPhone.studentId, code: String(data) });
+    setAskPhone(null);
+    await reload();
   }
 
   async function toggleActive(student: Student) {
@@ -831,6 +868,30 @@ export default function StudentsPage() {
                           onClick={() => setGuardianPin(null)}
                         >
                           إغلاق
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                  {askPhone && askPhone.studentId === student.id ? (
+                    <div className="mt-2 w-full basis-full rounded-xl border border-warn/50 bg-warn/10 px-3 py-2">
+                      <div className="text-[11px] font-bold text-fg">
+                        مفيش رقم ولي أمر لـ{askPhone.name}. اكتبه هنا وهنعمله كود على طول.
+                      </div>
+                      <div className="mt-2 flex gap-2">
+                        <input
+                          className={`${inputClass} flex-1`}
+                          dir="ltr"
+                          inputMode="tel"
+                          value={askPhone.phone}
+                          onChange={(event) => setAskPhone({ ...askPhone, phone: event.target.value })}
+                        />
+                        <button
+                          type="button"
+                          className="rounded-xl bg-accent px-3 py-1.5 text-[11px] font-bold text-white"
+                          disabled={busy}
+                          onClick={savePhoneAndInvite}
+                        >
+                          احفظ واعمل الكود
                         </button>
                       </div>
                     </div>
