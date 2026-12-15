@@ -319,7 +319,7 @@ export default function ExamsPage() {
         {loading ? (
           <Spinner />
         ) : exams.length === 0 ? (
-          <EmptyState title="مفيش امتحانات لسه" hint={`اعمل ${t.unit} الأول، وبعدها ضيف امتحان ودرجاته.`} />
+          <EmptyState title="مفيش امتحانات لسه" hint={`اعمل ${t.unit} الأول، وبعدها أضف امتحان ودرجاته.`} />
         ) : (
           <ul className="space-y-2">
             {exams.map((exam) => (

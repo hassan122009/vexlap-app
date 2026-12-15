@@ -183,7 +183,7 @@ export default function SlotEditor() {
             </Field>
             <div className="sm:col-span-3 flex flex-wrap gap-2">
               <button type="submit" className={primaryButton} disabled={busy || !groupId}>
-                {busy ? "..." : "ضيف الموعد"}
+                {busy ? "..." : "أضف الموعد"}
               </button>
               <button type="button" className={ghostButton} onClick={generate} disabled={busy || !groupId}>
                 توليد الحصص (4 أسابيع)

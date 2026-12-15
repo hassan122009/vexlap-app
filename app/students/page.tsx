@@ -836,7 +836,7 @@ export default function StudentsPage() {
                                 setAskPhone({ studentId: student.id, name: student.full_name, phone: "" });
                               }}
                             >
-                              ضيف رقم ولي الأمر
+                              أضف رقم ولي الأمر
                             </button>
                           ) : !hasAccount ? (
                             <button
@@ -884,7 +884,7 @@ export default function StudentsPage() {
                         ) : null}
                         {!hasPhone ? (
                           <div className="mt-2 text-[10px] leading-5 text-muted">
-                            من غير رقم مفيش كود ينفع. ضيف الرقم الأول، وبعدها الأكواد تظهر.
+                            من غير رقم مفيش كود ينفع. أضف الرقم الأول، وبعدها الأكواد تظهر.
                           </div>
                         ) : null}
                       </div>

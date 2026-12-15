@@ -84,7 +84,7 @@ export default function HomePage() {
             <p className="mt-1">اسم المؤسسة ورقم التواصل، وحسابك بيبقى المالك.</p>
           </li>
           <li className="rounded-xl bg-surface-2 p-4">
-            <span className="font-bold text-fg">2. ضيف حصصك والطلبة</span>
+            <span className="font-bold text-fg">2. أضف حصصك والطلبة</span>
             <p className="mt-1">يدوي أو باستيراد ملف CSV فيه الأسماء والأكواد وأرقام أولياء الأمور.</p>
           </li>
           <li className="rounded-xl bg-surface-2 p-4">
