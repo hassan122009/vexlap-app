@@ -1,11 +1,11 @@
 {
   "name": "VexLap - فيكس لاب",
   "short_name": "VexLap",
-  "start_url": "/vexlap-app/dashboard/",
+  "start_url": "./dashboard/",
   "display": "standalone",
   "background_color": "#0b1220",
   "theme_color": "#0b1220",
   "icons": [
-    { "src": "/vexlap-app/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

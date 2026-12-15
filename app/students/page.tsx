@@ -48,6 +48,13 @@ const EMPTY_DRAFT: Draft = {
   joined_on: "",
 };
 
+/** The app's own address, whatever host it is served from today. */
+function appLink(path: string): string {
+  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  return `${origin}${base}${path}`;
+}
+
 export default function StudentsPage() {
   const school = useSchool();
   const t = termsFor(school.orgType);
@@ -947,7 +954,7 @@ export default function StudentsPage() {
                         <a
                           href={`https://wa.me/${waNumber(student.guardian_phone)}?text=${encodeURIComponent(
                             `السلام عليكم، ده كود متابعة ${student.full_name} على فيكس لاب: كود الطالب ${student.student_code} والرقم السري ${guardianPin.pin}
-افتح اللينك: https://hassan122009.github.io/vexlap-app/family/`,
+افتح اللينك: ${appLink("/family/")}`,
                           )}`}
                           target="_blank"
                           rel="noreferrer"
@@ -1002,7 +1009,7 @@ export default function StudentsPage() {
                         <a
                           href={`https://wa.me/${waNumber(student.guardian_phone)}?text=${encodeURIComponent(
                             `السلام عليكم، كود استرجاع حساب ${student.full_name} على فيكس لاب: ${recovery.code}
-افتح اللينك: https://hassan122009.github.io/vexlap-app/recover-guardian/?code=${recovery.code}`,
+افتح اللينك: ${appLink(`/recover-guardian/?code=${recovery.code}`)}`,
                           )}`}
                           target="_blank"
                           rel="noreferrer"
@@ -1036,7 +1043,7 @@ export default function StudentsPage() {
                         <a
                           href={`https://wa.me/${waNumber(student.guardian_phone)}?text=${encodeURIComponent(
                             `السلام عليكم، ده كود متابعة ${student.full_name} على فيكس لاب: ${invite.code}
-افتح اللينك وسجّل بالكود: https://hassan122009.github.io/vexlap-app/join/?code=${invite.code}`,
+افتح اللينك وسجّل بالكود: ${appLink(`/join/?code=${invite.code}`)}`,
                           )}`}
                           target="_blank"
                           rel="noreferrer"
