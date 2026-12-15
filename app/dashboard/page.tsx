@@ -347,13 +347,15 @@ export default function DashboardPage() {
                 <div className="text-[10px] text-muted">عدد الطلاب</div>
               </Link>
             ) : null}
-            <Link
-              href="/groups"
-              className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
-            >
-              <div className="text-xl font-extrabold text-fg">{stats.classes}</div>
-              <div className="text-[10px] text-muted">عدد {t.unitPluralDef}</div>
-            </Link>
+            {may(school, "classes_read") ? (
+              <Link
+                href="/groups"
+                className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
+              >
+                <div className="text-xl font-extrabold text-fg">{stats.classes}</div>
+                <div className="text-[10px] text-muted">عدد {t.unitPluralDef}</div>
+              </Link>
+            ) : null}
             {may(school, "finance") ? (
               <Link
                 href="/finance/?chip=due"
@@ -462,7 +464,7 @@ export default function DashboardPage() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold text-fg">حصص اليوم</h2>
           <div className="flex items-center gap-3">
-            {canUse(school, "attendance") ? (
+            {may(school, "attendance") ? (
               <Link href="/register" className="text-xs font-bold text-accent">
                 سجل الحضور
               </Link>
@@ -472,10 +474,12 @@ export default function DashboardPage() {
                 الإعدادات
               </Link>
             ) : null}
-            <Link href="/schedule" className="flex items-center gap-1 text-xs font-bold text-accent">
-              الكل
-              <Icon name="chevronLeft" className="h-3.5 w-3.5" />
-            </Link>
+            {may(school, "classes_read") ? (
+              <Link href="/schedule" className="flex items-center gap-1 text-xs font-bold text-accent">
+                الكل
+                <Icon name="chevronLeft" className="h-3.5 w-3.5" />
+              </Link>
+            ) : null}
           </div>
         </div>
         <p className="mb-3 text-[11px] text-muted">
@@ -491,10 +495,12 @@ export default function DashboardPage() {
             title="لا توجد حصص متبقية اليوم"
             hint={`أضف حصة من الجدول أو افتح الحضور على أي ${t.unit}.`}
             action={
-              <Link href="/schedule" className={primaryButton}>
-                <Icon name="plus" className="h-4 w-4" />
-                إضافة حصة
-              </Link>
+              may(school, "classes_read") ? (
+                <Link href="/schedule" className={primaryButton}>
+                  <Icon name="plus" className="h-4 w-4" />
+                  إضافة حصة
+                </Link>
+              ) : undefined
             }
           />
         ) : (
