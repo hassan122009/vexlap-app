@@ -9,8 +9,8 @@ import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { ar, termsFor } from "@/lib/org";
-import { listGroups, listSessionsForDay, type DaySession, type GroupSummary } from "@/lib/groups";
-import { formatArabicDate, studentsCount, todayISO, waNumber } from "@/lib/format";
+import { egp, listGroups, listSessionsForDay, type DaySession, type GroupSummary } from "@/lib/groups";
+import { arabicCount, formatArabicDate, studentsCount, todayISO, waNumber } from "@/lib/format";
 import { canManage, canUse } from "@/lib/permissions";
 
 const QUICK: { label: string; icon: string; href: string; needs?: "attendance" | "students" | "finance" }[] = [
@@ -40,6 +40,15 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [staffCount, setStaffCount] = useState(0);
+  const [stats, setStats] = useState<{
+    students: number;
+    classes: number;
+    due: number;
+    present: number;
+    expected: number;
+    openSessions: number;
+    sessionsToday: number;
+  } | null>(null);
   const [staffDismissed, setStaffDismissed] = useState(false);
   const [flags, setFlags] = useState<
     { student_id: string; full_name: string; guardian_phone: string | null; group_name: string | null; streak: number }[]
@@ -52,24 +61,73 @@ export default function DashboardPage() {
   useEffect(() => {
     const supabase = getSupabase();
     if (!supabase || !school.schoolId || !today) return;
+    const schoolId = school.schoolId;
+    let cancelled = false;
     setLoading(true);
-    Promise.all([
-      listSessionsForDay(supabase, school.schoolId, today),
-      listGroups(supabase, school.schoolId),
-      supabase.rpc("absence_flags", { p_school_id: school.schoolId, p_threshold: 3 }),
-      supabase.from("memberships").select("user_id").eq("school_id", school.schoolId),
-      supabase.from("schools").select("setup_staff_dismissed").eq("id", school.schoolId).maybeSingle(),
-    ])
-      .then(([sessionRows, groupRows, flagRows, memberRows, flagRow]) => {
+    (async () => {
+      try {
+        const [sessionRows, groupRows, flagRows, memberRows, flagRow, studentRows, balanceRows] = await Promise.all([
+          listSessionsForDay(supabase, schoolId, today),
+          listGroups(supabase, schoolId),
+          supabase.rpc("absence_flags", { p_school_id: schoolId, p_threshold: 3 }),
+          supabase.from("memberships").select("user_id").eq("school_id", schoolId),
+          supabase.from("schools").select("setup_staff_dismissed").eq("id", schoolId).maybeSingle(),
+          supabase
+            .from("students")
+            .select("id", { count: "exact", head: true })
+            .eq("school_id", schoolId)
+            .eq("active", true),
+          supabase.rpc("school_balances", { p_school_id: schoolId }),
+        ]);
+        if (cancelled) return;
+
+        const daySessions = sessionRows as DaySession[];
+        const activeGroups = (groupRows as GroupSummary[]).filter((row) => row.active);
+        const due = ((balanceRows.data ?? []) as { balance: number }[]).reduce(
+          (sum, row) => sum + Math.max(Number(row.balance) || 0, 0),
+          0,
+        );
+
+        // Today's attendance, from the same records the register writes.
+        let present = 0;
+        let openSessions = 0;
+        const sessionIds = daySessions.map((row) => row.id);
+        if (sessionIds.length > 0) {
+          const { data: recordRows } = await supabase
+            .from("attendance_records")
+            .select("session_id, status")
+            .in("session_id", sessionIds);
+          if (cancelled) return;
+          const records = (recordRows ?? []) as { session_id: string; status: string }[];
+          present = records.filter((row) => row.status === "present" || row.status === "late").length;
+          const marked = new Set(records.map((row) => row.session_id));
+          openSessions = sessionIds.filter((id) => !marked.has(id)).length;
+        }
+
+        setStats({
+          students: studentRows.count ?? 0,
+          classes: activeGroups.length,
+          due,
+          present,
+          expected: daySessions.reduce((sum, row) => sum + row.student_count, 0),
+          openSessions,
+          sessionsToday: daySessions.length,
+        });
         setStaffCount(((memberRows.data ?? []) as { user_id: string }[]).length);
         setStaffDismissed(Boolean((flagRow.data as { setup_staff_dismissed?: boolean } | null)?.setup_staff_dismissed));
-        setSessions(sessionRows);
-        setGroups(groupRows.filter((row) => row.active));
+        setSessions(daySessions);
+        setGroups(activeGroups);
         setFlags((flagRows.data ?? []) as typeof flags);
         setError(null);
-      })
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setLoading(false));
+      } catch (err) {
+        if (!cancelled) setError((err as Error).message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [school.schoolId, today]);
 
   if (school.loading) {
@@ -211,6 +269,50 @@ export default function DashboardPage() {
       {setupBlock}
       {setupBlock ? null : (
       <>
+      {stats ? (
+        <section className="mb-6">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <Link
+              href="/students"
+              className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
+            >
+              <div className="text-xl font-extrabold text-fg">{stats.students}</div>
+              <div className="text-[10px] text-muted">عدد الطلاب</div>
+            </Link>
+            <Link
+              href="/groups"
+              className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
+            >
+              <div className="text-xl font-extrabold text-fg">{stats.classes}</div>
+              <div className="text-[10px] text-muted">عدد {t.unitPlural}</div>
+            </Link>
+            <Link
+              href="/finance/?chip=due"
+              className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
+            >
+              <div className={`text-xl font-extrabold ${stats.due > 0 ? "text-danger" : "text-muted"}`}>{egp(stats.due)}</div>
+              <div className="text-[10px] text-muted">المتأخرات</div>
+            </Link>
+            <Link
+              href="/attendance/today"
+              className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
+            >
+              <div className="text-xl font-extrabold text-accent">
+                {stats.present} من {stats.expected}
+              </div>
+              <div className="text-[10px] text-muted">حضور اليوم</div>
+            </Link>
+          </div>
+          <p className="mt-2 text-[11px] text-muted">
+            {stats.sessionsToday === 0
+              ? "مفيش حصص النهاردة"
+              : stats.openSessions > 0
+                ? `لسه فاضل ${arabicCount(stats.openSessions, "حصة واحدة", "حصتين", "حصص", "حصة")} النهاردة`
+                : "كل حصص النهاردة اتسجل حضورها"}
+          </p>
+        </section>
+      ) : null}
+
       <section>
         <h2 className="mb-3 text-sm font-bold text-muted">إجراءات سريعة</h2>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">

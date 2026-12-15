@@ -272,7 +272,7 @@ export default function FamilyPage() {
               </div>
               <div>
                 <div className={`text-sm font-extrabold ${remaining > 0 ? "text-danger" : "text-success"}`}>{egp(Math.abs(remaining))}</div>
-                <div className="text-[10px] text-muted">{remaining > 0 ? "الباقي" : remaining < 0 ? "رصيد دائن" : "مسدد"}</div>
+                <div className="text-[10px] text-muted">{remaining > 0 ? "متبقي عليه" : remaining < 0 ? "دفعت زيادة" : "مسدد"}</div>
               </div>
             </div>
             {(data.money.months ?? []).length > 0 ? (
