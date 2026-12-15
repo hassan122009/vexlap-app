@@ -63,7 +63,7 @@ export default function AttendancePage() {
     supabase
       .from("sessions")
       .select("starts_at")
-      .eq("class_id", classId)
+      .eq("group_id", classId)
       .order("starts_at", { ascending: true })
       .then(({ data }) => {
         if (cancelled) return;
