@@ -163,7 +163,7 @@ export default function DashboardPage() {
                         <span className="rounded-md bg-surface px-1.5 py-0.5 text-[9px] font-bold text-muted">اختياري</span>
                       ) : null}
                     </div>
-                    <div className="text-[11px] leading-5 text-muted">{step.hint}</div>
+                    <div className="text-[11px] leading-5 text-muted">{step.done ? "تم" : step.hint}</div>
                   </div>
                   {isCurrent ? (
                     <Link href={step.href} className={`${primaryButton} shrink-0 px-3 py-1.5 text-[11px]`}>
