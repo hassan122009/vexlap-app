@@ -32,6 +32,9 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# the browser-safe build configuration is committed on purpose: local builds and
+# the deploy workflow must read the same file, and it holds no secrets
+!.env.production
 
 # vercel
 .vercel
