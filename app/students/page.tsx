@@ -968,7 +968,7 @@ export default function StudentsPage() {
                   {askPhone && askPhone.studentId === student.id ? (
                     <div className="mt-2 w-full basis-full rounded-xl border border-warn/50 bg-warn/10 px-3 py-2">
                       <div className="text-[11px] font-bold text-fg">
-                        مفيش رقم ولي أمر لـ {askPhone.name}. اكتبه هنا وهنعمله كود على طول.
+                        مفيش رقم ولي أمر ل{askPhone.name}. اكتبه هنا وهنعمله كود على طول.
                       </div>
                       <div className="mt-2 flex gap-2">
                         <input

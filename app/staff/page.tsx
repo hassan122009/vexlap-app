@@ -443,7 +443,7 @@ export default function StaffPage() {
           <div className="w-full rounded-2xl border border-line bg-surface p-4">
             {passwordReset.done ? (
               <>
-                <div className="text-sm font-bold text-fg">كلمة السر الجديدة لـ {passwordReset.name} ({ROLES[passwordReset.role] ?? passwordReset.role})</div>
+                <div className="text-sm font-bold text-fg">كلمة السر الجديدة ل{passwordReset.name} ({ROLES[passwordReset.role] ?? passwordReset.role})</div>
                 <p className="mt-1 text-xs leading-6 text-muted">
                   دي المرة الوحيدة اللي هتشوفها. ابعتها لـ{passwordReset.name} ({ROLES[passwordReset.role] ?? passwordReset.role}) وقوله يدخل بيها، والجلسات القديمة اتقفلت.
                 </p>

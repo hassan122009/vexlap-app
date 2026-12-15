@@ -143,7 +143,7 @@ export default function GuardiansPage() {
     if (!supabase || !school.schoolId) return;
     const missing = overview.filter((row) => row.guardian_phone && !row.has_pin).length;
     const ok = window.confirm(
-      `هيتعمل كود جديد لـ ${missing} ولي أمر لسه من غير كود، والأكواد القديمة بتاعتهم هتبطل. نكمل؟`,
+      `هيتعمل كود جديد لعدد ${missing} من أولياء الأمور لسه من غير كود، والأكواد القديمة بتاعتهم هتبطل. نكمل؟`,
     );
     if (!ok) return;
     setBusy(true);
@@ -261,7 +261,7 @@ export default function GuardiansPage() {
             </div>
             {missing > 0 ? (
               <button type="button" className={`${primaryButton} mt-3 w-full`} disabled={busy} onClick={issueAll}>
-                {busy ? "..." : `اعمل أكواد لـ ${arabicCount(missing, "ولي أمر واحد", "ولي أمرين", "أولياء أمور", "ولي أمر")}`}
+                {busy ? "..." : `اعمل أكواد لعدد ${arabicCount(missing, "ولي أمر واحد", "ولي أمرين", "أولياء أمور", "ولي أمر")}`}
               </button>
             ) : null}
             {withPhone.length > 0 ? (
