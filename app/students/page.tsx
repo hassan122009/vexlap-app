@@ -86,6 +86,7 @@ export default function StudentsPage() {
   const [invite, setInvite] = useState<{ studentId: string; code: string } | null>(null);
   const [guardianPin, setGuardianPin] = useState<{ studentId: string; pin: string } | null>(null);
   const [askPhone, setAskPhone] = useState<{ studentId: string; name: string; phone: string } | null>(null);
+  const [recovery, setRecovery] = useState<{ studentId: string; code: string } | null>(null);
   const [report, setReport] = useState<{ studentId: string; url: string } | null>(null);
   const [detail, setDetail] = useState<{ student: Student } | null>(null);
   const [detailRows, setDetailRows] = useState<
@@ -385,6 +386,22 @@ export default function StudentsPage() {
       return;
     }
     setInvite({ studentId: student.id, code: String(data) });
+  }
+
+  async function makeRecoveryCode(student: Student) {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setBusy(true);
+    setError(null);
+    const { data, error: rpcError } = await supabase.rpc("create_guardian_recovery_code", {
+      p_student_id: student.id,
+    });
+    setBusy(false);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    setRecovery({ studentId: student.id, code: String(data ?? "") });
   }
 
   async function savePhoneAndInvite() {
@@ -796,6 +813,14 @@ export default function StudentsPage() {
                     >
                       رقم ولي الأمر
                     </button>
+                    <button
+                      type="button"
+                      className="rounded-xl border border-line px-2.5 py-1.5 text-[11px] font-bold text-muted"
+                      onClick={() => makeRecoveryCode(student)}
+                      disabled={busy}
+                    >
+                      كود استرجاع
+                    </button>
                   </div>
                   {report && report.studentId === student.id ? (
                     <div className="mt-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2">
@@ -892,6 +917,37 @@ export default function StudentsPage() {
                           onClick={savePhoneAndInvite}
                         >
                           احفظ واعمل الكود
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                  {recovery && recovery.studentId === student.id ? (
+                    <div className="mt-2 w-full basis-full rounded-xl border border-warn/50 bg-warn/10 px-3 py-2">
+                      <div className="text-[11px] text-muted">كود استرجاع حساب ولي الأمر (مرة واحدة، 7 أيام)</div>
+                      <div className="mt-1 text-lg font-extrabold tracking-widest text-fg" dir="ltr">
+                        {recovery.code}
+                      </div>
+                      <div className="mt-1 text-[11px] leading-6 text-danger">
+                        ابعته لولي أمر {student.full_name} بس. اللي معاه يغيّر كلمة السر ويشوف الطالب.
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <a
+                          href={`https://wa.me/${waNumber(student.guardian_phone)}?text=${encodeURIComponent(
+                            `السلام عليكم، كود استرجاع حساب ${student.full_name} على فيكس لاب: ${recovery.code}
+افتح اللينك: https://hassan122009.github.io/vexlap-app/recover-guardian/?code=${recovery.code}`,
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-xl bg-accent px-3 py-1.5 text-[11px] font-bold text-white"
+                        >
+                          ابعت على واتساب
+                        </a>
+                        <button
+                          type="button"
+                          className="rounded-xl border border-line px-3 py-1.5 text-[11px] font-bold text-muted"
+                          onClick={() => setRecovery(null)}
+                        >
+                          إغلاق
                         </button>
                       </div>
                     </div>
