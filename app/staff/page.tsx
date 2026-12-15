@@ -121,6 +121,12 @@ export default function StaffPage() {
   async function saveRow(row: StaffRow, nextRole: string, nextPermissions: StaffRow["permissions"]) {
     const supabase = getSupabase();
     if (!supabase || !school.schoolId) return;
+    if (nextRole === "owner" && row.role !== "owner") {
+      const ok = window.confirm(
+        `${row.full_name} هيبقى مالك معاك: يقدر يغيّر كلمة سرك، ويشيل أي حد، ويشوف كل حاجة في المؤسسة. نكمل؟`,
+      );
+      if (!ok) return;
+    }
     setBusy(true);
     const { error: rpcError } = await supabase.rpc("set_staff_permissions", {
       p_school_id: school.schoolId,
