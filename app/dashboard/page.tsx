@@ -39,6 +39,7 @@ export default function DashboardPage() {
   const [groups, setGroups] = useState<GroupSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [staffCount, setStaffCount] = useState(0);
   const [flags, setFlags] = useState<
     { student_id: string; full_name: string; guardian_phone: string | null; group_name: string | null; streak: number }[]
   >([]);
@@ -55,8 +56,10 @@ export default function DashboardPage() {
       listSessionsForDay(supabase, school.schoolId, today),
       listGroups(supabase, school.schoolId),
       supabase.rpc("absence_flags", { p_school_id: school.schoolId, p_threshold: 3 }),
+      supabase.from("memberships").select("user_id").eq("school_id", school.schoolId),
     ])
-      .then(([sessionRows, groupRows, flagRows]) => {
+      .then(([sessionRows, groupRows, flagRows, memberRows]) => {
+        setStaffCount(((memberRows.data ?? []) as { user_id: string }[]).length);
         setSessions(sessionRows);
         setGroups(groupRows.filter((row) => row.active));
         setFlags((flagRows.data ?? []) as typeof flags);
@@ -82,9 +85,107 @@ export default function DashboardPage() {
   }
 
   const students = groups.reduce((sum, group) => sum + group.student_count, 0);
+  const hasClass = groups.length > 0;
+  const hasStudents = students > 0;
+  const showsStaffStep = school.orgType !== "private";
+  const staffRequired = school.orgType === "school";
+  const hasStaff = staffCount > 1;
+  const setupDone = hasClass && hasStudents;
+  const requiredSteps = staffRequired ? 3 : 2;
+  const doneSteps = (hasClass ? 1 : 0) + (hasStudents ? 1 : 0) + (staffRequired && hasStaff ? 1 : 0);
+  const currentStep = !hasClass ? 1 : !hasStudents ? 2 : staffRequired && !hasStaff ? 3 : 0;
+  const setupSteps: { n: number; title: string; hint: string; href: string; action: string; done: boolean; optional?: boolean }[] = [
+    {
+      n: 1,
+      title: `اعمل أول ${t.unit}`,
+      hint: `من غير ${t.unit} مفيش طلبة ولا حضور.`,
+      href: "/groups",
+      action: `اعمل ${t.unit}`,
+      done: hasClass,
+    },
+    {
+      n: 2,
+      title: `ضيف ${t.unitDef === "الفصل" ? "طلبة الفصل" : "طلبة المجموعة"}`,
+      hint: hasClass ? `افتح ${t.unitDef} وضيف الأسماء والأكواد.` : `بعد ما ${t.unitDef} يبقى موجود.`,
+      href: "/students",
+      action: "ضيف طلبة",
+      done: hasStudents,
+    },
+  ];
+  if (showsStaffStep) {
+    setupSteps.push({
+      n: 3,
+      title: "اعمل دعوة للمدرسين",
+      hint: staffRequired ? "لينك لكل مدرس، بيدخل بيه بصلاحيات محددة." : "اختياري. لو شغال لوحدك، سيبها.",
+      href: "/staff",
+      action: "دعوة مدرس",
+      done: hasStaff,
+      optional: !staffRequired,
+    });
+  }
+
+  const setupBlock =
+    canManage(school) && !setupDone ? (
+      <section>
+        <div className="rounded-[22px] border border-accent/40 bg-surface p-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-extrabold text-fg">خلّص {t.orgDef} في {requiredSteps} خطوات</h2>
+            <span className="rounded-lg bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">
+              {doneSteps} من {requiredSteps}
+            </span>
+          </div>
+          <ol className="mt-3 space-y-2">
+            {setupSteps.map((step) => {
+              const isCurrent = step.n === currentStep;
+              const locked = step.n > currentStep && !step.done;
+              return (
+                <li
+                  key={step.n}
+                  className={`flex items-center gap-3 rounded-2xl border px-3 py-3 ${
+                    step.done
+                      ? "border-success/40 bg-success/5"
+                      : isCurrent
+                        ? "border-accent bg-accent/10"
+                        : "border-line/60 bg-surface-2 opacity-70"
+                  }`}
+                >
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                      step.done ? "bg-success/20 text-success" : isCurrent ? "bg-accent text-white" : "bg-surface text-muted"
+                    }`}
+                  >
+                    {step.done ? <Icon name="check" className="h-4 w-4" /> : step.n}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className={`text-xs font-bold ${step.done ? "text-muted line-through" : "text-fg"}`}>{step.title}</span>
+                      {step.optional ? (
+                        <span className="rounded-md bg-surface px-1.5 py-0.5 text-[9px] font-bold text-muted">اختياري</span>
+                      ) : null}
+                    </div>
+                    <div className="text-[11px] leading-5 text-muted">{step.hint}</div>
+                  </div>
+                  {isCurrent ? (
+                    <Link href={step.href} className={`${primaryButton} shrink-0 px-3 py-1.5 text-[11px]`}>
+                      {step.action}
+                    </Link>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-3 text-[11px] leading-5 text-muted">
+            لما يبقى عندك {t.unit} وطلبة، حصص اليوم والإجراءات السريعة هيظهروا هنا لوحدهم.
+          </p>
+        </div>
+      </section>
+    ) : null;
 
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
+      {setupBlock}
+      {setupBlock ? null : (
+      <>
       <section>
         <h2 className="mb-3 text-sm font-bold text-muted">إجراءات سريعة</h2>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -200,6 +301,8 @@ export default function DashboardPage() {
           </ul>
         )}
       </section>
+      </>
+      )}
     </AppShell>
   );
 }

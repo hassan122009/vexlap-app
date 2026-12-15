@@ -148,7 +148,7 @@ export default function LoginPage() {
               لأ، معنديش — دخول بكود الطالب والرقم السري
             </Link>
             <p className="mt-3 border-t border-line/60 pt-2 text-[11px] leading-5 text-muted">
-              حساب ولي الأمر بيتعمل من كود المدرسة.{" "}
+              الحساب بيتعمل من كود المدرسة.{" "}
               <Link href="/recover-guardian" className="font-bold text-accent">
                 استرجاع حساب ولي الأمر
               </Link>
