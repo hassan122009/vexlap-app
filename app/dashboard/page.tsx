@@ -384,7 +384,18 @@ export default function DashboardPage() {
       <section>
         <h2 className="mb-3 text-sm font-bold text-muted">إجراءات سريعة</h2>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-          {QUICK.filter((action) => !action.needs || canUse(school, action.needs)).map((action) => (
+          {QUICK.filter((action) => {
+            if (!action.needs) return true;
+            const ownerLike = school.role === "owner" || school.role === "admin";
+            if (ownerLike) return canUse(school, action.needs);
+            const key =
+              action.needs === "attendance"
+                ? "attendance"
+                : action.needs === "finance"
+                  ? "finance"
+                  : "students_read";
+            return Boolean(school.grants?.[key]);
+          }).map((action) => (
             <Link
               key={action.label}
               href={action.href}
