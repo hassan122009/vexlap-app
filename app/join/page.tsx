@@ -4,9 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Card, Field, Notice, inputClass, primaryButton, ghostButton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
+import { arabicAuthError } from "@/lib/auth-errors";
 
 export default function JoinPage() {
   const [code, setCode] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,6 +46,41 @@ export default function JoinPage() {
         "not authenticated": "سجّل دخول الأول.",
       };
       setError(map[rpcError.message] ?? rpcError.message);
+      return;
+    }
+    setDone(true);
+  }
+
+  async function acceptInvite(event: React.FormEvent) {
+    event.preventDefault();
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setBusy(true);
+    setError(null);
+    const { data, error: rpcError } = await supabase.rpc("accept_guardian_invite", {
+      p_code: code.trim().toUpperCase(),
+      p_full_name: fullName.trim(),
+      p_email: email.trim(),
+      p_password: password,
+    });
+    if (rpcError) {
+      setBusy(false);
+      setError(rpcError.message);
+      return;
+    }
+    const result = data as { ok?: boolean; message?: string } | null;
+    if (!result?.ok) {
+      setBusy(false);
+      setError(result?.message ?? "مش عارفين نربط الحساب دلوقتي.");
+      return;
+    }
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    setBusy(false);
+    if (signInError) {
+      setError(arabicAuthError(signInError.message));
       return;
     }
     setDone(true);
@@ -86,23 +125,57 @@ export default function JoinPage() {
                 />
               </Field>
               {signedIn === false ? (
-                <Notice tone="info">
-                  الكود ده بيربط حساب موجود بالطالب. لو المدرسة بعتتلك كود الطالب والرقم السري، ادخل من{" "}
-                  <Link href="/family" className="font-bold text-accent">
-                    صفحة ولي الأمر
-                  </Link>{" "}
-                  من غير حساب. وعندك حساب؟{" "}
-                  <Link href="/login" className="font-bold text-accent">
-                    دخول
-                  </Link>
-                </Notice>
+                <>
+                  <Notice tone="info">
+                    اكتب اسمك وإيميلك وكلمة سر، والكود هيربطك بابنك على طول. مفيش إيميل هيتأكد. عايز تدخل بالرقم
+                    السري بدل حساب؟{" "}
+                    <Link href="/family" className="font-bold text-accent">
+                      صفحة ولي الأمر
+                    </Link>
+                  </Notice>
+                  <Field label="اسمك">
+                    <input
+                      className={inputClass}
+                      required
+                      value={fullName}
+                      onChange={(event) => setFullName(event.target.value)}
+                    />
+                  </Field>
+                  <Field label="الإيميل">
+                    <input
+                      className={inputClass}
+                      type="email"
+                      required
+                      dir="ltr"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                    />
+                  </Field>
+                  <Field label="كلمة السر" hint="8 حروف على الأقل.">
+                    <input
+                      className={inputClass}
+                      type="password"
+                      required
+                      minLength={8}
+                      dir="ltr"
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                    />
+                  </Field>
+                </>
               ) : null}
               <button
                 type="submit"
                 className={`${primaryButton} w-full`}
-                disabled={busy || signedIn === false}
+                disabled={busy || signedIn === null}
+                onClick={(event) => {
+                  if (signedIn === false) {
+                    event.preventDefault();
+                    acceptInvite(event);
+                  }
+                }}
               >
-                {busy ? "..." : "اربط حسابي"}
+                {busy ? "..." : signedIn === false ? "افتح متابعة ابني" : "اربط حسابي"}
               </button>
               {signedIn === true ? (
                 <Link href="/dashboard" className={`${ghostButton} block w-full text-center`}>

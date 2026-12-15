@@ -90,8 +90,14 @@ export default function GuardiansPage() {
   }, [school.schoolId]);
 
   useEffect(() => {
+    setFamilyUrl(`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/family`);
+  }, []);
+
+  useEffect(() => {
     if (school.schoolId) load();
   }, [school.schoolId, load]);
+
+  const [familyUrl, setFamilyUrl] = useState("");
 
   function escapeHtml(value: string) {
     return value.replace(/[&<>"']/g, (char) =>
@@ -107,7 +113,7 @@ export default function GuardiansPage() {
           `<div class="card"><div class="name">${escapeHtml(row.full_name)}</div>` +
           `<div class="code">كود الطالب: ${escapeHtml(row.student_code)}</div>` +
           `<div class="pin">${escapeHtml(row.pin)}</div>` +
-          `<div class="hint">افتح فيكس لاب ← دخول ولي الأمر</div></div>`,
+          `<div class="hint">افتح ${escapeHtml(familyUrl)} ← دخول ولي الأمر</div></div>`,
       )
       .join("");
     const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">` +
@@ -313,7 +319,7 @@ export default function GuardiansPage() {
               <div className="print-name text-sm font-bold">{row.full_name}</div>
               <div className="print-code text-[11px]">كود الطالب: {row.student_code}</div>
               <div className="print-pin text-lg font-extrabold" dir="ltr">{row.pin}</div>
-              <div className="print-hint text-[10px]">افتح فيكس لاب ← دخول ولي الأمر</div>
+              <div className="print-hint text-[10px]">افتح {familyUrl} ← دخول ولي الأمر</div>
             </div>
           ))}
           </div>
