@@ -143,6 +143,11 @@ export default function ChildPage() {
             <Card key={row.student_id}>
               <div className="text-sm font-bold text-fg">{row.student_name}</div>
               <div className="text-[11px] text-muted">{row.group_name ?? "بدون مجموعة"}</div>
+              {row.sessions.length === 0 ? (
+                <div className="mt-3 rounded-xl border border-line/70 bg-surface-2 px-3 py-2 text-[11px] leading-6 text-muted">
+                  لسه مفيش حضور مسجل لـ{row.student_name}. أول ما المدرس يسجل حصة، هتلاقيها هنا.
+                </div>
+              ) : null}
               <div className="mt-3 grid grid-cols-3 divide-x divide-line/60 text-center">
                 <div>
                   <div className="text-lg font-extrabold text-success">{row.present}</div>
