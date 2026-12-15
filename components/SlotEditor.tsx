@@ -128,7 +128,7 @@ export default function SlotEditor() {
   return (
     <Card>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="text-sm font-bold text-fg">مواعيد {t.unitPlural} الأسبوعية</h3>
+        <h3 className="text-sm font-bold text-fg">المواعيد الأسبوعية لـ {t.unitPlural}</h3>
         <button type="button" className={ghostButton} onClick={load} disabled={loading}>
           تحديث
         </button>

@@ -611,7 +611,7 @@ export default function StudentsPage() {
               }, 60);
             }}
           >
-            + ضيف طالب
+            + أضف طالب
           </button>
         </div>
       </div>
@@ -656,7 +656,7 @@ export default function StudentsPage() {
         {loading ? (
           <Spinner />
         ) : visible.length === 0 ? (
-          <EmptyState title="مفيش طلبة" hint="اضغط + ضيف طالب فوق، أو استورد ملف CSV." />
+          <EmptyState title="مفيش طلبة" hint="اضغط + أضف طالب فوق، أو استورد ملف CSV." />
         ) : (
           <div className="space-y-2">
             {visible.map((student) => {
@@ -968,7 +968,7 @@ export default function StudentsPage() {
                   {askPhone && askPhone.studentId === student.id ? (
                     <div className="mt-2 w-full basis-full rounded-xl border border-warn/50 bg-warn/10 px-3 py-2">
                       <div className="text-[11px] font-bold text-fg">
-                        مفيش رقم ولي أمر لـ{askPhone.name}. اكتبه هنا وهنعمله كود على طول.
+                        مفيش رقم ولي أمر لـ {askPhone.name}. اكتبه هنا وهنعمله كود على طول.
                       </div>
                       <div className="mt-2 flex gap-2">
                         <input
@@ -1121,7 +1121,7 @@ export default function StudentsPage() {
       <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <div id="add-student-card" className="scroll-mt-20">
         <Card>
-          <h3 className="mb-3 text-sm font-bold text-fg">ضيف طالب</h3>
+          <h3 className="mb-3 text-sm font-bold text-fg">أضف طالب</h3>
           <form
             id="add-student-form"
             onSubmit={addStudent}
@@ -1211,7 +1211,7 @@ export default function StudentsPage() {
             </Field>
             <div className="flex items-end">
               <button type="submit" className={`${primaryButton} w-full`} disabled={busy}>
-                {busy ? "..." : "ضيف الطالب"}
+                {busy ? "..." : "أضف الطالب"}
               </button>
             </div>
             {dupWarning ? (

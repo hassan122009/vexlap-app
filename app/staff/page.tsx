@@ -188,7 +188,7 @@ export default function StaffPage() {
         الفريق والصلاحيات
       </SectionTitle>
       <p className="mb-3 text-xs leading-6 text-muted">
-        ضيف مدرس أو مساعد بالإيميل، وحدد إيه اللي يقدر يعمله، وتقدر تشيله في أي وقت.
+        أضف مدرس أو مساعد بالإيميل، وحدد إيه اللي يقدر يعمله، وتقدر تشيله في أي وقت.
       </p>
 
       {error ? (
@@ -225,7 +225,7 @@ export default function StaffPage() {
           </Field>
           <div className="sm:col-span-2">
             <button type="submit" className={`${primaryButton} w-full`} disabled={busy}>
-              {busy ? "..." : "ضيف للمؤسسة"}
+              {busy ? "..." : "أضف للمؤسسة"}
             </button>
           </div>
         </form>
@@ -274,13 +274,23 @@ export default function StaffPage() {
             <div className="mt-1 break-all text-[11px] font-bold text-accent" dir="ltr">
               {inviteLink}
             </div>
-            <button
-              type="button"
-              className="mt-2 rounded-lg border border-line px-2 py-1 text-[10px] font-bold text-muted"
-              onClick={() => setInviteLink(null)}
-            >
-              إغلاق
-            </button>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(`السلام عليكم، ده لينك الانضمام لفريق ${school.schoolName ?? ""} على فيكس لاب:\n${inviteLink}\nافتح اللينك، اكتب اسمك وإيميلك وكلمة سر، وهتدخل على طول.`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg bg-accent px-3 py-1.5 text-[10px] font-bold text-white"
+              >
+                ابعت على واتساب
+              </a>
+              <button
+                type="button"
+                className="rounded-lg border border-line px-2 py-1 text-[10px] font-bold text-muted"
+                onClick={() => setInviteLink(null)}
+              >
+                إغلاق
+              </button>
+            </div>
           </div>
         ) : null}
       </Card>
@@ -289,7 +299,7 @@ export default function StaffPage() {
         {loading ? (
           <Spinner />
         ) : rows.length === 0 ? (
-          <EmptyState title="مفيش أعضاء" hint="ضيف أول مدرس أو مساعد من الفورم فوق." />
+          <EmptyState title="مفيش أعضاء" hint="أضف أول مدرس أو مساعد من الفورم فوق." />
         ) : (
           <ul className="space-y-2">
             {rows.map((row) => {
@@ -433,7 +443,7 @@ export default function StaffPage() {
           <div className="w-full rounded-2xl border border-line bg-surface p-4">
             {passwordReset.done ? (
               <>
-                <div className="text-sm font-bold text-fg">كلمة السر الجديدة لـ{passwordReset.name} ({ROLES[passwordReset.role] ?? passwordReset.role})</div>
+                <div className="text-sm font-bold text-fg">كلمة السر الجديدة لـ {passwordReset.name} ({ROLES[passwordReset.role] ?? passwordReset.role})</div>
                 <p className="mt-1 text-xs leading-6 text-muted">
                   دي المرة الوحيدة اللي هتشوفها. ابعتها لـ{passwordReset.name} ({ROLES[passwordReset.role] ?? passwordReset.role}) وقوله يدخل بيها، والجلسات القديمة اتقفلت.
                 </p>

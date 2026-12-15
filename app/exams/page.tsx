@@ -172,7 +172,7 @@ export default function ExamsPage() {
         continue;
       }
       if (value < 0 || value > max) {
-        problems[student.id] = `من 0 لـ ${max}`;
+        problems[student.id] = `من 0 إلى ${max}`;
         continue;
       }
       payload.push({ exam_id: openExam.id, student_id: student.id, score: value });
@@ -279,7 +279,7 @@ export default function ExamsPage() {
         </div>
       ) : null}
 
-      <Card>
+      <Card className={groups.length === 0 ? "hidden" : ""}>
         <h3 className="mb-3 text-sm font-bold text-fg">امتحان جديد</h3>
         <form onSubmit={createExam} className="grid gap-3 sm:grid-cols-2">
           <Field label={t.unit}>
@@ -308,7 +308,7 @@ export default function ExamsPage() {
             <DateField value={examDate || todayISO()} onChange={setExamDate} />
           </Field>
           <div className="sm:col-span-2">
-            <button type="submit" className={`${primaryButton} w-full`} disabled={busy}>
+            <button type="submit" className={`${primaryButton} w-full`} disabled={busy || groups.length === 0 || !groupId}>
               {busy ? "..." : "أضف الامتحان"}
             </button>
           </div>

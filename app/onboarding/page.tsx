@@ -133,7 +133,7 @@ export default function OnboardingPage() {
         <Card>
           <h1 className="text-xl font-extrabold text-fg">{t.signupTitle}</h1>
           <p className="mt-1 text-sm text-muted">
-            الإيميل ده هو اللي هتدخل بيه، وهيبقى {t.owner}.
+            الإيميل ده هو اللي هتدخل بيه، والحساب ده هيبقى {t.owner}.
           </p>
           <form onSubmit={createAccount} className="mt-5 space-y-3">
             <Field label="اسمك">
@@ -279,7 +279,7 @@ export default function OnboardingPage() {
         <Card>
           <h1 className="text-xl font-extrabold text-fg">إيه نوع حسابك؟</h1>
           <p className="mt-1 text-sm text-muted">
-            ده اللي بيحدد الكلمات في البرنامج: المدرسة بتشوف فصول، والسنتر أو المدرس الخصوصي بيشوف مجموعات.
+            ده اللي بيحدد المصطلحات في البرنامج: المدرسة بتشوف فصول، والسنتر أو المدرس الخصوصي بيشوف مجموعات.
           </p>
           <div className="mt-4 space-y-2">
             {(Object.keys(ORG_LABELS) as OrgType[]).map((key) => {

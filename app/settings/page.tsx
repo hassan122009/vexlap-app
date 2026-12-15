@@ -257,7 +257,7 @@ export default function SettingsPage() {
         <ul className="mt-2 space-y-1 text-xs text-muted">
           <li>الوحدات: {t.unitPlural}</li>
           <li>المستخدم الحالي: {school.role === "owner" ? "مالك" : school.role === "teacher" ? "مدرس" : "مساعد"}</li>
-          <li>الرابط المختصر: {(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/dashboard/"}</li>
+          <li>لينك دعوة المدرسين بيتعمل من صفحة الفريق، وبيتبعت من هناك على واتساب.</li>
         </ul>
         <a
           href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/staff/"}

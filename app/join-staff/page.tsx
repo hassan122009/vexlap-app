@@ -111,7 +111,7 @@ export default function JoinStaffPage() {
         </Card>
       ) : (
         <Card>
-          <h1 className="text-lg font-extrabold text-fg">انضم لـ{info.school}</h1>
+          <h1 className="text-lg font-extrabold text-fg">انضم لمدرسة {info.school}</h1>
           <p className="mt-1 text-xs leading-6 text-muted">
             هتكون {ROLE_LABEL[info.role ?? ""] ?? info.role}. اكتب اسمك وإيميلك وكلمة سر، وهتدخل على طول.
           </p>

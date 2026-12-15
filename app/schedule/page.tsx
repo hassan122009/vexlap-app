@@ -160,7 +160,7 @@ export default function SchedulePage() {
           onClick={() => setTab("agenda")}
           className={`flex-1 rounded-xl px-3 py-2 text-xs font-bold transition ${tab === "agenda" ? "bg-accent text-white" : "text-muted"}`}
         >
-          أجندة الحصص
+          حصص اليوم
         </button>
         <button
           type="button"
@@ -195,7 +195,7 @@ export default function SchedulePage() {
           <div className="mt-5 flex items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-fg">حصص اليوم</h2>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-muted">{selected === today ? "النهاردة" : selected}</span>
+              <span className="text-[11px] text-muted">{selected === today ? "اليوم" : selected}</span>
               {!formOpen ? (
                 <button
                   type="button"

@@ -133,7 +133,7 @@ export default function DashboardPage() {
       <section>
         <div className="rounded-[22px] border border-accent/40 bg-surface p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-fg">خلّص {t.orgDef} في {requiredSteps} خطوات</h2>
+            <h2 className="text-sm font-extrabold text-fg">جهّز {t.orgDef} في {requiredSteps} خطوات</h2>
             <span className="rounded-lg bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">
               {doneSteps} من {requiredSteps}
             </span>

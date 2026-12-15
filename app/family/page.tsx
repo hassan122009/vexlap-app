@@ -214,7 +214,7 @@ export default function FamilyPage() {
             <div className="mt-3 text-[11px] text-muted">الحضور من أول السنة الدراسية</div>
             {data.attendance.sessions.length === 0 ? (
               <div className="mt-2 rounded-xl border border-line/70 bg-surface-2 px-3 py-2 text-[11px] leading-6 text-muted">
-                لسه مفيش حضور مسجل لـ{data.student}. أول ما المدرس يسجل حصة، هتلاقيها هنا.
+                لسه مفيش حضور مسجل لـ {data.student}. أول ما المدرس يسجل حصة، هتلاقيها هنا.
               </div>
             ) : (
             <div className="mt-2 grid grid-cols-3 divide-x divide-line/60 text-center">

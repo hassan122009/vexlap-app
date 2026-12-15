@@ -582,7 +582,7 @@ export default function FinancePage() {
           </span>
         </div>
         <div className="mt-1 text-[10px] text-muted">
-          {totals.due - totals.credit - expenses >= 0 ? `مستحق على ${t.orgDef} من الطلبة بعد المصاريف` : "مدفوع زيادة من الطلبة بعد المصاريف"}
+          {totals.due - totals.credit - expenses >= 0 ? `الطلبة عليهم ${t.orgDef} بعد المصاريف` : "مدفوع زيادة من الطلبة بعد المصاريف"}
         </div>
         {totals.credit > 0 ? (
           <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2 py-1 text-[11px] font-bold text-success">
@@ -593,7 +593,7 @@ export default function FinancePage() {
           <div className="text-[11px] font-bold text-muted">مستحقات {MONTHS[month]}</div>
           <div className="mt-1 flex items-center justify-between text-[11px]">
             <span className="text-fg">
-              مفوتر الشهر <span className="font-extrabold">{egp(monthCharged)}</span>
+              المطلوب الشهر ده <span className="font-extrabold">{egp(monthCharged)}</span>
             </span>
             <span className="text-success">
               اتحصل <span className="font-extrabold">{egp(monthPaid)}</span>
@@ -665,7 +665,7 @@ export default function FinancePage() {
           </div>
           <div>
             <div className="text-sm font-extrabold text-fg">{egp(totals.charged)}</div>
-            <div className="text-[10px] text-muted">إجمالي المفوتر</div>
+            <div className="text-[10px] text-muted">إجمالي المطلوب</div>
           </div>
           <div>
             <div className="text-sm font-extrabold text-warn">{egp(expenses)}</div>
@@ -731,7 +731,7 @@ export default function FinancePage() {
         ) : visible.length === 0 ? (
           <EmptyState
             title="مفيش حسابات لسه"
-            hint="الحسابات بتتكوّن من الاشتراكات والمدفوعات. سجّل طلبة في مجموعات الأول."
+            hint={`الحسابات بتتكوّن لما تسجّل طلبة في ${t.unitPlural} وتحصّل منهم. ابدأ من صفحة ${t.screen}.`}
             illustration="wallet"
           />
         ) : (
