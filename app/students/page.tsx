@@ -87,6 +87,7 @@ export default function StudentsPage() {
   const [guardianPin, setGuardianPin] = useState<{ studentId: string; pin: string } | null>(null);
   const [askPhone, setAskPhone] = useState<{ studentId: string; name: string; phone: string } | null>(null);
   const [recovery, setRecovery] = useState<{ studentId: string; code: string } | null>(null);
+  const [needsInvite, setNeedsInvite] = useState<{ studentId: string; name: string } | null>(null);
   const [report, setReport] = useState<{ studentId: string; url: string } | null>(null);
   const [detail, setDetail] = useState<{ student: Student } | null>(null);
   const [detailRows, setDetailRows] = useState<
@@ -398,6 +399,11 @@ export default function StudentsPage() {
     });
     setBusy(false);
     if (rpcError) {
+      if (rpcError.message.includes("معملش حساب")) {
+        setNeedsInvite({ studentId: student.id, name: student.full_name });
+        setError(null);
+        return;
+      }
       setError(rpcError.message);
       return;
     }
