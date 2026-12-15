@@ -20,6 +20,7 @@ export default function SettingsPage() {
   const [currency, setCurrency] = useState("EGP");
   const [logo, setLogo] = useState<string | null>(null);
   const [newRecovery, setNewRecovery] = useState<string | null>(null);
+  const [hasRecovery, setHasRecovery] = useState<boolean | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -29,6 +30,11 @@ export default function SettingsPage() {
   useEffect(() => {
     const supabase = getSupabase();
     if (!supabase || !school.schoolId) return;
+    supabase
+      .rpc("has_recovery_code")
+      .then(({ data, error: codeError }) => {
+        if (!codeError) setHasRecovery(Boolean(data));
+      });
     setLoading(true);
     supabase
       .from("schools")
@@ -193,6 +199,13 @@ export default function SettingsPage() {
 
       <Card>
         <div className="text-sm font-bold text-fg">كود الاستعادة</div>
+        {hasRecovery === false ? (
+          <div className="mt-2">
+            <Notice tone="warn">
+              حسابك مفيش عليه كود استعادة. لو نسيت كلمة السر، مفيش طريقة ترجع بيها لوحدك. اعمل واحد دلوقتي من تحت.
+            </Notice>
+          </div>
+        ) : null}
         <p className="mt-1 text-xs leading-6 text-muted">
           الكود ده هو طريقك ترجع لحسابك لو نسيت كلمة السر، من غير إيميل. لو ضاع منك، اعمل واحد جديد هنا؛
           الكود القديم هيبطل.
