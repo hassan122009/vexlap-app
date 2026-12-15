@@ -307,6 +307,7 @@ export default function GuardiansPage() {
           <div className="print-head mb-3 border-b border-line pb-2 text-sm font-extrabold">
             {school.schoolName} — أكواد دخول أولياء الأمور
           </div>
+          <div className="print-grid">
           {issued.map((row) => (
             <div key={row.student_code} className="print-card mb-3 rounded-xl border border-line p-3">
               <div className="print-name text-sm font-bold">{row.full_name}</div>
@@ -315,6 +316,7 @@ export default function GuardiansPage() {
               <div className="print-hint text-[10px]">افتح فيكس لاب ← دخول ولي الأمر</div>
             </div>
           ))}
+          </div>
         </div>
       ) : null}
 

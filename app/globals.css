@@ -79,6 +79,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     padding-bottom: 3mm !important;
     font-size: 15pt !important;
   }
+  .print-sheet .print-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6mm;
+    align-items: start;
+  }
   .print-sheet .print-card {
     break-inside: avoid;
     page-break-inside: avoid;
