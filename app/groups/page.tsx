@@ -265,8 +265,20 @@ export default function GroupsPage() {
           <Spinner />
         ) : visible.length === 0 ? (
           <EmptyState
-            title={groups.length === 0 ? `مفيش ${t.unitPlural} لسه` : "مفيش نتائج"}
-            hint={groups.length === 0 ? `أضف أول ${t.unit} وابدأ تسجيل الطلبة والحضور.` : "جرّب كلمة بحث تانية أو شيل الفلتر."}
+            title={
+              groups.length === 0
+                ? school.role === "teacher"
+                  ? "مفيش فصول مسندة لك"
+                  : `مفيش ${t.unitPlural} لسه`
+                : "مفيش نتائج"
+            }
+            hint={
+              groups.length === 0
+                ? school.role === "teacher"
+                  ? "إدارة المدرسة لسه ما حددتش فصولك. كلّم مكتب المدرسة وهو يسندلك فصولك."
+                  : `أضف أول ${t.unit} وابدأ تسجيل الطلبة والحضور.`
+                : "جرّب كلمة بحث تانية أو شيل الفلتر."
+            }
             illustration="people"
             action={
               groups.length === 0 ? (

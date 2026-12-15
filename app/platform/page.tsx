@@ -139,7 +139,7 @@ export default function PlatformPage() {
     <main className="mx-auto w-full max-w-md px-4 py-6">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <img src="/logo.png" alt="" className="h-8 w-8 rounded-xl" />
+          <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo.png`} alt="" className="h-8 w-8 rounded-xl" />
           <span className="text-sm font-extrabold text-fg">فيكس لاب · إدارة المنصة</span>
         </div>
       </div>
