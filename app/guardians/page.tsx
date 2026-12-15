@@ -43,6 +43,7 @@ export default function GuardiansPage() {
   >([]);
   const [accessFilter, setAccessFilter] = useState<"all" | "phone" | "in" | "out">("all");
   const [issued, setIssued] = useState<{ full_name: string; student_code: string; pin: string }[] | null>(null);
+  const [counts, setCounts] = useState<{ phones: number; signed_in: number } | null>(null);
 
   const load = useCallback(async () => {
     const supabase = getSupabase();
@@ -81,6 +82,9 @@ export default function GuardiansPage() {
       p_school_id: school.schoolId,
     });
     setOverview((overviewRows ?? []) as typeof overview);
+    const { data: countRows } = await supabase.rpc("guardian_access_counts", { p_school_id: school.schoolId });
+    const first = (countRows ?? [])[0] as { phones?: number; signed_in?: number } | undefined;
+    setCounts(first ? { phones: Number(first.phones ?? 0), signed_in: Number(first.signed_in ?? 0) } : null);
     setError(null);
     setLoading(false);
   }, [school.schoolId]);
@@ -160,8 +164,8 @@ export default function GuardiansPage() {
           <div className="mb-4 rounded-[22px] border border-line/70 bg-gradient-to-br from-surface-2 to-surface p-4">
             <div className="text-sm font-bold text-fg">دخول أولياء الأمور</div>
             <div className="mt-1 text-[11px] text-muted">
-              من {arabicCount(withPhone.length, "ولي أمر واحد", "ولي أمرين", "أولياء أمور", "ولي أمر")}:{" "}
-              {arabicCount(signedIn.length, "واحد دخل", "اتنين دخلوا", "دخلوا", "دخل")}.
+              من {arabicCount(counts?.phones ?? withPhone.length, "ولي أمر واحد", "ولي أمرين", "أولياء أمور", "ولي أمر")}:{" "}
+              {arabicCount(counts?.signed_in ?? signedIn.length, "واحد دخل", "اتنين دخلوا", "دخلوا", "دخل")}.
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {(
