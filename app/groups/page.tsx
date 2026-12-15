@@ -23,7 +23,7 @@ export default function GroupsPage() {
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [feePreview, setFeePreview] = useState<
-    { groupId: string; name: string; price: number; plan: PaymentPlan; students: number; planChanges: number; samePlan: number } | null
+    { groupId: string; name: string; price: number; plan: PaymentPlan; students: number; planChanges: number; priceChanges: number; samePlan: number } | null
   >(null);
   const [search, setSearch] = useState("");
   const [onlineOnly, setOnlineOnly] = useState(false);
@@ -335,7 +335,7 @@ export default function GroupsPage() {
                       setFlash(null);
                       const { data, error: readError } = await supabase
                         .from("enrolments")
-                        .select("payment_plan")
+                        .select("payment_plan, price")
                         .eq("group_id", group.group_id)
                         .eq("school_id", school.schoolId)
                         .eq("active", true);
@@ -344,7 +344,8 @@ export default function GroupsPage() {
                         setError(arabicError(readError.message));
                         return;
                       }
-                      const plans = ((data ?? []) as { payment_plan: string }[]).map((row) => row.payment_plan);
+                      const rows = (data ?? []) as { payment_plan: string; price: number | null }[];
+                      const plans = rows.map((row) => row.payment_plan);
                       setFeePreview({
                         groupId: group.group_id,
                         name: group.group_name,
@@ -352,6 +353,7 @@ export default function GroupsPage() {
                         plan: group.payment_plan,
                         students: plans.length,
                         planChanges: plans.filter((plan) => plan !== group.payment_plan).length,
+                        priceChanges: rows.filter((row) => Number(row.price ?? 0) !== Number(group.price)).length,
                         samePlan: plans.filter((plan) => plan === group.payment_plan).length,
                       });
                     }}
@@ -363,6 +365,11 @@ export default function GroupsPage() {
                       <div className="font-bold">
                         {studentsCount(feePreview.students)} · {egp(feePreview.price)} {feePreview.plan === "per_session" || feePreview.plan === "postpaid" ? "للحصة" : feePreview.plan === "prepaid" ? "للباكدج" : "للشهر"}
                       </div>
+                      {feePreview.priceChanges > 0 ? (
+                        <div className="mt-1 text-warn">
+                          {studentsCount(feePreview.priceChanges)} سعرهم هيتغير لـ {egp(feePreview.price)}
+                        </div>
+                      ) : null}
                       {feePreview.planChanges > 0 ? (
                         <div className="mt-1 text-warn">
                           {studentsCount(feePreview.planChanges)} خطتهم هتتغير لـ {PLAN_LABELS[feePreview.plan]}
