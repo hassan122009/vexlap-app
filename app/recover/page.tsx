@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Card, Field, Notice, inputClass, primaryButton } from "@/components/ui";
+import { Card, Field, Notice, ghostButton, inputClass, primaryButton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { toLatinDigits } from "@/lib/format";
 
@@ -13,6 +13,8 @@ export default function RecoverPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [newCode, setNewCode] = useState<string | null>(null);
+  const [savedCode, setSavedCode] = useState(false);
+  const [downloadedCode, setDownloadedCode] = useState(false);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -49,14 +51,90 @@ export default function RecoverPage() {
         <Card>
           <h1 className="text-lg font-extrabold text-fg">اتغيرت كلمة السر</h1>
           <p className="mt-1 text-xs leading-6 text-muted">
-            ده كود الاستعادة الجديد. الكود القديم مبقاش شغال، فاحفظ الجديد.
+            ده كود الاستعادة الجديد، والكود القديم مبقاش شغال. احفظه قبل ما تدخل.
           </p>
           <div className="mt-3 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-4 text-center text-2xl font-extrabold tracking-[0.2em] text-fg" dir="ltr">
             {newCode}
           </div>
-          <Link href="/login" className={`${primaryButton} mt-4 block w-full text-center`}>
+          <button
+            type="button"
+            className={`${ghostButton} mt-2 w-full`}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(newCode);
+                setError(null);
+              } catch {
+                /* clipboard can be blocked; the code is on screen anyway */
+              }
+            }}
+          >
+            انسخ الكود
+          </button>
+          <div className="mt-2">
+            <Notice tone="warn">لو ضاع الكود، اعمل واحد جديد من الإعدادات وانت لسه داخل.</Notice>
+          </div>
+          <button
+            type="button"
+            className={`${ghostButton} mt-2 w-full`}
+            onClick={() => {
+              const canvas = document.createElement("canvas");
+              canvas.width = 1000;
+              canvas.height = 620;
+              const ctx = canvas.getContext("2d");
+              if (!ctx) return;
+              ctx.fillStyle = "#0b1020";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.fillStyle = "#5b8cff";
+              ctx.fillRect(0, 0, canvas.width, 10);
+              ctx.direction = "rtl";
+              ctx.textAlign = "right";
+              ctx.fillStyle = "#ffffff";
+              ctx.font = "bold 44px Arial";
+              ctx.fillText("فيكس لاب — كود الاستعادة", 940, 120);
+              ctx.fillStyle = "#9aa4bf";
+              ctx.font = "28px Arial";
+              ctx.fillText(email || "", 940, 180);
+              ctx.fillStyle = "#ffffff";
+              ctx.font = "bold 86px Arial";
+              ctx.textAlign = "center";
+              ctx.fillText(newCode, 500, 330);
+              ctx.textAlign = "right";
+              ctx.fillStyle = "#ffb4b4";
+              ctx.font = "26px Arial";
+              ctx.fillText("لو ضاع الكود ومش قادر تدخل، مفيش طريقة تانية ترجع بيها لوحدك.", 940, 440);
+              ctx.fillStyle = "#9aa4bf";
+              ctx.font = "22px Arial";
+              ctx.fillText("احفظ الصورة دي في مكان آمن. الكود هو طريقك الوحيد لو نسيت كلمة السر.", 940, 500);
+              const link = document.createElement("a");
+              link.download = "vexlap-recovery-code.png";
+              link.href = canvas.toDataURL("image/png");
+              link.click();
+              setDownloadedCode(true);
+            }}
+          >
+            نزّل الكود صورة
+          </button>
+          <button
+            type="button"
+            className={`mt-3 w-full rounded-xl border px-3 py-3 text-sm font-bold ${
+              savedCode ? "border-success/60 bg-success/10 text-success" : "border-line text-fg"
+            }`}
+            onClick={() => setSavedCode((value) => !value)}
+          >
+            {savedCode ? "✓ حفظت الكود في مكان آمن" : "أنا حفظت الكود في مكان آمن"}
+          </button>
+          <Link
+            href="/login"
+            aria-disabled={!savedCode}
+            className={`${primaryButton} mt-3 block w-full text-center ${savedCode ? "" : "pointer-events-none opacity-50"}`}
+          >
             دخول بكلمة السر الجديدة
           </Link>
+          {!savedCode ? (
+            <p className="mt-2 text-center text-[11px] text-muted">
+              {downloadedCode ? "نزّلت الصورة. علّم على إنك حفظتها عشان تكمل." : "لازم تحفظ الكود الأول قبل ما تكمل."}
+            </p>
+          ) : null}
         </Card>
       ) : (
         <Card>
@@ -91,6 +169,12 @@ export default function RecoverPage() {
             فاكر كلمة السر؟{" "}
             <Link href="/login" className="font-semibold text-accent">
               دخول
+            </Link>
+          </p>
+          <p className="mt-3 border-t border-line/60 pt-3 text-xs leading-6 text-muted">
+            ولي أمر؟ حسابك بيتعمل من كود المدرسة، ومفيش إيميل عليه.{" "}
+            <Link href="/recover-guardian" className="font-bold text-accent">
+              استرجاع حساب ولي الأمر بكود المدرسة
             </Link>
           </p>
         </Card>

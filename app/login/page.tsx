@@ -147,6 +147,12 @@ export default function LoginPage() {
             >
               لأ، معنديش — دخول بكود الطالب والرقم السري
             </Link>
+            <p className="mt-3 border-t border-line/60 pt-2 text-[11px] leading-5 text-muted">
+              نسيت كلمة السر؟ حساب ولي الأمر بيتعمل من كود المدرسة،{" "}
+              <Link href="/recover-guardian" className="font-bold text-accent">
+                استرجاع بكود المدرسة
+              </Link>
+            </p>
             <button
               type="button"
               className="mt-2 block w-full text-center text-[11px] font-bold text-muted"
@@ -167,7 +173,10 @@ export default function LoginPage() {
             دخول ولي الأمر
           </button>
         )}
-        <Link href="/recover" className="mt-4 block w-full text-center text-xs font-bold text-accent">
+        <Link
+          href={guardianMode ? "/recover-guardian" : "/recover"}
+          className="mt-4 block w-full text-center text-xs font-bold text-accent"
+        >
           نسيت كلمة السر؟
         </Link>
         <p className="mt-4 text-sm text-muted">
