@@ -26,14 +26,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The build reads .env.production, which is the single source of truth for
+      # the public Supabase URL, the browser-safe key, the base path and the
+      # static-export flag. Local builds read the same file, so the two cannot
+      # drift apart. Only browser-safe values belong in it.
       - name: Build the static site
-        env:
-          # Only the browser-safe key is baked into the build. The service key
-          # and any personal access token must never appear here.
-          NEXT_PUBLIC_SUPABASE_URL: https://mgtpzbkgltksebzwaczi.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_Rwr0pwGp7xIhXAPodLQp9A_OAJIobh4
-          NEXT_PUBLIC_BASE_PATH: /vexlap-app
-          STATIC_EXPORT: "1"
         run: npm run build
       - name: Publish to the gh-pages branch
         env:
