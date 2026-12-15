@@ -284,7 +284,7 @@ export default function DashboardPage() {
               className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
             >
               <div className="text-xl font-extrabold text-fg">{stats.classes}</div>
-              <div className="text-[10px] text-muted">عدد {t.unitPlural}</div>
+              <div className="text-[10px] text-muted">عدد {t.unitPluralDef}</div>
             </Link>
             <Link
               href="/finance/?chip=due"
