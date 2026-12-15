@@ -169,7 +169,7 @@ export default function ChildPage() {
               {row.sessions.length > 0 ? (
                 <details className="mt-3">
                   <summary className="cursor-pointer text-[11px] font-bold text-accent">
-                    آخر {arabicCount(row.sessions.length, "حصة واحدة", "حصتين", "حصص", "حصة")}
+                    آخر {arabicCount(row.sessions.length, "حصة", "حصتين", "حصص", "حصة")}
                   </summary>
                   <ul className="mt-2 space-y-1">
                     {row.sessions.map((session, index) => (

@@ -369,7 +369,7 @@ export default function AttendancePage() {
                   return (
                     <tr key={student.id} className="border-t border-line/60">
                       <td className="p-3 font-semibold text-fg">{student.full_name}</td>
-                      <td className="p-3 text-muted" dir="ltr">
+                      <td className="whitespace-nowrap p-3 text-muted" dir="ltr">
                         {student.student_code}
                       </td>
                       <td className="p-3 text-center">

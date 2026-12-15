@@ -315,7 +315,7 @@ export default function FamilyPage() {
 
           <Card>
             <div className="text-sm font-bold text-fg">
-              آخر {arabicCount(Math.min(data.attendance.sessions.length, 5), "حصة واحدة", "حصتين", "حصص", "حصة")}
+              آخر {arabicCount(Math.min(data.attendance.sessions.length, 5), "حصة", "حصتين", "حصص", "حصة")}
             </div>
             {data.attendance.sessions.length === 0 ? (
               <div className="mt-2 text-xs text-muted">مفيش حضور مسجل لسه.</div>
