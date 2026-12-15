@@ -663,7 +663,7 @@ export default function StudentsPage() {
         {loading ? (
           <Spinner />
         ) : visible.length === 0 ? (
-          {school.role === "teacher" ? (
+          school.role === "teacher" ? (
             <EmptyState
               title="مفيش فصول مسندة لك"
               hint="إدارة المدرسة لسه ما حددتش فصولك، فمفيش طلبة بتظهر لك. كلّم مكتب المدرسة وهو يسندلك فصولك."
@@ -671,7 +671,7 @@ export default function StudentsPage() {
             />
           ) : (
             <EmptyState title="مفيش طلبة" hint="اضغط + أضف طالب فوق، أو استورد ملف CSV." />
-          )}
+          )
         ) : (
           <div className="space-y-2">
             {visible.map((student) => {
