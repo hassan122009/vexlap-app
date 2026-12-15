@@ -88,6 +88,7 @@ export default function StudentsPage() {
   const [askPhone, setAskPhone] = useState<{ studentId: string; name: string; phone: string } | null>(null);
   const [recovery, setRecovery] = useState<{ studentId: string; code: string } | null>(null);
   const [needsInvite, setNeedsInvite] = useState<{ studentId: string; name: string } | null>(null);
+  const [codesMenu, setCodesMenu] = useState<string | null>(null);
   const [report, setReport] = useState<{ studentId: string; url: string } | null>(null);
   const [detail, setDetail] = useState<{ student: Student } | null>(null);
   const [detailRows, setDetailRows] = useState<
@@ -810,28 +811,87 @@ export default function StudentsPage() {
                     <button
                       type="button"
                       className="rounded-xl border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-accent"
-                      onClick={() => makeInvite(student)}
-                      disabled={busy}
+                      onClick={() => setCodesMenu(codesMenu === student.id ? null : student.id)}
                     >
-                      كود ولي الأمر
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-xl border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-accent"
-                      onClick={() => makeGuardianPin(student)}
-                      disabled={busy}
-                    >
-                      رقم ولي الأمر
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-xl border border-line px-2.5 py-1.5 text-[11px] font-bold text-muted"
-                      onClick={() => makeRecoveryCode(student)}
-                      disabled={busy}
-                    >
-                      كود استرجاع
+                      أكواد ولي الأمر
                     </button>
                   </div>
+                  {codesMenu === student.id ? (() => {
+                    const hasPhone = Boolean(student.guardian_phone);
+                    const hasAccount = linkedStudents.has(student.id);
+                    const state = !hasPhone
+                      ? "من غير رقم ولي أمر"
+                      : hasAccount
+                        ? "ولي الأمر عنده حساب على التطبيق"
+                        : "عنده رقم ولسه معملش حساب";
+                    return (
+                      <div className="mt-2 w-full basis-full rounded-xl border border-line/70 bg-surface-2 px-3 py-2">
+                        <div className="text-[11px] font-bold text-fg">{state}</div>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {!hasPhone ? (
+                            <button
+                              type="button"
+                              className="rounded-xl bg-accent px-3 py-1.5 text-[11px] font-bold text-white"
+                              onClick={() => {
+                                setCodesMenu(null);
+                                setAskPhone({ studentId: student.id, name: student.full_name, phone: "" });
+                              }}
+                            >
+                              ضيف رقم ولي الأمر
+                            </button>
+                          ) : (
+                            <>
+                              {!hasAccount ? (
+                                <button
+                                  type="button"
+                                  className="rounded-xl bg-accent px-3 py-1.5 text-[11px] font-bold text-white"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    setCodesMenu(null);
+                                    makeInvite(student);
+                                  }}
+                                >
+                                  كود دعوة للحساب
+                                </button>
+                              ) : null}
+                              <button
+                                type="button"
+                                className="rounded-xl border border-accent/40 px-3 py-1.5 text-[11px] font-bold text-accent"
+                                disabled={busy}
+                                onClick={() => {
+                                  setCodesMenu(null);
+                                  makeGuardianPin(student);
+                                }}
+                              >
+                                رقم سري (دخول من غير حساب)
+                              </button>
+                              <button
+                                type="button"
+                                className={`rounded-xl border px-3 py-1.5 text-[11px] font-bold ${hasAccount ? "border-accent/40 text-accent" : "border-line text-muted/60"}`}
+                                disabled={busy || !hasAccount}
+                                onClick={() => {
+                                  setCodesMenu(null);
+                                  makeRecoveryCode(student);
+                                }}
+                              >
+                                كود استرجاع
+                              </button>
+                            </>
+                          )}
+                        </div>
+                        {hasPhone && !hasAccount ? (
+                          <div className="mt-2 text-[10px] leading-5 text-muted">
+                            كود الاسترجاع يشتغل بعد ما ولي الأمر يعمل حساب. دلوقتي ابعتهوله كود الدعوة أو الرقم السري.
+                          </div>
+                        ) : null}
+                        {!hasPhone ? (
+                          <div className="mt-2 text-[10px] leading-5 text-muted">
+                            من غير رقم مفيش كود ينفع. ضيف الرقم الأول، وبعدها الأكواد تظهر.
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })() : null}
                   {report && report.studentId === student.id ? (
                     <div className="mt-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2">
                       <div className="text-[11px] text-muted">لينك تقرير الطالب (صالح 30 يوم)</div>
