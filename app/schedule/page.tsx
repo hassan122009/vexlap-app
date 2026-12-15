@@ -196,7 +196,7 @@ export default function SchedulePage() {
             <h2 className="text-sm font-bold text-fg">حصص اليوم</h2>
             <div className="flex items-center gap-2">
               <span className="text-[11px] text-muted">{selected === today ? "اليوم" : selected}</span>
-              {!formOpen ? (
+              {!formOpen && sessions.length > 0 ? (
                 <button
                   type="button"
                   onClick={() => setFormOpen(true)}

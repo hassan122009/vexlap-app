@@ -582,7 +582,7 @@ export default function FinancePage() {
           </span>
         </div>
         <div className="mt-1 text-[10px] text-muted">
-          {totals.due - totals.credit - expenses >= 0 ? `الطلبة عليهم للمدرسة بعد خصم المصاريف` : "مدفوع زيادة من الطلبة بعد المصاريف"}
+          {totals.due - totals.credit - expenses >= 0 ? `المتبقي على الطلبة للمدرسة بعد خصم المصاريف` : "مدفوع زيادة من الطلبة بعد المصاريف"}
         </div>
         {totals.credit > 0 ? (
           <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2 py-1 text-[11px] font-bold text-success">
@@ -678,7 +678,7 @@ export default function FinancePage() {
         {(
           [
             ["all", "الكل"],
-            ["due", "عليهم دفع"],
+            ["due", "عليهم مستحقات"],
             ["paid", "تم الدفع"],
             ["extra", "مستحقات إضافية"],
           ] as [Chip, string][]

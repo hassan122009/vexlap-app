@@ -7,6 +7,16 @@ import { getSupabase } from "@/lib/supabase/client";
 import { egp } from "@/lib/groups";
 import { arabicCount, formatArabicDate } from "@/lib/format";
 
+interface ChildMark {
+  id: string;
+  title: string;
+  score: number;
+  max: number;
+  date: string | null;
+  average: number | null;
+  count: number;
+}
+
 interface ChildRow {
   student_id: string;
   student_name: string;
@@ -15,6 +25,7 @@ interface ChildRow {
   absent: number;
   balance: number;
   sessions: { date: string; status: string }[];
+  marks: ChildMark[];
 }
 
 export default function ChildPage() {
@@ -80,6 +91,31 @@ export default function ChildPage() {
           });
         }
 
+        // the child's own marks, and the class average as an aggregate the server computes
+        const { data: markRows } = await supabase
+          .from("exam_marks")
+          .select("score, exams(id, title, max_score, exam_date)")
+          .eq("student_id", studentId);
+        const marks: ChildMark[] = [];
+        for (const row of (markRows ?? []) as Record<string, unknown>[]) {
+          const exam = (Array.isArray(row.exams) ? row.exams[0] : row.exams) as
+            | { id?: string; title?: string; max_score?: number | string; exam_date?: string | null }
+            | null;
+          if (!exam?.id) continue;
+          const { data: stats } = await supabase.rpc("exam_average", { p_exam_id: exam.id });
+          const stat = stats as { ok?: boolean; average?: number | string | null; count?: number } | null;
+          marks.push({
+            id: String(exam.id),
+            title: exam.title ?? "امتحان",
+            score: Number(row.score ?? 0),
+            max: Number(exam.max_score ?? 0),
+            date: exam.exam_date ?? null,
+            average: stat?.ok && stat.average !== null && stat.average !== undefined ? Number(stat.average) : null,
+            count: Number(stat?.count ?? 0),
+          });
+        }
+        marks.sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")));
+
         const enrolmentIds = ((enrolments.data ?? []) as { id: string }[]).map((row) => row.id);
         let balance = 0;
         if (enrolmentIds.length > 0) {
@@ -106,6 +142,7 @@ export default function ChildPage() {
           absent: counts.absent,
           balance,
           sessions,
+          marks,
         });
       }
 
@@ -165,6 +202,33 @@ export default function ChildPage() {
                     {row.balance > 0 ? "عليه" : row.balance < 0 ? "رصيد دائن" : "مسدد"}
                   </div>
                 </div>
+              </div>
+              <div className="mt-3 border-t border-line/60 pt-3">
+                <div className="text-[11px] font-bold text-fg">الدرجات</div>
+                {row.marks.length === 0 ? (
+                  <div className="mt-2 rounded-xl border border-line/70 bg-surface-2 px-3 py-2 text-[11px] leading-6 text-muted">
+                    لسه مفيش درجات مسجلة ل{row.student_name}. أول ما المدرس يصحح امتحان، هتلاقيها هنا.
+                  </div>
+                ) : (
+                  <ul className="mt-2 space-y-2">
+                    {row.marks.map((mark) => (
+                      <li key={mark.id} className="rounded-xl border border-line/60 bg-surface-2 px-3 py-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-fg">{mark.title}</span>
+                          <span className="text-sm font-extrabold text-accent" dir="ltr">
+                            {mark.score} / {mark.max}
+                          </span>
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-muted">
+                          {mark.date ? <span>{formatArabicDate(mark.date)}</span> : null}
+                          {mark.average !== null && mark.count >= 2 ? (
+                            <span>متوسط الفصل {mark.average} من {mark.max}</span>
+                          ) : null}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
               {row.sessions.length > 0 ? (
                 <details className="mt-3">
