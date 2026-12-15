@@ -125,7 +125,7 @@ export default function AppShell({
               className="relative flex h-9 w-9 items-center justify-center rounded-xl text-muted transition hover:bg-surface"
             >
               <Icon name="bell" className="h-5 w-5" />
-              {unread > 0 ? (
+              {unread > 0 && !pathname.startsWith("/notifications") ? (
                 <span className="absolute -top-0.5 end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9px] font-extrabold text-white">
                   {unread > 9 ? "٩+" : unread}
                 </span>

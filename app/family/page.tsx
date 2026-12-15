@@ -36,6 +36,8 @@ export default function FamilyPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notices, setNotices] = useState<{ id: string; title: string; body: string | null; at: string; opened: boolean; class: string | null }[]>([]);
+  const [openNotice, setOpenNotice] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [pin, setPin] = useState("");
 
@@ -57,6 +59,10 @@ export default function FamilyPage() {
       }
       return;
     }
+    const noticeResult = await supabase.rpc("guardian_notifications", { p_token: activeToken });
+    const noticePayload = noticeResult.data as { ok?: boolean; items?: typeof notices } | null;
+    setNotices(noticePayload?.ok ? noticePayload.items ?? [] : []);
+
     const rows = (childRows.data ?? []) as Child[];
     setChildren(rows);
     setSelected((current) => studentId ?? current ?? rows[0]?.student_id ?? null);
@@ -201,6 +207,39 @@ export default function FamilyPage() {
       ) : null}
 
       {error ? <div className="mb-3"><Notice tone="error">{error}</Notice></div> : null}
+
+      {notices.length > 0 ? (
+        <Card className="mb-3">
+          <div className="text-sm font-bold text-fg">إشعارات المدرسة</div>
+          <ul className="mt-2 space-y-2">
+            {notices.map((notice) => (
+              <li key={notice.id}>
+                <button
+                  type="button"
+                  className="w-full rounded-xl border border-line/60 bg-surface-2 px-3 py-2 text-start"
+                  onClick={async () => {
+                    setOpenNotice(openNotice === notice.id ? null : notice.id);
+                    if (notice.opened || !token) return;
+                    const supabase = getSupabase();
+                    if (!supabase) return;
+                    await supabase.rpc("guardian_notification_open", { p_token: token, p_id: notice.id });
+                    setNotices((current) => current.map((row) => (row.id === notice.id ? { ...row, opened: true } : row)));
+                  }}
+                >
+                  <div className="flex items-center gap-2">
+                    {!notice.opened ? <span className="h-2 w-2 shrink-0 rounded-full bg-accent" /> : null}
+                    <span className="min-w-0 flex-1 truncate text-[12px] font-bold text-fg">{notice.title}</span>
+                    <span className="shrink-0 text-[10px] text-muted">{formatArabicDate(notice.at.slice(0, 10))}</span>
+                  </div>
+                  {openNotice === notice.id && notice.body ? (
+                    <p className="mt-1.5 whitespace-pre-line text-[11px] leading-relaxed text-muted">{notice.body}</p>
+                  ) : null}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
 
       {busy || !data ? (
         <Spinner />

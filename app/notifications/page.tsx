@@ -148,14 +148,16 @@ export default function NotificationsPage() {
   }
 
   return (
-    <AppShell title="الإشعارات">
-      {canCompose ? (
-        <div className="mb-3 flex justify-end">
-          <button type="button" className={`${primaryButton} text-[11px]`} onClick={() => setComposing((v) => !v)}>
-            + إشعار جديد
+    <AppShell
+      title="الإشعارات"
+      actions={
+        canCompose ? (
+          <button type="button" className={`${primaryButton} px-2.5 py-1.5 text-[11px]`} onClick={() => setComposing((v) => !v)}>
+            + إشعار
           </button>
-        </div>
-      ) : null}
+        ) : undefined
+      }
+    >
 
       {composing ? (
         <Card className="mb-3 space-y-2">
