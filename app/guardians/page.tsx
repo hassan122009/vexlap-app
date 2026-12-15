@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
-import { EmptyState, Notice, Spinner, ghostButton } from "@/components/ui";
+import { EmptyState, Notice, Spinner, ghostButton, primaryButton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
+import { studentsCount } from "@/lib/format";
 
 interface LinkRow {
   id: string;
@@ -28,6 +29,20 @@ export default function GuardiansPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [overview, setOverview] = useState<
+    {
+      student_id: string;
+      full_name: string;
+      student_code: string;
+      class_name: string | null;
+      guardian_phone: string | null;
+      has_pin: boolean;
+      last_seen: string | null;
+      sessions: number;
+    }[]
+  >([]);
+  const [accessFilter, setAccessFilter] = useState<"all" | "phone" | "in" | "out">("all");
+  const [issued, setIssued] = useState<{ full_name: string; student_code: string; pin: string }[] | null>(null);
 
   const load = useCallback(async () => {
     const supabase = getSupabase();
@@ -62,6 +77,10 @@ export default function GuardiansPage() {
       };
     });
     setRows(mapped);
+    const { data: overviewRows } = await supabase.rpc("guardian_access_overview", {
+      p_school_id: school.schoolId,
+    });
+    setOverview((overviewRows ?? []) as typeof overview);
     setError(null);
     setLoading(false);
   }, [school.schoolId]);
@@ -69,6 +88,28 @@ export default function GuardiansPage() {
   useEffect(() => {
     if (school.schoolId) load();
   }, [school.schoolId, load]);
+
+  async function issueAll() {
+    const supabase = getSupabase();
+    if (!supabase || !school.schoolId) return;
+    const missing = overview.filter((row) => row.guardian_phone && !row.has_pin).length;
+    const ok = window.confirm(
+      `هيتعمل كود جديد لـ${missing} ولي أمر لسه من غير كود، والأكواد القديمة بتاعتهم هتبطل. نكمل؟`,
+    );
+    if (!ok) return;
+    setBusy(true);
+    const { data, error: rpcError } = await supabase.rpc("issue_guardian_pins_bulk", {
+      p_school_id: school.schoolId,
+      p_only_missing: true,
+    });
+    setBusy(false);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    setIssued((data ?? []) as { full_name: string; student_code: string; pin: string }[]);
+    await load();
+  }
 
   async function removeLink(id: string) {
     const supabase = getSupabase();
@@ -103,6 +144,95 @@ export default function GuardiansPage() {
       <p className="mb-3 text-xs leading-6 text-muted">
         كل حساب ولي أمر مربوط بالطلبة اللي بيشوفهم، وتقدر تشيل أي ربط.
       </p>
+
+
+      {(() => {
+        const withPhone = overview.filter((row) => row.guardian_phone);
+        const signedIn = withPhone.filter((row) => row.sessions > 0);
+        const shown = withPhone.filter((row) => {
+          if (accessFilter === "in") return row.sessions > 0;
+          if (accessFilter === "out") return row.sessions === 0;
+          if (accessFilter === "phone") return Boolean(row.guardian_phone);
+          return true;
+        });
+        const missing = withPhone.filter((row) => !row.has_pin).length;
+        return (
+          <div className="mb-4 rounded-[22px] border border-line/70 bg-gradient-to-br from-surface-2 to-surface p-4">
+            <div className="text-sm font-bold text-fg">دخول أولياء الأمور</div>
+            <div className="mt-1 text-[11px] text-muted">
+              من {studentsCount(withPhone.length)} ولي أمر، {studentsCount(signedIn.length)} دخلوا.
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {(
+                [
+                  ["all", "الكل"],
+                  ["out", "لسه محدخلوش"],
+                  ["in", "دخلوا"],
+                ] as ["all" | "out" | "in", string][]
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setAccessFilter(value)}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${
+                    accessFilter === value ? "border-accent bg-accent/15 text-accent" : "border-line text-muted"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {missing > 0 ? (
+              <button type="button" className={`${primaryButton} mt-3 w-full`} disabled={busy} onClick={issueAll}>
+                {busy ? "..." : `اعمل أكواد لـ${studentsCount(missing)} ولي أمر`}
+              </button>
+            ) : null}
+            {issued && issued.length > 0 ? (
+              <div className="mt-3 rounded-xl border border-success/40 bg-success/10 px-3 py-2">
+                <div className="text-[11px] font-bold text-success">
+                  اتعمل {studentsCount(issued.length)} كود. دي المرة الوحيدة اللي هتشوفهم فيها.
+                </div>
+                <button type="button" className={`${ghostButton} mt-2 w-full`} onClick={() => window.print()}>
+                  اطبع الكشف
+                </button>
+              </div>
+            ) : null}
+            <ul className="mt-3 space-y-1.5">
+              {shown.slice(0, 40).map((row) => (
+                <li key={row.student_id} className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="min-w-0">
+                    <span className="block truncate text-fg">{row.full_name}</span>
+                    <span className="block text-[10px] text-muted" dir="ltr">
+                      {row.student_code}
+                      {row.class_name ? ` · ${row.class_name}` : ""}
+                    </span>
+                  </span>
+                  <span className={`shrink-0 font-bold ${row.sessions > 0 ? "text-success" : row.has_pin ? "text-warn" : "text-muted"}`}>
+                    {row.sessions > 0 ? "دخل" : row.has_pin ? "عنده كود" : "من غير كود"}
+                  </span>
+                </li>
+              ))}
+              {shown.length > 40 ? (
+                <li className="text-[10px] text-muted">وفيه {studentsCount(shown.length - 40)} كمان في الكشف.</li>
+              ) : null}
+              {shown.length === 0 ? <li className="text-[11px] text-muted">مفيش حد في الفلتر ده.</li> : null}
+            </ul>
+          </div>
+        );
+      })()}
+
+      {issued && issued.length > 0 ? (
+        <div className="hidden print:block">
+          {issued.map((row) => (
+            <div key={row.student_code} className="mb-3 rounded-xl border border-line p-3">
+              <div className="text-sm font-bold">{row.full_name}</div>
+              <div className="text-[11px]">كود الطالب: {row.student_code}</div>
+              <div className="text-lg font-extrabold" dir="ltr">{row.pin}</div>
+              <div className="text-[10px]">افتح فيكس لاب ← دخول ولي الأمر</div>
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       {error ? (
         <div className="mb-3">
