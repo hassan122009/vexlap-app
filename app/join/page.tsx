@@ -112,7 +112,14 @@ export default function JoinPage() {
             <p className="mt-1 text-sm leading-6 text-muted">
               اكتب الكود اللي المدرس بعتهولك على واتساب، وهنربط حسابك بالطالب.
             </p>
-            <form onSubmit={redeem} className="mt-4 space-y-3">
+            <form
+              onSubmit={(event) => {
+                // a stranger with no session redeems by creating the account; a signed-in visitor links the code
+                if (signedIn === false) acceptInvite(event);
+                else redeem(event);
+              }}
+              className="mt-4 space-y-3"
+            >
               <Field label="الكود">
                 <input
                   className={inputClass}
@@ -162,17 +169,7 @@ export default function JoinPage() {
                   ) : null}
                 </>
               ) : null}
-              <button
-                type="submit"
-                className={`${primaryButton} w-full`}
-                disabled={busy || signedIn === null}
-                onClick={(event) => {
-                  if (signedIn === false) {
-                    event.preventDefault();
-                    acceptInvite(event);
-                  }
-                }}
-              >
+              <button type="submit" className={`${primaryButton} w-full`} disabled={busy || signedIn === null}>
                 {busy ? "..." : signedIn === false ? "افتح متابعة ابني" : "اربط حسابي"}
               </button>
               {signedIn === true ? (
