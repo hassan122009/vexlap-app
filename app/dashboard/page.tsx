@@ -297,12 +297,10 @@ export default function DashboardPage() {
       </section>
     ) : null;
 
+  const ownerLike = school.role === "owner" || school.role === "admin";
   const allowedActions = QUICK.filter((action) => {
     if (!action.needs) return true;
-    const ownerLike = school.role === "owner" || school.role === "admin";
-    if (ownerLike) {
-      return action.needs === "classes" ? true : canUse(school, action.needs);
-    }
+    if (ownerLike) return action.needs === "classes" ? true : canUse(school, action.needs);
     const key =
       action.needs === "attendance"
         ? "attendance"
@@ -310,8 +308,13 @@ export default function DashboardPage() {
           ? "finance"
           : action.needs === "classes"
             ? "classes_read"
-            : "students_read";
+            : "students_write";
     return Boolean(school.grants?.[key]);
+  }).sort((a, b) => {
+    // the thing that expires today comes first, and only when there is such a thing
+    const weight = (action: { needs?: string }) =>
+      action.needs === "attendance" && (stats?.openSessions ?? 0) > 0 ? 0 : action.needs === "attendance" ? 9 : 1;
+    return weight(a) - weight(b);
   });
 
   const canSeeMoney = may(school, "finance");
@@ -343,11 +346,27 @@ export default function DashboardPage() {
   const heroNote =
     stats === null
       ? ""
-      : stats.sessionsToday === 0
-        ? "مفيش حصص النهاردة"
-        : stats.openSessions > 0
+      : stats.expected > 0
+        ? stats.openSessions > 0
           ? `لسه فاضل ${arabicCount(stats.openSessions, "حصة واحدة", "حصتين", "حصص", "حصة")} النهاردة`
-          : "كل حصص النهاردة اتسجل حضورها";
+          : "كل حصص النهاردة اتسجل حضورها"
+        : canSeeMoney
+          ? "مستحقة على طلبة المدرسة"
+          : `في ${arabicCount(stats.classes, "فصل واحد", "فصلين", "فصول", "فصل")}`;
+
+  // Tiles are laid out from how many there actually are, so a two-column grid
+  // never leaves a hole when the row holds one or three.
+  const tiles: { href: string; label: string; value: number; wide?: boolean }[] = [];
+  if (stats !== null) {
+    if (!heroShowsStudents && may(school, "students_read"))
+      tiles.push({ href: "/students", label: "الطلاب", value: stats.students, wide: true });
+    if (may(school, "classes_read"))
+      tiles.push({ href: "/groups", label: t.unitPluralDef, value: stats.classes });
+    if (heroLabel !== "حضور النهاردة" && may(school, "attendance"))
+      tiles.push({ href: "/attendance/today", label: "حصص النهاردة", value: stats.sessionsToday });
+  }
+  const tileCols =
+    tiles.length === 1 ? "grid-cols-1" : tiles.length === 2 ? "grid-cols-2" : "grid-cols-2";
 
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
@@ -423,35 +442,22 @@ export default function DashboardPage() {
             ) : null}
           </div>
 
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {!heroShowsStudents && may(school, "students_read") ? (
-              <Link
-                href="/students"
-                className="col-span-2 flex items-baseline justify-between rounded-[20px] bg-surface px-4 py-3 shadow-[var(--shadow-card)] transition hover:brightness-[1.02]"
-              >
-                <span className="t-eyebrow text-muted">الطلاب</span>
-                <span className="t-figure text-fg">{stats.students}</span>
-              </Link>
-            ) : null}
-            {may(school, "classes_read") ? (
-              <Link
-                href="/groups"
-                className="rounded-[20px] bg-surface px-4 py-3 shadow-[var(--shadow-card)] transition hover:brightness-[1.02]"
-              >
-                <div className="t-eyebrow text-muted">{t.unitPluralDef}</div>
-                <div className="t-figure mt-0.5 text-fg">{stats.classes}</div>
-              </Link>
-            ) : null}
-            {heroLabel !== "حضور النهاردة" && may(school, "attendance") ? (
-              <Link
-                href="/attendance/today"
-                className="rounded-[20px] bg-surface px-4 py-3 shadow-[var(--shadow-card)] transition hover:brightness-[1.02]"
-              >
-                <div className="t-eyebrow text-muted">حصص النهاردة</div>
-                <div className="t-figure mt-0.5 text-fg">{stats.sessionsToday}</div>
-              </Link>
-            ) : null}
-          </div>
+          {tiles.length > 0 ? (
+            <div className={`mt-2 grid gap-2 ${tileCols}`}>
+              {tiles.map((tile) => (
+                <Link
+                  key={tile.href}
+                  href={tile.href}
+                  className={`flex items-baseline justify-between rounded-[20px] bg-surface px-4 py-3 shadow-[var(--shadow-card)] transition hover:brightness-[1.02] ${
+                    tile.wide && tiles.length > 1 ? "col-span-2" : ""
+                  }`}
+                >
+                  <span className="t-eyebrow text-muted">{tile.label}</span>
+                  <span className="t-figure text-fg">{tile.value}</span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
         </section>
       ) : null}
 
@@ -558,7 +564,9 @@ export default function DashboardPage() {
 
         {loading ? (
           <SkeletonList rows={2} />
-        ) : sessions.length === 0 ? null : (
+        ) : sessions.length === 0 ? (
+          <p className="t-second text-muted">مفيش حصص النهاردة</p>
+        ) : (
           <ul className="space-y-2">
             {sessions.map((session) => (
               <li key={session.id} className="flex items-center gap-3 rounded-[20px] border border-line/60 bg-surface px-3 py-3">

@@ -1,21 +1,29 @@
 /**
- * The mark, drawn rather than scaled down: the full logo is a 1150x1280
- * illustration, and squeezing it to 32px made mush.
+ * Hassan's logo, given room. The character is detailed, so it sits inside a
+ * white rounded tile the way an app icon holds a mark. The smallest sizes use
+ * a head-and-hat crop so the shape still reads instead of turning to mush.
  */
-export default function BrandMark({ size = 30 }: { size?: number }) {
+export default function BrandMark({
+  size = 36,
+  variant = "head",
+  className = "",
+}: {
+  size?: number;
+  variant?: "head" | "full";
+  className?: string;
+}) {
+  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      role="img"
-      aria-label="فيكس لاب"
-      className="shrink-0"
+    <span
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden bg-white ring-1 ring-black/[0.06] ${className}`}
+      style={{ width: size, height: size, borderRadius: Math.round(size * 0.28) }}
     >
-      <rect width="32" height="32" rx="9" fill="#1c2840" />
-      <rect x="1" y="1" width="30" height="30" rx="8.5" fill="none" stroke="#2f5bf5" strokeOpacity="0.55" />
-      <path d="M9 10.5 16 22l7-11.5" fill="none" stroke="#8fb0ff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="16" cy="23.5" r="1.6" fill="#2fbf87" />
-    </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`${base}/logo-${variant === "full" ? "full" : "head"}.png`}
+        alt="فيكس لاب"
+        style={{ width: "88%", height: "88%", objectFit: "contain" }}
+      />
+    </span>
   );
 }

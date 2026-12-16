@@ -4,6 +4,10 @@ import ChunkReload from "@/components/ChunkReload";
 
 export const metadata: Metadata = {
   manifest: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/manifest.webmanifest`,
+  icons: {
+    icon: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/favicon.png`,
+    apple: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/apple-touch-icon.png`,
+  },
   title: "فيكس لاب — الحضور والاشتراكات في ثواني",
   description:
     "تسجيل حضور بالكارت أو يدوي، مجموعات وطلبة، واشتراكات وتقارير لولي الأمر. فيكس لاب.",

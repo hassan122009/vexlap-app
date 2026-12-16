@@ -116,7 +116,7 @@ export default function AppShell({
     <div className="min-h-screen bg-ink">
       <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-2.5">
-          <BrandMark size={30} />
+          <BrandMark size={36} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-[15px] font-extrabold leading-tight text-fg">{schoolName ?? "فيكس لاب"}</div>
             <div className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-none text-muted">

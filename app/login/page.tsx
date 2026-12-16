@@ -6,6 +6,7 @@ import { useState } from "react";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import { arabicAuthError } from "@/lib/auth-errors";
 import { Notice, inputClass, primaryButton } from "@/components/ui";
+import BrandMark from "@/components/BrandMark";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -51,11 +52,9 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
       <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
-        <img
-          src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo.png`}
-          alt="فيكس لاب"
-          className="mx-auto mb-3 block h-16 w-16 rounded-2xl"
-        />
+        <div className="mb-4 flex justify-center">
+          <BrandMark size={96} variant="full" />
+        </div>
         <h1 className="text-xl font-extrabold text-fg">دخول حسابك</h1>
         <p className="mt-1 text-sm text-muted">
           {guardianMode

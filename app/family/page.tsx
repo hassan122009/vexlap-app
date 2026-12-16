@@ -131,7 +131,7 @@ export default function FamilyPage() {
     return (
       <main className="mx-auto w-full max-w-md px-5 py-10">
         <div className="mb-5 flex items-center gap-2">
-          <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo.png`} alt="" className="h-9 w-9 rounded-xl" />
+          <BrandMark size={36} />
           <span className="font-extrabold text-fg">فيكس لاب</span>
         </div>
         <Card>
