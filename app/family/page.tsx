@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Card, Field, Notice, Spinner, inputClass, primaryButton } from "@/components/ui";
 import BrandMark from "@/components/BrandMark";
+import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { egp } from "@/lib/groups";
 import { arabicCount, formatArabicDate, monthName, toLatinDigits, waNumber } from "@/lib/format";
@@ -391,10 +392,10 @@ export default function FamilyPage() {
         <div className="mx-auto w-full max-w-md px-3">
           <div className="flex items-stretch justify-between gap-1 rounded-[24px] border border-line/60 bg-surface/95 px-2 py-2 shadow-[0_-10px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur">
             {[
-              { label: "الحساب", id: "money" },
-              { label: "الدرجات", id: "marks" },
-              { label: "الحضور", id: "attendance" },
-              { label: "فوق", id: "top" },
+              { label: "الحساب", id: "money", icon: "wallet" },
+              { label: "الدرجات", id: "marks", icon: "chart" },
+              { label: "الحضور", id: "attendance", icon: "check" },
+              { label: "الرئيسية", id: "top", icon: "home" },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -406,8 +407,9 @@ export default function FamilyPage() {
                   }
                   document.getElementById(tab.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
-                className="flex min-h-[44px] flex-1 items-center justify-center rounded-2xl px-1 text-[11px] font-bold text-muted transition hover:bg-surface-2"
+                className="flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[10px] font-bold text-muted transition hover:bg-surface-2"
               >
+                <Icon name={tab.icon} className="h-5 w-5" />
                 {tab.label}
               </button>
             ))}

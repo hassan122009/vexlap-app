@@ -41,6 +41,7 @@ function formatTime(iso: string): string {
 export default function DashboardPage() {
   const school = useSchool();
   const t = termsFor(school.orgType);
+  const [moreActions, setMoreActions] = useState(false);
   const [today, setToday] = useState("");
   const [sessions, setSessions] = useState<DaySession[]>([]);
   const [groups, setGroups] = useState<GroupSummary[]>([]);
@@ -287,6 +288,23 @@ export default function DashboardPage() {
       </section>
     ) : null;
 
+  const allowedActions = QUICK.filter((action) => {
+    if (!action.needs) return true;
+    const ownerLike = school.role === "owner" || school.role === "admin";
+    if (ownerLike) {
+      return action.needs === "classes" ? true : canUse(school, action.needs);
+    }
+    const key =
+      action.needs === "attendance"
+        ? "attendance"
+        : action.needs === "finance"
+          ? "finance"
+          : action.needs === "classes"
+            ? "classes_read"
+            : "students_read";
+    return Boolean(school.grants?.[key]);
+  });
+
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
       {school.platformAdmin ? (
@@ -341,9 +359,15 @@ export default function DashboardPage() {
           <div className="rounded-[26px] border border-line/60 bg-surface p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="eyebrow text-muted">حضور النهاردة</div>
-                <div className="display mt-1 text-fg">
-                  {stats.expected > 0 ? `${stats.present} من ${stats.expected}` : "—"}
+                <div className="eyebrow text-muted">
+                  {stats.expected > 0 ? "حضور النهاردة" : "المتأخرات"}
+                </div>
+                <div className={`display mt-1 ${stats.expected > 0 ? "text-fg" : stats.due > 0 ? "text-danger" : "text-success"}`}>
+                  {stats.expected > 0
+                    ? `${stats.present} من ${stats.expected}`
+                    : stats.due > 0
+                      ? egp(stats.due)
+                      : "مفيش"}
                 </div>
                 <div className="mt-1 text-[13px] leading-5 text-muted">
                   {stats.sessionsToday === 0
@@ -353,7 +377,7 @@ export default function DashboardPage() {
                       : "كل حصص النهاردة اتسجل حضورها"}
                 </div>
               </div>
-              {may(school, "finance") ? (
+              {may(school, "finance") && stats.expected > 0 ? (
                 <Link href="/finance/?chip=due" className="shrink-0 text-end">
                   <div className="eyebrow text-muted">المتأخرات</div>
                   <div className={`figure mt-1 ${stats.due > 0 ? "text-danger" : "text-success"}`}>
@@ -401,41 +425,11 @@ export default function DashboardPage() {
         </section>
       ) : null}
 
-      {QUICK.some((action) => {
-        const ownerLike = school.role === "owner" || school.role === "admin";
-        if (!action.needs) return true;
-        if (ownerLike) return true;
-        return Boolean(
-          school.grants?.[
-            action.needs === "attendance"
-              ? "attendance"
-              : action.needs === "finance"
-                ? "finance"
-                : action.needs === "classes"
-                  ? "classes_read"
-                  : "students_read"
-          ],
-        );
-      }) ? (
+      {allowedActions.length > 0 ? (
       <section>
         <h2 className="mb-2 text-[13px] font-bold text-muted">إجراءات سريعة</h2>
         <div className="grid grid-cols-4 gap-2">
-          {QUICK.filter((action) => {
-            if (!action.needs) return true;
-            const ownerLike = school.role === "owner" || school.role === "admin";
-            if (ownerLike) {
-              return action.needs === "classes" ? true : canUse(school, action.needs);
-            }
-            const key =
-              action.needs === "attendance"
-                ? "attendance"
-                : action.needs === "finance"
-                  ? "finance"
-                  : action.needs === "classes"
-                    ? "classes_read"
-                    : "students_read";
-            return Boolean(school.grants?.[key]);
-          }).map((action) => (
+          {allowedActions.slice(0, moreActions ? 99 : 4).map((action) => (
             <Link
               key={action.label}
               href={action.href}
@@ -447,6 +441,18 @@ export default function DashboardPage() {
               <span className="text-[11px] font-bold leading-4 text-fg">{action.label}</span>
             </Link>
           ))}
+          {allowedActions.length > 4 ? (
+            <button
+              type="button"
+              onClick={() => setMoreActions((open) => !open)}
+              className="flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-[20px] border border-line/60 bg-surface px-1 py-3 text-center text-muted"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-surface-2 text-muted">
+                <Icon name={moreActions ? "close" : "plus"} className="h-5 w-5" />
+              </span>
+              <span className="text-[11px] font-bold leading-4">{moreActions ? "أقل" : "المزيد"}</span>
+            </button>
+          ) : null}
         </div>
       </section>
       ) : null}
