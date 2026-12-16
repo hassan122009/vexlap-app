@@ -441,7 +441,7 @@ export default function DashboardPage() {
       <section>
         <h2 className="mb-2 text-[13px] font-bold text-muted">إجراءات سريعة</h2>
         <div className="grid grid-cols-4 gap-2">
-          {allowedActions.slice(0, moreActions ? 99 : 4).map((action) => (
+          {allowedActions.slice(0, moreActions ? 99 : 3).map((action) => (
             <Link
               key={action.label}
               href={action.href}
@@ -453,7 +453,7 @@ export default function DashboardPage() {
               <span className="text-[11px] font-bold leading-4 text-fg">{action.label}</span>
             </Link>
           ))}
-          {allowedActions.length > 4 ? (
+          {allowedActions.length > 3 ? (
             <button
               type="button"
               onClick={() => setMoreActions((open) => !open)}
