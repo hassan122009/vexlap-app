@@ -67,7 +67,6 @@ function Illustration({ kind }: { kind: "board" | "calendar" | "people" | "walle
         <rect x="40" y="29" width="28" height="4" rx="2" fill="#3d4f70" />
         <rect x="40" y="40" width="28" height="4" rx="2" fill="#3d4f70" />
         <rect x="40" y="51" width="18" height="4" rx="2" fill="#3d4f70" />
-        <circle cx="84" cy="22" r="3" fill="#7b61ff" />
       </>
     ),
     calendar: (
@@ -78,8 +77,7 @@ function Illustration({ kind }: { kind: "board" | "calendar" | "people" | "walle
         <circle cx="46" cy="46" r="3" fill="#3d4f70" />
         <circle cx="58" cy="46" r="3" fill="#3d4f70" />
         <circle cx="34" cy="58" r="3" fill="#3d4f70" />
-        <circle cx="46" cy="58" r="3" fill="#4a7dff" />
-        <circle cx="86" cy="20" r="3" fill="#2fbf87" />
+        <circle cx="46" cy="58" r="3" fill="#3d4f70" />
       </>
     ),
     people: (
