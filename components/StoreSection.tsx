@@ -78,7 +78,7 @@ export default function StoreSection({ schoolId }: { schoolId: string | null }) 
         <h2 className="text-sm font-extrabold text-fg">المتجر</h2>
         <span className="text-[10px] text-muted">خدمات وإضافات</span>
       </div>
-      <ul className="grid grid-cols-2 gap-2">
+      <ul className="grid grid-cols-1 gap-2">
         {items.map((item) => (
           <li key={item.id}>
             <button
@@ -87,14 +87,16 @@ export default function StoreSection({ schoolId }: { schoolId: string | null }) 
                 setOpen(item);
                 setNote(null);
               }}
-              className="h-full w-full rounded-[20px] border border-line/60 bg-surface px-3 py-3 text-start"
+              className="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-line/60 bg-surface px-3 py-2.5 text-start"
             >
-              <div className="line-clamp-2 text-[12px] font-bold text-fg">{item.title}</div>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-bold text-fg">{item.title}</span>
+                {item.requested ? (
+                  <span className="mt-0.5 block text-[11px] text-muted">{STATUS[item.request_status ?? "new"] ?? "مطلوب"}</span>
+                ) : null}
+              </span>
               {priceLabel(item) ? (
-                <div className="mt-1 text-[11px] font-extrabold text-link">{priceLabel(item)}</div>
-              ) : null}
-              {item.requested ? (
-                <div className="mt-1 text-[10px] text-muted">{STATUS[item.request_status ?? "new"] ?? "مطلوب"}</div>
+                <span className="figure shrink-0 text-fg">{priceLabel(item)}</span>
               ) : null}
             </button>
           </li>
