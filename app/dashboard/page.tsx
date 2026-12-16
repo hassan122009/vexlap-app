@@ -217,7 +217,7 @@ export default function DashboardPage() {
   const listedDone = setupSteps.filter((step) => step.done).length;
 
   const setupBlock =
-    canManage(school) && !hasBasics ? (
+    !loading && canManage(school) && !hasBasics ? (
       <section>
         <div className="rounded-[22px] border border-accent/40 bg-surface p-4">
           <div className="flex items-center justify-between">
