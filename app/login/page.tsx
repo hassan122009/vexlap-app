@@ -53,7 +53,7 @@ export default function LoginPage() {
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
       <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
         <div className="mb-4 flex justify-center">
-          <BrandMark size={96} variant="full" />
+          <BrandMark size={96} />
         </div>
         <h1 className="text-xl font-extrabold text-fg">دخول حسابك</h1>
         <p className="mt-1 text-sm text-muted">

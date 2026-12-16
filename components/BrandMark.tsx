@@ -1,15 +1,14 @@
 /**
- * Hassan's logo, given room. The character is detailed, so it sits inside a
- * white rounded tile the way an app icon holds a mark. The smallest sizes use
- * a head-and-hat crop so the shape still reads instead of turning to mush.
+ * Hassan's logo, given room. The whole character sits inside a white rounded
+ * tile the way an app icon holds a mark, with a margin on all four sides so
+ * nothing is ever cut by the tile edge. At header sizes the figure is small
+ * but it reads as a person holding a card, which a tighter crop did not.
  */
 export default function BrandMark({
   size = 36,
-  variant = "head",
   className = "",
 }: {
   size?: number;
-  variant?: "head" | "full";
   className?: string;
 }) {
   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -20,9 +19,9 @@ export default function BrandMark({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`${base}/logo-${variant === "full" ? "full" : "head"}.png`}
+        src={`${base}/logo-full.png`}
         alt="فيكس لاب"
-        style={{ width: "88%", height: "88%", objectFit: "contain" }}
+        style={{ width: "82%", height: "82%", objectFit: "contain" }}
       />
     </span>
   );
