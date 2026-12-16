@@ -158,7 +158,7 @@ export default function GroupsPage() {
           type="button"
           onClick={() => setFormOpen((open) => !open)}
           aria-label={t.addUnit}
-          className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent"
+          className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-link"
         >
           <Icon name="plus" className="h-5 w-5" />
         </button>
@@ -320,7 +320,7 @@ export default function GroupsPage() {
                   </div>
                   <div className="mt-3 flex items-center gap-2 px-4">
                     {group.online ? (
-                      <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold text-accent">أونلاين</span>
+                      <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold text-link">أونلاين</span>
                     ) : null}
                     <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-muted">{PLAN_LABELS[group.payment_plan]}</span>
                   </div>
@@ -348,7 +348,7 @@ export default function GroupsPage() {
                   </span>
                   <button
                     type="button"
-                    className="text-[10px] font-bold text-accent"
+                    className="text-[10px] font-bold text-link"
                     disabled={busy}
                     onClick={async () => {
                       const supabase = getSupabase();

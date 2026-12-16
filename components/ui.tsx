@@ -31,8 +31,8 @@ export function StatCard({
   const tones: Record<string, string> = {
     fg: "text-fg",
     slate: "text-fg",
-    accent: "text-accent",
-    indigo: "text-accent",
+    accent: "text-link",
+    indigo: "text-link",
     success: "text-success",
     emerald: "text-success",
     danger: "text-danger",
@@ -212,7 +212,7 @@ export function FilterChip({
       type="button"
       onClick={onClick}
       className={`flex shrink-0 items-center gap-1.5 rounded-2xl border px-3 py-2.5 text-xs font-bold transition ${
-        active ? "border-accent/40 bg-accent/15 text-accent" : "border-line bg-surface-2 text-muted"
+        active ? "border-accent/40 bg-accent/15 text-link" : "border-line bg-surface-2 text-muted"
       }`}
     >
       <Icon name="filter" className="h-4 w-4" />

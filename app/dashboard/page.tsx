@@ -214,7 +214,7 @@ export default function DashboardPage() {
             <h2 className="text-sm font-extrabold text-fg">
               جهّز {t.orgDef} في {arabicCount(listedSteps, "خطوة", "خطوتين", "خطوات", "خطوة")}
             </h2>
-            <span className="rounded-lg bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">
+            <span className="rounded-lg bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-link">
               {listedDone} من {listedSteps}
             </span>
           </div>
@@ -293,7 +293,7 @@ export default function DashboardPage() {
         <section className="mb-4">
           <a
             href="/platform/"
-            className="flex items-center justify-between rounded-[18px] border border-accent/40 bg-accent/10 px-3 py-2 text-[11px] font-bold text-accent"
+            className="flex items-center justify-between rounded-[18px] border border-accent/40 bg-accent/10 px-3 py-2 text-[11px] font-bold text-link"
           >
             إدارة المنصة
             <span className="text-[10px] text-muted">كل المؤسسات</span>
@@ -337,56 +337,67 @@ export default function DashboardPage() {
       ) : null}
       <>
       {stats ? (
-        <section className="mb-6">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <section className="mb-4">
+          <div className="rounded-[26px] border border-line/60 bg-surface p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="eyebrow text-muted">حضور النهاردة</div>
+                <div className="display mt-1 text-fg">
+                  {stats.expected > 0 ? `${stats.present} من ${stats.expected}` : "—"}
+                </div>
+                <div className="mt-1 text-[13px] leading-5 text-muted">
+                  {stats.sessionsToday === 0
+                    ? "مفيش حصص النهاردة"
+                    : stats.openSessions > 0
+                      ? `لسه فاضل ${arabicCount(stats.openSessions, "حصة واحدة", "حصتين", "حصص", "حصة")} النهاردة`
+                      : "كل حصص النهاردة اتسجل حضورها"}
+                </div>
+              </div>
+              {may(school, "finance") ? (
+                <Link href="/finance/?chip=due" className="shrink-0 text-end">
+                  <div className="eyebrow text-muted">المتأخرات</div>
+                  <div className={`figure mt-1 ${stats.due > 0 ? "text-danger" : "text-success"}`}>
+                    {stats.due > 0 ? egp(stats.due) : "مفيش"}
+                  </div>
+                </Link>
+              ) : null}
+            </div>
+            {may(school, "attendance") && stats.openSessions > 0 ? (
+              <Link href="/attendance/today" className={`${primaryButton} mt-3 w-full py-3 text-[15px]`}>
+                سجّل الحضور
+              </Link>
+            ) : null}
+          </div>
+
+          <div className="mt-2 grid grid-cols-2 gap-2">
             {may(school, "students_read") ? (
               <Link
                 href="/students"
-                className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
+                className="col-span-2 flex items-baseline justify-between rounded-[20px] border border-line/60 bg-surface-2/60 px-4 py-3 transition hover:brightness-110"
               >
-                <div className="text-xl font-extrabold text-fg">{stats.students}</div>
-                <div className="text-[10px] text-muted">عدد الطلاب</div>
+                <span className="eyebrow text-muted">الطلاب</span>
+                <span className="figure text-fg">{stats.students}</span>
               </Link>
             ) : null}
             {may(school, "classes_read") ? (
               <Link
                 href="/groups"
-                className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
+                className="rounded-[20px] border border-line/60 bg-surface-2/60 px-4 py-3 transition hover:brightness-110"
               >
-                <div className="text-xl font-extrabold text-fg">{stats.classes}</div>
-                <div className="text-[10px] text-muted">عدد {t.unitPluralDef}</div>
-              </Link>
-            ) : null}
-            {may(school, "finance") ? (
-              <Link
-                href="/finance/?chip=due"
-                className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
-              >
-                <div className={`text-xl font-extrabold ${stats.due > 0 ? "text-danger" : "text-muted"}`}>
-                  {egp(stats.due)}
-                </div>
-                <div className="text-[10px] text-muted">المتأخرات</div>
+                <div className="eyebrow text-muted">{t.unitPluralDef}</div>
+                <div className="figure mt-1 text-fg">{stats.classes}</div>
               </Link>
             ) : null}
             {may(school, "attendance") ? (
               <Link
                 href="/attendance/today"
-                className="rounded-[20px] border border-line/60 bg-surface px-3 py-3 transition hover:brightness-110"
+                className="rounded-[20px] border border-line/60 bg-surface-2/60 px-4 py-3 transition hover:brightness-110"
               >
-                <div className="text-xl font-extrabold text-accent">
-                  {stats.present} من {stats.expected}
-                </div>
-                <div className="text-[10px] text-muted">حضور اليوم</div>
+                <div className="eyebrow text-muted">حصص النهاردة</div>
+                <div className="figure mt-1 text-fg">{stats.sessionsToday}</div>
               </Link>
             ) : null}
           </div>
-          <p className="mt-2 text-[11px] text-muted">
-            {stats.sessionsToday === 0
-              ? "مفيش حصص النهاردة"
-              : stats.openSessions > 0
-                ? `لسه فاضل ${arabicCount(stats.openSessions, "حصة واحدة", "حصتين", "حصص", "حصة")} النهاردة`
-                : "كل حصص النهاردة اتسجل حضورها"}
-          </p>
         </section>
       ) : null}
 
@@ -407,8 +418,8 @@ export default function DashboardPage() {
         );
       }) ? (
       <section>
-        <h2 className="mb-3 text-sm font-bold text-muted">إجراءات سريعة</h2>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <h2 className="mb-2 text-[13px] font-bold text-muted">إجراءات سريعة</h2>
+        <div className="grid grid-cols-4 gap-2">
           {QUICK.filter((action) => {
             if (!action.needs) return true;
             const ownerLike = school.role === "owner" || school.role === "admin";
@@ -428,12 +439,12 @@ export default function DashboardPage() {
             <Link
               key={action.label}
               href={action.href}
-              className="flex flex-col items-center gap-2 rounded-[20px] border border-line/60 bg-surface px-1 py-3 text-center transition hover:brightness-110"
+              className="flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-[20px] border border-line/60 bg-surface px-1 py-3 text-center transition hover:brightness-110"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent/12 text-link">
                 <Icon name={action.icon} className="h-5 w-5" />
               </span>
-              <span className="text-[10px] font-bold leading-4 text-fg">{action.label}</span>
+              <span className="text-[11px] font-bold leading-4 text-fg">{action.label}</span>
             </Link>
           ))}
         </div>
@@ -484,7 +495,7 @@ export default function DashboardPage() {
           <h2 className="text-sm font-bold text-fg">حصص اليوم</h2>
           <div className="flex items-center gap-3">
             {may(school, "attendance") ? (
-              <Link href="/register" className="text-xs font-bold text-accent">
+              <Link href="/register" className="text-xs font-bold text-link">
                 سجل الحضور
               </Link>
             ) : null}
@@ -494,7 +505,7 @@ export default function DashboardPage() {
               </Link>
             ) : null}
             {may(school, "classes_read") ? (
-              <Link href="/schedule" className="flex items-center gap-1 text-xs font-bold text-accent">
+              <Link href="/schedule" className="flex items-center gap-1 text-xs font-bold text-link">
                 الكل
                 <Icon name="chevronLeft" className="h-3.5 w-3.5" />
               </Link>
@@ -534,7 +545,7 @@ export default function DashboardPage() {
                   <div className="truncate text-sm font-bold text-fg">{session.group_name}</div>
                   <div className="text-[11px] text-muted">{formatTime(session.starts_at)}</div>
                 </div>
-                <Link href="/attendance" className="rounded-xl bg-accent/15 px-3 py-1.5 text-[11px] font-bold text-accent">
+                <Link href="/attendance" className="rounded-xl bg-accent/15 px-3 py-1.5 text-[11px] font-bold text-link">
                   حضور
                 </Link>
               </li>

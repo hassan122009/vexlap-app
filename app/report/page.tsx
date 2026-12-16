@@ -129,7 +129,7 @@ export default function ReportPage() {
                       <div className="truncate font-bold text-fg">{exam.title}</div>
                       <div className="text-[10px] text-muted">{formatArabicDate(exam.date)}</div>
                     </div>
-                    <div className="font-extrabold text-accent" dir="ltr">
+                    <div className="font-extrabold text-link" dir="ltr">
                       {exam.score} / {exam.max}
                     </div>
                   </li>

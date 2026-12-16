@@ -9,6 +9,7 @@ import { useSchool } from "@/lib/use-school";
 import { termsFor } from "@/lib/org";
 import { canUse } from "@/lib/permissions";
 import ImpersonationPill from "./ImpersonationPill";
+import BrandMark from "./BrandMark";
 
 const TABS = [
   { href: "/dashboard", label: "الرئيسية", icon: "home" },
@@ -110,23 +111,25 @@ export default function AppShell({
   return (
     <div className="min-h-screen bg-ink">
       <header className="sticky top-0 z-30 border-b border-line/40 bg-ink/85 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3">
-          <img
-            src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo.png`}
-            alt=""
-            className="h-8 w-8 shrink-0 rounded-lg"
-          />
-          <h1 className="min-w-0 flex-1 truncate text-lg font-extrabold text-fg">{resolvedTitle}</h1>
-          <div className="ms-auto flex items-center gap-1.5">
+        <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-2.5">
+          <BrandMark size={30} />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[15px] font-extrabold leading-tight text-fg">{schoolName ?? "فيكس لاب"}</div>
+            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-none text-muted">
+              <span className="truncate">{roleLabel || "فيكس لاب"}</span>
+              {resolvedTitle ? <span className="truncate opacity-70">· {resolvedTitle}</span> : null}
+            </div>
+          </div>
+          <div className="ms-auto flex items-center gap-1">
             {actions}
             <Link
               href="/notifications"
               aria-label="الإشعارات"
-              className="relative flex h-9 w-9 items-center justify-center rounded-xl text-muted transition hover:bg-surface"
+              className="relative flex h-11 w-11 items-center justify-center rounded-xl text-muted transition hover:bg-surface"
             >
               <Icon name="bell" className="h-5 w-5" />
               {unread > 0 && !pathname.startsWith("/notifications") ? (
-                <span className="absolute -top-0.5 end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9px] font-extrabold text-white">
+                <span className="absolute end-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-extrabold leading-none text-white">
                   {unread > 9 ? "٩+" : unread}
                 </span>
               ) : null}
@@ -135,7 +138,7 @@ export default function AppShell({
               type="button"
               aria-label="الحساب"
               onClick={() => setMenuOpen((open) => !open)}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-2/25 text-sm font-extrabold text-fg"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-2/25 text-sm font-extrabold text-fg"
             >
               {(schoolName ?? "V").trim().charAt(0)}
             </button>
@@ -163,7 +166,7 @@ export default function AppShell({
                             if (!active) school.switchOrg(org.id);
                           }}
                           className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-bold transition ${
-                            active ? "border-accent bg-accent/10 text-accent" : "border-line bg-surface-2 text-fg"
+                            active ? "border-accent bg-accent/10 text-link" : "border-line bg-surface-2 text-fg"
                           }`}
                         >
                           <span>{org.name}</span>
@@ -224,7 +227,7 @@ export default function AppShell({
                   key={tab.href}
                   href={tab.href}
                   className={`flex flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-bold transition ${
-                    active ? "bg-accent/15 text-accent" : "text-muted"
+                    active ? "bg-accent/15 text-link" : "text-muted"
                   }`}
                 >
                   <Icon name={tab.icon} className="h-5 w-5" strokeWidth={active ? 2 : 1.7} />

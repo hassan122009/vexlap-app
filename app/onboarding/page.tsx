@@ -192,7 +192,7 @@ export default function OnboardingPage() {
           ) : null}
           <p className="mt-4 text-sm text-muted">
             عندك حساب؟{" "}
-            <Link href="/login" className="font-semibold text-accent">
+            <Link href="/login" className="font-semibold text-link">
               دخول
             </Link>
           </p>
@@ -309,10 +309,10 @@ export default function OnboardingPage() {
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className={`text-sm font-extrabold ${active ? "text-accent" : "text-fg"}`}>
+                    <span className={`text-sm font-extrabold ${active ? "text-link" : "text-fg"}`}>
                       {ORG_LABELS[key].title}
                     </span>
-                    {active ? <span className="text-xs text-accent">مختار</span> : null}
+                    {active ? <span className="text-xs text-link">مختار</span> : null}
                   </div>
                   <div className="mt-1 text-xs leading-5 text-muted">{ORG_LABELS[key].body}</div>
                 </button>

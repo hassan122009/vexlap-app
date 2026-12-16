@@ -163,7 +163,7 @@ export default function ChildPage() {
       ) : !signedIn ? (
         <Card>
           <p className="text-sm text-muted">سجّل دخول الأول عشان تشوف بيانات ابنك.</p>
-          <Link href="/login" className="mt-3 block text-sm font-bold text-accent">
+          <Link href="/login" className="mt-3 block text-sm font-bold text-link">
             دخول
           </Link>
         </Card>
@@ -215,7 +215,7 @@ export default function ChildPage() {
                       <li key={mark.id} className="rounded-xl border border-line/60 bg-surface-2 px-3 py-2">
                         <div className="flex items-center justify-between gap-2">
                           <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-fg">{mark.title}</span>
-                          <span className="text-sm font-extrabold text-accent" dir="ltr">
+                          <span className="text-sm font-extrabold text-link" dir="ltr">
                             {mark.score} / {mark.max}
                           </span>
                         </div>
@@ -232,7 +232,7 @@ export default function ChildPage() {
               </div>
               {row.sessions.length > 0 ? (
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-[11px] font-bold text-accent">
+                  <summary className="cursor-pointer text-[11px] font-bold text-link">
                     آخر {arabicCount(row.sessions.length, "حصة", "حصتين", "حصص", "حصة")}
                   </summary>
                   <ul className="mt-2 space-y-1">

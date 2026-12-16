@@ -257,7 +257,7 @@ export default function GuardiansPage() {
                   type="button"
                   onClick={() => setAccessFilter(value)}
                   className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${
-                    accessFilter === value ? "border-accent bg-accent/15 text-accent" : "border-line text-muted"
+                    accessFilter === value ? "border-accent bg-accent/15 text-link" : "border-line text-muted"
                   }`}
                 >
                   {label}

@@ -43,7 +43,7 @@ export default function HomePage() {
       </header>
 
       <section className="mt-14 max-w-2xl">
-        <p className="text-sm font-semibold text-accent">إدارة الحضور والاشتراكات</p>
+        <p className="text-sm font-semibold text-link">إدارة الحضور والاشتراكات</p>
         <h1 className="mt-3 text-4xl font-extrabold leading-tight text-fg">
           دقايق من كل حصة بتتضيع في نداء الأسماء
         </h1>

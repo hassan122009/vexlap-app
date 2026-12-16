@@ -101,7 +101,7 @@ export default function TodayPage() {
                     <td className="p-3 text-center">
                       <Link
                         href={`/attendance?class=${row.class_id}`}
-                        className="rounded-lg bg-accent/15 px-2 py-1 text-xs font-semibold text-accent"
+                        className="rounded-lg bg-accent/15 px-2 py-1 text-xs font-semibold text-link"
                       >
                         {row.session_id ? "افتح الحصة" : "سجّل الحضور"}
                       </Link>

@@ -19,11 +19,34 @@
   --color-line: #26344f;
   --color-fg: #e9eef8;
   --color-muted: #8b9ab5;
-  --color-accent: #4a7dff;
+  --color-accent: #2f5bf5;      /* filled action only: white on it is 5.4:1 */
+  --color-link: #8fb0ff;        /* text, icons, links on dark: 7.7:1 */
   --color-accent-2: #7b61ff;
   --color-success: #2fbf87;
   --color-danger: #f2555a;
   --color-warn: #f0a93b;
+}
+
+/* Two figure sizes and nothing else: one display number per screen, supporting figures, body. */
+.display {
+  font-size: 42px;
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.figure {
+  font-size: 20px;
+  line-height: 1.15;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 body {

@@ -135,7 +135,7 @@ export default function JoinPage() {
                 <>
                   <Notice tone="info">
                     مفيش إيميل ومفيش تأكيد: اسمك وكلمة سر بس. عندك رقم سري من المؤسسة؟{" "}
-                    <Link href="/family" className="font-bold text-accent">
+                    <Link href="/family" className="font-bold text-link">
                       صفحة ولي الأمر
                     </Link>
                   </Notice>
@@ -160,7 +160,7 @@ export default function JoinPage() {
                   {needsSignIn ? (
                     <Notice tone="info">
                       الرقم ده عليه حساب قبل كده.{" "}
-                      <Link href="/login" className="font-bold text-accent">
+                      <Link href="/login" className="font-bold text-link">
                         سجّل دخول
                       </Link>{" "}
                       وبعدها افتح الكود تاني.

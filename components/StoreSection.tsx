@@ -91,7 +91,7 @@ export default function StoreSection({ schoolId }: { schoolId: string | null }) 
             >
               <div className="line-clamp-2 text-[12px] font-bold text-fg">{item.title}</div>
               {priceLabel(item) ? (
-                <div className="mt-1 text-[11px] font-extrabold text-accent">{priceLabel(item)}</div>
+                <div className="mt-1 text-[11px] font-extrabold text-link">{priceLabel(item)}</div>
               ) : null}
               {item.requested ? (
                 <div className="mt-1 text-[10px] text-muted">{STATUS[item.request_status ?? "new"] ?? "مطلوب"}</div>
@@ -109,7 +109,7 @@ export default function StoreSection({ schoolId }: { schoolId: string | null }) 
           >
             <div className="text-base font-extrabold text-fg">{open.title}</div>
             {priceLabel(open) ? (
-              <div className="mt-1 text-sm font-extrabold text-accent">{priceLabel(open)}</div>
+              <div className="mt-1 text-sm font-extrabold text-link">{priceLabel(open)}</div>
             ) : null}
             {open.body ? <p className="mt-2 text-[12px] leading-relaxed text-muted">{open.body}</p> : null}
             {note ? (
@@ -119,7 +119,7 @@ export default function StoreSection({ schoolId }: { schoolId: string | null }) 
             ) : null}
             <div className="mt-3 flex items-center gap-2">
               {open.requested ? (
-                <div className="flex flex-1 items-center gap-1.5 text-[12px] font-bold text-accent">
+                <div className="flex flex-1 items-center gap-1.5 text-[12px] font-bold text-link">
                   <span aria-hidden>✓</span>
                   {STATUS[open.request_status ?? "new"] ?? "مطلوب"}
                 </div>

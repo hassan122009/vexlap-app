@@ -349,7 +349,7 @@ export default function ExamsPage() {
                       </div>
                     </div>
                     <div className="text-end">
-                      <div className="text-[11px] font-extrabold text-accent">
+                      <div className="text-[11px] font-extrabold text-link">
                         {exam.average === null ? "—" : `${Math.round(exam.average * 10) / 10} من ${exam.max_score}`}
                       </div>
                       <div className="text-[10px] text-muted">المتوسط</div>

@@ -91,7 +91,7 @@ export default function RecoverGuardianPage() {
             ) : null}
             <p className="mt-4 text-xs text-muted">
               بتدخل بالرقم السري؟{" "}
-              <Link href="/family" className="font-semibold text-accent">
+              <Link href="/family" className="font-semibold text-link">
                 صفحة ولي الأمر
               </Link>
             </p>

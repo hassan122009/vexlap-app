@@ -117,7 +117,7 @@ export default function LoginPage() {
         {guardianMode ? (
           <button
             type="button"
-            className="mt-3 block w-full text-center text-xs font-bold text-accent"
+            className="mt-3 block w-full text-center text-xs font-bold text-link"
             onClick={() => {
               setGuardianMode(false);
               setError(null);
@@ -147,7 +147,7 @@ export default function LoginPage() {
             </Link>
             <p className="mt-3 border-t border-line/60 pt-2 text-[11px] leading-5 text-muted">
               الحساب بيتعمل من كود المدرسة.{" "}
-              <Link href="/recover-guardian" className="font-bold text-accent">
+              <Link href="/recover-guardian" className="font-bold text-link">
                 استرجاع حساب ولي الأمر
               </Link>
             </p>
@@ -173,19 +173,19 @@ export default function LoginPage() {
         )}
         <Link
           href={guardianMode ? "/recover-guardian" : "/recover"}
-          className="mt-4 block w-full text-center text-xs font-bold text-accent"
+          className="mt-4 block w-full text-center text-xs font-bold text-link"
         >
           نسيت كلمة السر؟
         </Link>
         <p className="mt-2 text-xs text-muted">
           معاك كود إعادة تعيين من المؤسسة؟{" "}
-          <Link href="/reset" className="font-bold text-accent">
+          <Link href="/reset" className="font-bold text-link">
             غيّر كلمة السر بالكود
           </Link>
         </p>
         <p className="mt-4 text-sm text-muted">
           مفيش حساب؟{" "}
-          <Link href="/onboarding" className="font-semibold text-accent">
+          <Link href="/onboarding" className="font-semibold text-link">
             سجّل مدرستك
           </Link>
         </p>

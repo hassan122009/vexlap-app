@@ -605,7 +605,7 @@ export default function StudentsPage() {
       <div className="flex items-center justify-between">
         <SectionTitle hint={studentsCount(students.length)}>الطلبة</SectionTitle>
         <div className="flex items-center gap-3">
-          <a href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/guardians/"} className="text-xs font-bold text-accent">
+          <a href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/guardians/"} className="text-xs font-bold text-link">
             أولياء الأمور
           </a>
           <button
@@ -824,7 +824,7 @@ export default function StudentsPage() {
                     </button>
                     <button
                       type="button"
-                      className="rounded-xl border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-accent"
+                      className="rounded-xl border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-link"
                       onClick={() => setCodesMenu(codesMenu === student.id ? null : student.id)}
                     >
                       أكواد ولي الأمر
@@ -882,7 +882,7 @@ export default function StudentsPage() {
                         {hasPhone && !hasAccount ? (
                           <button
                             type="button"
-                            className="mt-2 text-[11px] font-bold text-accent underline decoration-accent/40 underline-offset-4"
+                            className="mt-2 text-[11px] font-bold text-link underline decoration-accent/40 underline-offset-4"
                             disabled={busy}
                             onClick={() => {
                               setCodesMenu(null);

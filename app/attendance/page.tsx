@@ -304,7 +304,7 @@ export default function AttendancePage() {
       <SectionTitle hint={date ? formatArabicDate(date) : ""}>الحصة</SectionTitle>
       <a
         href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/register/"}
-        className="mb-3 inline-block text-xs font-bold text-accent"
+        className="mb-3 inline-block text-xs font-bold text-link"
       >
         سجل الحضور الشهري
       </a>

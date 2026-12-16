@@ -182,7 +182,7 @@ export default function SchedulePage() {
                   type="button"
                   onClick={() => setSelected(day.iso)}
                   className={`flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border text-[10px] font-bold transition ${
-                    active ? "border-accent bg-accent/15 text-accent" : "border-line/60 bg-surface text-muted"
+                    active ? "border-accent bg-accent/15 text-link" : "border-line/60 bg-surface text-muted"
                   }`}
                 >
                   <span>{day.day}</span>
@@ -200,7 +200,7 @@ export default function SchedulePage() {
                 <button
                   type="button"
                   onClick={() => setFormOpen(true)}
-                  className="rounded-xl border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-accent"
+                  className="rounded-xl border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-link"
                 >
                   + حصة
                 </button>

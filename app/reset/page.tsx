@@ -119,7 +119,7 @@ export default function ResetPage() {
               </div>
             ) : null}
             <p className="mt-4 text-xs text-muted">
-              <Link href="/login" className="font-bold text-accent">
+              <Link href="/login" className="font-bold text-link">
                 رجوع لتسجيل الدخول
               </Link>
             </p>

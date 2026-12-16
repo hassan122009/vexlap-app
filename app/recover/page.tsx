@@ -167,13 +167,13 @@ export default function RecoverPage() {
           {error ? <div className="mt-3"><Notice tone="error">{error}</Notice></div> : null}
           <p className="mt-4 text-xs text-muted">
             فاكر كلمة السر؟{" "}
-            <Link href="/login" className="font-semibold text-accent">
+            <Link href="/login" className="font-semibold text-link">
               دخول
             </Link>
           </p>
           <p className="mt-3 border-t border-line/60 pt-3 text-xs leading-6 text-muted">
             ولي أمر؟ حسابك بيتعمل من كود المدرسة، ومفيش إيميل عليه.{" "}
-            <Link href="/recover-guardian" className="font-bold text-accent">
+            <Link href="/recover-guardian" className="font-bold text-link">
               استرجاع حساب ولي الأمر بكود المدرسة
             </Link>
           </p>

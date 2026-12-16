@@ -341,7 +341,7 @@ export default function StaffPage() {
         {inviteLink ? (
           <div className="mt-3 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2">
             <div className="text-[10px] text-muted">ابعت اللينك ده للمدرس (صالح 7 أيام، مرة واحدة)</div>
-            <div className="mt-1 break-all text-[11px] font-bold text-accent" dir="ltr">
+            <div className="mt-1 break-all text-[11px] font-bold text-link" dir="ltr">
               {inviteLink}
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -497,7 +497,7 @@ export default function StaffPage() {
                         <div className="mt-2 rounded-xl border border-line/70 px-2 py-2">
                           <button
                             type="button"
-                            className="text-[11px] font-bold text-accent"
+                            className="text-[11px] font-bold text-link"
                             onClick={() => setOpenClasses(openClasses === row.user_id ? null : row.user_id)}
                           >
                             الفصول المسندة {assigned[row.user_id]?.length ? `(${assigned[row.user_id].length})` : "(الكل)"}

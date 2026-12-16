@@ -712,7 +712,7 @@ export default function FinancePage() {
                       />
                       <button
                         type="button"
-                        className="font-bold text-accent"
+                        className="font-bold text-link"
                         onClick={async () => {
                           const supabase = getSupabase();
                           if (!supabase) return;
@@ -735,7 +735,7 @@ export default function FinancePage() {
                   ) : (
                     <button
                       type="button"
-                      className="shrink-0 font-bold text-accent"
+                      className="shrink-0 font-bold text-link"
                       onClick={() => setLateEdit({ id: row.charge_id, amount: String(row.amount) })}
                     >
                       {egp(row.amount)} · عدّل
@@ -776,7 +776,7 @@ export default function FinancePage() {
             type="button"
             onClick={() => setChip(key)}
             className={`shrink-0 rounded-2xl border px-3 py-2 text-xs font-bold transition ${
-              chip === key ? "border-accent/40 bg-accent/15 text-accent" : "border-line bg-surface text-muted"
+              chip === key ? "border-accent/40 bg-accent/15 text-link" : "border-line bg-surface text-muted"
             }`}
           >
             {label}
@@ -868,7 +868,7 @@ export default function FinancePage() {
                   <div className="mt-1 flex gap-1">
                     <button
                       type="button"
-                      className="rounded-lg border border-accent/40 px-2 py-1 text-[10px] font-bold text-accent"
+                      className="rounded-lg border border-accent/40 px-2 py-1 text-[10px] font-bold text-link"
                       onClick={() => {
                         setPaying(row);
                         setPayAmount(row.period_due > 0 ? String(row.period_due) : "");
@@ -961,7 +961,7 @@ export default function FinancePage() {
                     <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      className="rounded-lg border border-accent/40 px-2 py-1 text-[10px] font-bold text-accent"
+                      className="rounded-lg border border-accent/40 px-2 py-1 text-[10px] font-bold text-link"
                       onClick={() => {
                         setReceipt({
                           no: item.receipt_no ?? "—",

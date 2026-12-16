@@ -199,7 +199,7 @@ export default function StoreAdmin() {
         </div>
       ) : null}
       {note ? (
-        <div className="mt-2 flex items-center gap-1.5 text-[11px] font-bold text-accent">
+        <div className="mt-2 flex items-center gap-1.5 text-[11px] font-bold text-link">
           <span aria-hidden>✓</span>
           {note}
         </div>
@@ -252,7 +252,7 @@ export default function StoreAdmin() {
                     type="button"
                     onClick={() => toggleRole(role.key)}
                     className={`rounded-xl border px-2.5 py-1 text-[11px] font-bold ${
-                      on ? "border-accent bg-accent/15 text-accent" : "border-line text-muted"
+                      on ? "border-accent bg-accent/15 text-link" : "border-line text-muted"
                     }`}
                   >
                     {role.label}
@@ -367,7 +367,7 @@ export default function StoreAdmin() {
                     disabled={busy || row.status === status}
                     onClick={() => setStatus(row.id, status)}
                     className={`rounded-lg border px-2 py-0.5 text-[10px] font-bold ${
-                      row.status === status ? "border-accent bg-accent/15 text-accent" : "border-line text-muted"
+                      row.status === status ? "border-accent bg-accent/15 text-link" : "border-line text-muted"
                     }`}
                   >
                     {STATUS[status]}

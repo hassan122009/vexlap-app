@@ -197,7 +197,7 @@ export default function FamilyPage() {
                 if (token) loadChild(token, child.student_id);
               }}
               className={`rounded-xl border px-3 py-1.5 text-xs font-bold ${
-                selected === child.student_id ? "border-accent/50 bg-accent/15 text-accent" : "border-line text-muted"
+                selected === child.student_id ? "border-accent/50 bg-accent/15 text-link" : "border-line text-muted"
               }`}
             >
               {child.student_name}
@@ -293,7 +293,7 @@ export default function FamilyPage() {
                       <div className="truncate font-bold text-fg">{exam.title}</div>
                       <div className="text-[10px] text-muted">{formatArabicDate(exam.date)}</div>
                     </div>
-                    <div className="font-extrabold text-accent" dir="ltr">
+                    <div className="font-extrabold text-link" dir="ltr">
                       {exam.score} / {exam.max}
                     </div>
                   </li>
