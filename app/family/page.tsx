@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Card, Field, Notice, Spinner, inputClass, primaryButton } from "@/components/ui";
+import { Card, Field, Notice, SkeletonList, Spinner, inputClass, primaryButton } from "@/components/ui";
 import BrandMark from "@/components/BrandMark";
 import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
@@ -255,7 +255,10 @@ export default function FamilyPage() {
         ) : null}
 
         {busy || !data ? (
-          <Spinner />
+          <div className="space-y-3">
+            <div className="skeleton h-40 rounded-[26px]" />
+            <SkeletonList rows={2} />
+          </div>
         ) : (
           <div className="grid gap-3">
             <section className="rounded-[26px] bg-raised p-5 shadow-[var(--shadow-raised)]">

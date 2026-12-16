@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
 import StoreSection from "@/components/StoreSection";
-import { EmptyState, Spinner, primaryButton } from "@/components/ui";
+import { EmptyState, SkeletonList, Spinner, primaryButton } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
@@ -548,7 +548,7 @@ export default function DashboardPage() {
         {error ? <p className="mb-3 rounded-2xl bg-danger/10 px-3 py-2 text-xs text-danger">{error}</p> : null}
 
         {loading ? (
-          <Spinner />
+          <SkeletonList rows={2} />
         ) : sessions.length === 0 ? null : (
           <ul className="space-y-2">
             {sessions.map((session) => (

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
-import { Card, EmptyState, Field, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
+import { Card, EmptyState, Field, Notice, SkeletonList, ghostButton, inputClass, primaryButton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { arabicCount, formatArabicDate, studentsCount } from "@/lib/format";
@@ -259,7 +259,7 @@ export default function NotificationsPage() {
       ) : null}
 
       {items === null ? (
-        <Spinner />
+        <SkeletonList rows={3} />
       ) : items.length === 0 ? (
         <EmptyState title="مفيش إشعارات" hint="أي إشعار يوصلك من المؤسسة هيبان هنا." />
       ) : (
