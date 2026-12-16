@@ -42,6 +42,7 @@ export default function FamilyPage() {
   const [openNotice, setOpenNotice] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [pin, setPin] = useState("");
+  const [accountOpen, setAccountOpen] = useState(false);
 
   const loadChild = useCallback(async (activeToken: string, studentId?: string | null) => {
     const supabase = getSupabase();
@@ -181,7 +182,7 @@ export default function FamilyPage() {
     <div className="min-h-screen bg-ink">
       <header className="sticky top-0 z-30 border-b border-line/40 bg-ink/85 backdrop-blur">
         <div className="mx-auto flex w-full max-w-md items-center gap-3 px-4 py-2.5">
-          <BrandMark size={30} />
+          <BrandMark size={36} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-[15px] font-extrabold leading-tight text-fg">
               {data?.student ?? children[0]?.student_name ?? "فيكس لاب"}
@@ -192,14 +193,49 @@ export default function FamilyPage() {
           </div>
           <button
             type="button"
-            onClick={logout}
-            className="flex h-11 items-center rounded-xl px-3 text-[12px] font-bold text-muted"
+            onClick={() => setAccountOpen(true)}
+            aria-label="حسابك"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-[13px] font-extrabold text-fg"
           >
-            خروج
+            و
           </button>
         </div>
       </header>
 
+
+      {accountOpen ? (
+        <div className="fixed inset-0 z-50" onClick={() => setAccountOpen(false)}>
+          <div className="absolute inset-0 bg-black/25" />
+          <div
+            className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-md rounded-t-[26px] bg-surface p-4 pb-6 shadow-[var(--shadow-card)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-ink text-[15px] font-extrabold text-fg">
+                و
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-[14px] font-extrabold text-fg">ولي أمر</div>
+                <div className="truncate text-[11px] text-muted">{data?.student ?? ""} · {data?.school ?? ""}</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={logout}
+              className="flex h-11 w-full items-center justify-center rounded-xl border border-line text-[13px] font-bold text-danger"
+            >
+              خروج
+            </button>
+            <button
+              type="button"
+              onClick={() => setAccountOpen(false)}
+              className="mt-2 flex h-11 w-full items-center justify-center rounded-xl text-[13px] font-bold text-muted"
+            >
+              إغلاق
+            </button>
+          </div>
+        </div>
+      ) : null}
       <main className="mx-auto w-full max-w-md px-4 pb-28 pt-3">
         {children.length > 1 ? (
           <div className="mb-3 flex flex-wrap gap-2">
