@@ -16,7 +16,6 @@ const TABS = [
   { href: "/groups", label: "المجموعات", icon: "groups" },
   { href: "/students", label: "الطلاب", icon: "students" },
   { href: "/schedule", label: "الجدول", icon: "calendar" },
-  { href: "/exams", label: "الامتحانات", icon: "chart" },
   { href: "/finance", label: "المالية", icon: "wallet" },
 ];
 
@@ -69,6 +68,11 @@ export default function AppShell({
       ? terms.screen
       : TITLES.find((entry) => pathname.startsWith(entry.match))?.title ?? "فيكس لاب");
   const [unread, setUnread] = useState(0);
+  const [documentThemeIsDark, setDocumentThemeIsDark] = useState(false);
+
+  useEffect(() => {
+    setDocumentThemeIsDark(document.documentElement.getAttribute("data-theme") === "dark");
+  }, [menuOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -110,7 +114,7 @@ export default function AppShell({
 
   return (
     <div className="min-h-screen bg-ink">
-      <header className="sticky top-0 z-30 border-b border-line/40 bg-ink/85 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-2.5">
           <BrandMark size={30} />
           <div className="min-w-0 flex-1">
@@ -138,7 +142,7 @@ export default function AppShell({
               type="button"
               aria-label="الحساب"
               onClick={() => setMenuOpen((open) => !open)}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-2/25 text-sm font-extrabold text-fg"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-sm font-extrabold text-fg"
             >
               {(schoolName ?? "V").trim().charAt(0)}
             </button>
@@ -147,6 +151,27 @@ export default function AppShell({
         {menuOpen ? (
           <div className="mx-auto w-full max-w-3xl px-4 pb-3">
             <div className="rounded-2xl border border-line bg-surface p-3">
+              <button
+                type="button"
+                onClick={() => {
+                  const root = document.documentElement;
+                  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+                  if (next === "dark") root.setAttribute("data-theme", "dark");
+                  else root.removeAttribute("data-theme");
+                  try {
+                    window.localStorage.setItem("vexlap.theme", next);
+                  } catch {
+                    // storage blocked: the switch still works for this session
+                  }
+                  setMenuOpen(false);
+                }}
+                className="mb-2 flex w-full items-center justify-between rounded-xl border border-line px-3 py-2 text-[13px] font-bold text-fg"
+              >
+                <span>{documentThemeIsDark ? "الوضع النهاري" : "الوضع الليلي"}</span>
+                <span className="text-[11px] text-muted">
+                  {documentThemeIsDark ? "نهاري" : "ليلي"}
+                </span>
+              </button>
               <div className="text-[11px] text-muted">
                 {terms.orgDef}
               </div>
@@ -226,7 +251,7 @@ export default function AppShell({
                 <Link
                   key={tab.href}
                   href={tab.href}
-                  className={`flex flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-bold transition ${
+                  className={`flex flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-bold transition ${
                     active ? "bg-accent/15 text-link" : "text-muted"
                   }`}
                 >

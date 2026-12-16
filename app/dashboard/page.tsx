@@ -305,6 +305,41 @@ export default function DashboardPage() {
     return Boolean(school.grants?.[key]);
   });
 
+  const canSeeMoney = may(school, "finance");
+  const heroShowsStudents = !canSeeMoney && stats !== null && stats.expected === 0;
+  const heroLabel =
+    stats === null
+      ? ""
+      : stats.expected > 0
+        ? "حضور النهاردة"
+        : canSeeMoney
+          ? "المتأخرات"
+          : "طالب في فصولك";
+  const heroValue =
+    stats === null
+      ? "—"
+      : stats.expected > 0
+        ? `${stats.present} من ${stats.expected}`
+        : canSeeMoney
+          ? stats.due > 0
+            ? egp(stats.due)
+            : "مفيش"
+          : stats.students;
+  const heroTone =
+    stats !== null && stats.expected === 0 && canSeeMoney
+      ? stats.due > 0
+        ? "text-danger"
+        : "text-success"
+      : "text-fg";
+  const heroNote =
+    stats === null
+      ? ""
+      : stats.sessionsToday === 0
+        ? "مفيش حصص النهاردة"
+        : stats.openSessions > 0
+          ? `لسه فاضل ${arabicCount(stats.openSessions, "حصة واحدة", "حصتين", "حصص", "حصة")} النهاردة`
+          : "كل حصص النهاردة اتسجل حضورها";
+
   return (
     <AppShell schoolName={school.schoolName} role={school.role}>
       {school.platformAdmin ? (
@@ -356,38 +391,12 @@ export default function DashboardPage() {
       <>
       {stats ? (
         <section className="mb-4">
-          <div className="rounded-[26px] border border-line/60 bg-surface p-4">
+          <div className="rounded-[26px] bg-raised p-5 shadow-[var(--shadow-raised)]">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="eyebrow text-muted">
-                  {stats.expected > 0 ? "حضور النهاردة" : may(school, "finance") ? "المتأخرات" : "حصص النهاردة"}
-                </div>
-                <div
-                  className={`display mt-1 ${
-                    stats.expected > 0
-                      ? "text-fg"
-                      : may(school, "finance")
-                        ? stats.due > 0
-                          ? "text-danger"
-                          : "text-success"
-                        : "text-fg"
-                  }`}
-                >
-                  {stats.expected > 0
-                    ? `${stats.present} من ${stats.expected}`
-                    : may(school, "finance")
-                      ? stats.due > 0
-                        ? egp(stats.due)
-                        : "مفيش"
-                      : stats.sessionsToday}
-                </div>
-                <div className="mt-1 text-[13px] leading-5 text-muted">
-                  {stats.sessionsToday === 0
-                    ? "مفيش حصص النهاردة"
-                    : stats.openSessions > 0
-                      ? `لسه فاضل ${arabicCount(stats.openSessions, "حصة واحدة", "حصتين", "حصص", "حصة")} النهاردة`
-                      : "كل حصص النهاردة اتسجل حضورها"}
-                </div>
+                <div className="t-eyebrow text-muted">{heroLabel}</div>
+                <div className={`t-display mt-0.5 ${heroTone}`}>{heroValue}</div>
+                <div className="t-second mt-1 text-muted">{heroNote}</div>
               </div>
               {may(school, "finance") && stats.expected > 0 ? (
                 <Link href="/finance/?chip=due" className="shrink-0 text-end">
@@ -399,38 +408,38 @@ export default function DashboardPage() {
               ) : null}
             </div>
             {may(school, "attendance") && stats.openSessions > 0 ? (
-              <Link href="/attendance/today" className={`${primaryButton} mt-3 w-full py-3 text-[15px]`}>
+              <Link href="/attendance/today" className={`${primaryButton} mt-4 flex min-h-[48px] w-full items-center justify-center text-[15px]`}>
                 سجّل الحضور
               </Link>
             ) : null}
           </div>
 
           <div className="mt-2 grid grid-cols-2 gap-2">
-            {may(school, "students_read") ? (
+            {!heroShowsStudents && may(school, "students_read") ? (
               <Link
                 href="/students"
-                className="col-span-2 flex items-baseline justify-between rounded-[20px] border border-line/60 bg-surface-2/60 px-4 py-3 transition hover:brightness-110"
+                className="col-span-2 flex items-baseline justify-between rounded-[20px] bg-surface px-4 py-3 shadow-[var(--shadow-card)] transition hover:brightness-[1.02]"
               >
-                <span className="eyebrow text-muted">الطلاب</span>
-                <span className="figure text-fg">{stats.students}</span>
+                <span className="t-eyebrow text-muted">الطلاب</span>
+                <span className="t-figure text-fg">{stats.students}</span>
               </Link>
             ) : null}
             {may(school, "classes_read") ? (
               <Link
                 href="/groups"
-                className="rounded-[20px] border border-line/60 bg-surface-2/60 px-4 py-3 transition hover:brightness-110"
+                className="rounded-[20px] bg-surface px-4 py-3 shadow-[var(--shadow-card)] transition hover:brightness-[1.02]"
               >
-                <div className="eyebrow text-muted">{t.unitPluralDef}</div>
-                <div className="figure mt-1 text-fg">{stats.classes}</div>
+                <div className="t-eyebrow text-muted">{t.unitPluralDef}</div>
+                <div className="t-figure mt-0.5 text-fg">{stats.classes}</div>
               </Link>
             ) : null}
-            {may(school, "attendance") ? (
+            {heroLabel !== "حضور النهاردة" && may(school, "attendance") ? (
               <Link
                 href="/attendance/today"
-                className="rounded-[20px] border border-line/60 bg-surface-2/60 px-4 py-3 transition hover:brightness-110"
+                className="rounded-[20px] bg-surface px-4 py-3 shadow-[var(--shadow-card)] transition hover:brightness-[1.02]"
               >
-                <div className="eyebrow text-muted">حصص النهاردة</div>
-                <div className="figure mt-1 text-fg">{stats.sessionsToday}</div>
+                <div className="t-eyebrow text-muted">حصص النهاردة</div>
+                <div className="t-figure mt-0.5 text-fg">{stats.sessionsToday}</div>
               </Link>
             ) : null}
           </div>
@@ -510,48 +519,37 @@ export default function DashboardPage() {
       {may(school, "classes_read") || may(school, "attendance") ? (
       <section className="mt-6">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-fg">حصص اليوم</h2>
-          <div className="flex items-center gap-3">
-            {may(school, "attendance") ? (
-              <Link href="/register" className="text-xs font-bold text-link">
-                سجل الحضور
-              </Link>
-            ) : null}
-            {canManage(school) ? (
-              <Link href="/settings" className="text-xs font-bold text-muted">
-                الإعدادات
-              </Link>
-            ) : null}
-            {may(school, "classes_read") ? (
-              <Link href="/schedule" className="flex items-center gap-1 text-xs font-bold text-link">
-                الكل
-                <Icon name="chevronLeft" className="h-3.5 w-3.5" />
-              </Link>
-            ) : null}
+          <div className="min-w-0">
+            <h2 className="t-title text-fg">حصص اليوم</h2>
+            <p className="t-second mt-0.5 text-muted">
+              {today ? formatArabicDate(today) : ""} · {t.count(groups.length)} · {studentsCount(students)}
+            </p>
           </div>
+          {may(school, "classes_read") ? (
+            <Link href="/schedule" className="flex min-h-[44px] items-center gap-1 text-[13px] font-semibold text-link">
+              الكل
+              <Icon name="chevronLeft" className="h-4 w-4" />
+            </Link>
+          ) : null}
         </div>
-        <p className="mb-3 text-[11px] text-muted">
-          {today ? formatArabicDate(today) : ""} · {t.count(groups.length)} · {studentsCount(students)}
-        </p>
+        <div className="mb-3 flex items-center gap-4">
+          {may(school, "attendance") ? (
+            <Link href="/register" className="flex min-h-[44px] items-center text-[13px] font-semibold text-link">
+              سجل الحضور
+            </Link>
+          ) : null}
+          {canManage(school) ? (
+            <Link href="/settings" className="flex min-h-[44px] items-center text-[13px] font-semibold text-muted">
+              الإعدادات
+            </Link>
+          ) : null}
+        </div>
 
         {error ? <p className="mb-3 rounded-2xl bg-danger/10 px-3 py-2 text-xs text-danger">{error}</p> : null}
 
         {loading ? (
           <Spinner />
-        ) : sessions.length === 0 ? (
-          <EmptyState
-            title="لا توجد حصص متبقية اليوم"
-            hint={`أضف حصة من الجدول أو افتح الحضور على أي ${t.unit}.`}
-            action={
-              may(school, "classes_read") ? (
-                <Link href="/schedule" className={primaryButton}>
-                  <Icon name="plus" className="h-4 w-4" />
-                  إضافة حصة
-                </Link>
-              ) : undefined
-            }
-          />
-        ) : (
+        ) : sessions.length === 0 ? null : (
           <ul className="space-y-2">
             {sessions.map((session) => (
               <li key={session.id} className="flex items-center gap-3 rounded-[20px] border border-line/60 bg-surface px-3 py-3">

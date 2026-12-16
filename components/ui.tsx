@@ -4,7 +4,7 @@ import { STATUS_LABELS, STATUS_STYLES } from "@/lib/format";
 import { Icon } from "./icons";
 
 export const cardClass =
-  "rounded-[22px] border border-line/70 bg-surface p-4 shadow-[0_18px_40px_-30px_rgba(0,0,0,0.95)]";
+  "rounded-[22px] border border-line bg-surface p-4 shadow-[var(--shadow-card)]";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`${cardClass} ${className}`}>{children}</div>;
@@ -13,8 +13,8 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function SectionTitle({ children, hint }: { children: ReactNode; hint?: string }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
-      <h2 className="text-base font-extrabold text-fg">{children}</h2>
-      {hint ? <span className="text-xs text-muted">{hint}</span> : null}
+      <h2 className="t-figure text-fg">{children}</h2>
+      {hint ? <span className="t-second text-muted">{hint}</span> : null}
     </div>
   );
 }
@@ -117,10 +117,10 @@ export function EmptyState({
   illustration?: "board" | "calendar" | "people" | "wallet";
 }) {
   return (
-    <div className="rounded-[22px] border border-line/60 bg-surface/60 px-5 py-10 text-center">
+    <div className="rounded-[22px] border border-line bg-surface px-5 py-10 text-center shadow-[var(--shadow-card)]">
       <Illustration kind={illustration} />
-      <p className="mt-5 text-sm font-bold text-fg">{title}</p>
-      {hint ? <p className="mt-1 text-xs leading-6 text-muted">{hint}</p> : null}
+      <p className="t-body mt-5 font-semibold text-fg">{title}</p>
+      {hint ? <p className="t-second mt-1 text-muted">{hint}</p> : null}
       {action ? <div className="mt-5 flex justify-center">{action}</div> : null}
     </div>
   );
@@ -264,5 +264,33 @@ export function ListRow({
     </a>
   ) : (
     inner
+  );
+}
+
+/** A row in the shape of the thing that is coming, not a spinner. */
+export function SkeletonRow({ lines = 2 }: { lines?: number }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-line/40 bg-surface px-3 py-3">
+      <div className="skeleton h-10 w-10 shrink-0 rounded-2xl" />
+      <div className="min-w-0 flex-1 space-y-2">
+        {Array.from({ length: lines }).map((_, index) => (
+          <div
+            key={index}
+            className="skeleton h-3"
+            style={{ width: index === 0 ? "62%" : "38%" }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonList({ rows = 3 }: { rows?: number }) {
+  return (
+    <div className="space-y-2">
+      {Array.from({ length: rows }).map((_, index) => (
+        <SkeletonRow key={index} />
+      ))}
+    </div>
   );
 }

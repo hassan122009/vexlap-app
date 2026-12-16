@@ -1,59 +1,167 @@
 @import "tailwindcss";
 
+/* IBM Plex Sans Arabic, self-hosted: 400, 500, 600, 700, Arabic and Latin subsets.
+   The path carries the deploy base path because a static export serves public/
+   from there; if the app ever moves, this one string moves with it. */
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/vexlap-app/fonts/plex-arabic-arabic-400.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/vexlap-app/fonts/plex-arabic-arabic-500.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/vexlap-app/fonts/plex-arabic-arabic-600.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/vexlap-app/fonts/plex-arabic-arabic-700.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/vexlap-app/fonts/plex-arabic-latin-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/vexlap-app/fonts/plex-arabic-latin-500.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/vexlap-app/fonts/plex-arabic-latin-600.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/vexlap-app/fonts/plex-arabic-latin-700.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* One token set, two themes. Light is the default; dark is the same names with
+   its own values. No screen knows which theme it is in. */
 :root {
-  --background: #0a1020;
-  --foreground: #e9eef8;
+  --page: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #f6f8fc;
+  --raised: #ffffff;
+  --line: #e2e8f2;
+  --line-strong: #cfd8e6;
+  --fg: #0e1726;
+  --muted: #5a6b85;
+  --accent: #1d4ed8;
+  --accent-soft: #eaf0ff;
+  --link: #1b47c4;
+  --success: #0f7a4d;
+  --success-soft: #e8f7f0;
+  --danger: #bf2231;
+  --danger-soft: #fdecef;
+  --warn: #96530a;
+  --warn-soft: #fdf3e4;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -18px rgba(16, 24, 40, 0.35);
+  --shadow-raised: 0 2px 4px rgba(16, 24, 40, 0.05), 0 18px 40px -24px rgba(16, 24, 40, 0.45);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --page: #0a1120;
+  --surface: #131c2e;
+  --surface-2: #182236;
+  --raised: #1b2740;
+  --line: #27354f;
+  --line-strong: #35476a;
+  --fg: #eaf0fb;
+  --muted: #9aa8c2;
+  --accent: #3b6cf6;
+  --accent-soft: #1b2a4d;
+  --link: #a8c0ff;
+  --success: #35c98d;
+  --success-soft: #12332a;
+  --danger: #ff6b70;
+  --danger-soft: #3a1a1f;
+  --warn: #f0b357;
+  --warn-soft: #33260f;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-raised: 0 10px 40px -20px rgba(0, 0, 0, 0.9);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: "Cairo", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+  --color-ink: var(--page);
+  --color-ink-2: var(--surface-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-link: var(--link);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-background: var(--page);
+  --color-foreground: var(--fg);
+  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
 }
 
-@theme {
-  --color-ink: #0a1020;
-  --color-ink-2: #0e1626;
-  --color-surface: #151f33;
-  --color-surface-2: #1c2840;
-  --color-line: #26344f;
-  --color-fg: #e9eef8;
-  --color-muted: #8b9ab5;
-  --color-accent: #2f5bf5;      /* filled action only: white on it is 5.4:1 */
-  --color-link: #8fb0ff;        /* text, icons, links on dark: 7.7:1 */
-  --color-accent-2: #7b61ff;
-  --color-success: #2fbf87;
-  --color-danger: #f2555a;
-  --color-warn: #f0a93b;
-}
-
-/* Two figure sizes and nothing else: one display number per screen, supporting figures, body. */
-.display {
-  font-size: 42px;
-  line-height: 1.02;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.figure {
-  font-size: 20px;
-  line-height: 1.15;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
+/* One type scale. Arabic has no capitals and its descenders sit lower, so every
+   size carries its own leading; 12 and 13 never collide. */
+.t-display { font-size: 42px; line-height: 1.18; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.t-title   { font-size: 28px; line-height: 1.35; font-weight: 600; letter-spacing: 0; }
+.t-figure  { font-size: 20px; line-height: 1.45; font-weight: 600; font-variant-numeric: tabular-nums; }
+.t-body    { font-size: 15px; line-height: 1.75; font-weight: 400; }
+.t-second  { font-size: 13px; line-height: 1.8;  font-weight: 400; }
+.t-eyebrow { font-size: 12px; line-height: 1.7;  font-weight: 500; letter-spacing: 0.01em; }
 
 body {
-  background: var(--color-ink);
-  color: var(--color-fg);
+  background: var(--page);
+  color: var(--fg);
   font-family: var(--font-sans);
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
 }
+
+/* numbers in tables, stats and money never shift as they update */
+.tabular, .t-display, .t-figure { font-variant-numeric: tabular-nums; }
 
 input,
 select,
@@ -63,8 +171,30 @@ button {
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(1);
+  filter: invert(var(--date-icon-invert, 0));
   opacity: 0.6;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.rise { animation: rise 120ms ease-out both; }
+
+@keyframes shimmer {
+  from { opacity: 0.5; }
+  to   { opacity: 0.9; }
+}
+
+.skeleton {
+  background: var(--surface-2);
+  border-radius: 12px;
+  animation: shimmer 900ms ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .skeleton { animation: none; }
 }
 
 /* The guardian codes sheet: printing the screen must produce the sheet, not the app. */
@@ -81,61 +211,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     visibility: visible;
   }
   .print-sheet {
-    position: absolute;
-    inset: 0;
     display: block;
-    width: 100%;
-  }
-  .print-sheet {
-    background: #ffffff !important;
-    color: #111111 !important;
-    padding: 0;
-  }
-  .print-sheet * {
-    color: #111111 !important;
-    background: #ffffff !important;
-    border-color: #666666 !important;
-  }
-  .print-sheet .print-head {
-    border-bottom: 2px solid #111111 !important;
-    margin: 0 0 6mm !important;
-    padding-bottom: 3mm !important;
-    font-size: 15pt !important;
-  }
-  .print-sheet .print-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6mm;
-    align-items: start;
-  }
-  .print-sheet .print-card {
-    break-inside: avoid;
-    page-break-inside: avoid;
-    border: 1.5px dashed #666666 !important;
-    border-radius: 4mm !important;
-    padding: 5mm !important;
-    margin: 0 0 6mm !important;
-    min-height: 42mm;
-  }
-  .print-sheet .print-name {
-    font-size: 12pt !important;
-    font-weight: 800 !important;
-  }
-  .print-sheet .print-code {
-    font-size: 9pt !important;
-  }
-  .print-sheet .print-pin {
-    font-size: 30pt !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.12em !important;
-    direction: ltr;
-    text-align: left;
-  }
-  .print-sheet .print-hint {
-    font-size: 8pt !important;
-  }
-  @page {
-    size: A4;
-    margin: 14mm;
   }
 }

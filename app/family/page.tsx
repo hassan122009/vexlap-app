@@ -258,26 +258,27 @@ export default function FamilyPage() {
           <Spinner />
         ) : (
           <div className="grid gap-3">
-            <section className="rounded-[26px] border border-line/60 bg-surface p-4">
-              <div className="eyebrow text-muted">{owed ? "عليه" : remaining < 0 ? "رصيد ليه" : "الحساب"}</div>
-              <div className={`display mt-1 ${owed ? "text-danger" : "text-success"}`}>
+            <section className="rounded-[26px] bg-raised p-5 shadow-[var(--shadow-raised)]">
+              <div className="t-eyebrow text-muted">{owed ? "عليه" : remaining < 0 ? "رصيد ليه" : "الحساب"}</div>
+              <div className={`t-display mt-0.5 ${owed ? "text-danger" : "text-success"}`}>
                 {remaining === 0 ? "مسدد" : egp(Math.abs(remaining))}
               </div>
-              <div className="mt-1 text-[13px] text-muted">
-                {data.group ?? "—"} · {owed ? "متبقي على الحساب" : remaining < 0 ? "مفيش عليه حاجة" : "مفيش عليه حاجة"}
+              <div className="t-second mt-1 text-muted">
+                المستحق {egp(data.money.charged)} · المدفوع {egp(data.money.paid)}
+                {owed ? " · الباقي عليه" : remaining < 0 ? " · الباقي ليه" : " · مفيش باقي"}
               </div>
               <div className="mt-3 grid grid-cols-3 divide-x divide-line/60 text-center">
                 <div>
-                  <div className="figure text-success">{data.attendance.present}</div>
-                  <div className="eyebrow mt-1 text-muted">حضر</div>
+                  <div className="t-figure text-success">{data.attendance.present}</div>
+                  <div className="t-eyebrow mt-1 text-muted">حضر</div>
                 </div>
                 <div>
-                  <div className="figure text-danger">{data.attendance.absent}</div>
-                  <div className="eyebrow mt-1 text-muted">غاب</div>
+                  <div className="t-figure text-danger">{data.attendance.absent}</div>
+                  <div className="t-eyebrow mt-1 text-muted">غاب</div>
                 </div>
                 <div>
-                  <div className="figure text-warn">{data.attendance.excused}</div>
-                  <div className="eyebrow mt-1 text-muted">بإذن</div>
+                  <div className="t-figure text-warn">{data.attendance.excused}</div>
+                  <div className="t-eyebrow mt-1 text-muted">بإذن</div>
                 </div>
               </div>
             </section>
@@ -285,16 +286,22 @@ export default function FamilyPage() {
             <section id="money" className="scroll-mt-20">
               <Card>
                 <div className="flex items-baseline justify-between">
-                  <div className="text-[15px] font-extrabold text-fg">الحساب</div>
-                  <div className="text-[11px] text-muted">كل الفترات</div>
+                  <div className="t-figure text-fg">الحساب</div>
+                  <div className="t-eyebrow text-muted">كل الفترات</div>
                 </div>
-                <div className="mt-2 flex items-baseline justify-between text-[13px]">
-                  <span className="text-muted">المستحق</span>
-                  <span className="figure text-fg">{egp(data.money.charged)}</span>
+                <div className="mt-2 flex items-baseline justify-between">
+                  <span className="t-second text-muted">{owed ? "الباقي عليه" : remaining < 0 ? "رصيد ليه" : "مسدد"}</span>
+                  <span className={`t-figure ${owed ? "text-danger" : "text-success"}`}>
+                    {remaining === 0 ? "مسدد" : egp(Math.abs(remaining))}
+                  </span>
                 </div>
-                <div className="mt-1 flex items-baseline justify-between text-[13px]">
-                  <span className="text-muted">المدفوع</span>
-                  <span className="figure text-success">{egp(data.money.paid)}</span>
+                <div className="mt-2 flex items-baseline justify-between border-t border-line pt-2">
+                  <span className="t-second text-muted">المستحق عن الفترات</span>
+                  <span className="t-second text-fg">{egp(data.money.charged)}</span>
+                </div>
+                <div className="mt-1 flex items-baseline justify-between">
+                  <span className="t-second text-muted">المدفوع</span>
+                  <span className="t-second text-success">{egp(data.money.paid)}</span>
                 </div>
                 {(data.money.months ?? []).length > 0 ? (
                   <ul className="mt-3 space-y-1.5 border-t border-line/60 pt-2">
@@ -337,7 +344,7 @@ export default function FamilyPage() {
 
             <section id="marks" className="scroll-mt-20">
               <Card>
-                <div className="text-[15px] font-extrabold text-fg">الدرجات</div>
+                <div className="t-figure text-fg">الدرجات</div>
                 {data.exams.length === 0 ? (
                   <div className="mt-2 text-[12px] text-muted">مفيش امتحانات مسجلة.</div>
                 ) : (
@@ -351,7 +358,7 @@ export default function FamilyPage() {
                           <div className="truncate text-[13px] font-bold text-fg">{exam.title}</div>
                           <div className="text-[11px] text-muted">{formatArabicDate(exam.date)}</div>
                         </div>
-                        <div className="figure shrink-0 text-fg" dir="ltr">
+                        <div className="t-figure shrink-0 text-fg" dir="ltr">
                           {exam.score} / {exam.max}
                         </div>
                       </li>
@@ -363,7 +370,7 @@ export default function FamilyPage() {
 
             <section id="attendance" className="scroll-mt-20">
               <Card>
-                <div className="text-[15px] font-extrabold text-fg">
+                <div className="t-figure text-fg">
                   آخر {arabicCount(Math.min(data.attendance.sessions.length, 5), "حصة", "حصتين", "حصص", "حصة")}
                 </div>
                 {data.attendance.sessions.length === 0 ? (
