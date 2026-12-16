@@ -152,7 +152,16 @@ export default function DashboardPage() {
   if (school.loading) {
     return (
       <AppShell schoolName={school.schoolName} role={school.role}>
-        <Spinner />
+        <div className="space-y-2">
+          <div className="skeleton h-40 rounded-[26px]" />
+          <div className="skeleton h-14 rounded-[20px]" />
+          <div className="grid grid-cols-2 gap-2">
+            <div className="skeleton h-20 rounded-[20px]" />
+            <div className="skeleton h-20 rounded-[20px]" />
+          </div>
+          <div className="skeleton h-5 w-32 rounded-lg" />
+          <SkeletonList rows={2} />
+        </div>
       </AppShell>
     );
   }
