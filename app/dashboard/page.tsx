@@ -360,14 +360,26 @@ export default function DashboardPage() {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="eyebrow text-muted">
-                  {stats.expected > 0 ? "حضور النهاردة" : "المتأخرات"}
+                  {stats.expected > 0 ? "حضور النهاردة" : may(school, "finance") ? "المتأخرات" : "حصص النهاردة"}
                 </div>
-                <div className={`display mt-1 ${stats.expected > 0 ? "text-fg" : stats.due > 0 ? "text-danger" : "text-success"}`}>
+                <div
+                  className={`display mt-1 ${
+                    stats.expected > 0
+                      ? "text-fg"
+                      : may(school, "finance")
+                        ? stats.due > 0
+                          ? "text-danger"
+                          : "text-success"
+                        : "text-fg"
+                  }`}
+                >
                   {stats.expected > 0
                     ? `${stats.present} من ${stats.expected}`
-                    : stats.due > 0
-                      ? egp(stats.due)
-                      : "مفيش"}
+                    : may(school, "finance")
+                      ? stats.due > 0
+                        ? egp(stats.due)
+                        : "مفيش"
+                      : stats.sessionsToday}
                 </div>
                 <div className="mt-1 text-[13px] leading-5 text-muted">
                   {stats.sessionsToday === 0
