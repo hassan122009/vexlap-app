@@ -927,7 +927,13 @@ export default function FinancePage() {
                       <div className={`text-[12px] font-bold ${row.kind === "charge" ? "text-danger" : "text-success"}`}>
                         {egp(row.amount)} {row.kind === "charge" ? "عليه" : "دفع"}
                       </div>
-                      <div className="text-[11px] text-muted">الرصيد {egp(row.running)}</div>
+                      <div className="text-[11px] text-muted">
+                        {row.running === 0
+                          ? "الرصيد مسدد"
+                          : row.running > 0
+                            ? `الرصيد عليه ${egp(row.running)}`
+                            : `الرصيد ليه ${egp(Math.abs(row.running))}`}
+                      </div>
                     </div>
                   </li>
                 ))}
