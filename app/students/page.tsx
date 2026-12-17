@@ -97,6 +97,7 @@ export default function StudentsPage() {
   const [askPhone, setAskPhone] = useState<{ studentId: string; name: string; phone: string } | null>(null);
   const [recovery, setRecovery] = useState<{ studentId: string; code: string } | null>(null);
   const [codesMenu, setCodesMenu] = useState<string | null>(null);
+  const [moreMenu, setMoreMenu] = useState<string | null>(null);
   const [report, setReport] = useState<{ studentId: string; url: string } | null>(null);
   const [detail, setDetail] = useState<{ student: Student } | null>(null);
   const [detailRows, setDetailRows] = useState<
@@ -793,27 +794,10 @@ export default function StudentsPage() {
                           : "مفيش بيانات ولي أمر"}
                     </div>
                   </div>
-                  <div className="flex shrink-0 flex-col gap-1">
+                  <div className="flex shrink-0 flex-col items-end gap-1">
                     <button
                       type="button"
-                      className="rounded-xl border border-line px-2.5 py-1.5 text-[11px] font-bold text-muted"
-                      onClick={() => startEdit(student)}
-                    >
-                      تعديل
-                    </button>
-                    <button
-                      type="button"
-                      className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-bold ${
-                        student.active ? "border-line text-muted" : "border-success/50 text-success"
-                      }`}
-                      onClick={() => toggleActive(student)}
-                      disabled={busy}
-                    >
-                      {student.active ? "إيقاف" : "تفعيل"}
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-xl border border-line px-2.5 py-1.5 text-[11px] font-bold text-muted"
+                      className="rounded-xl bg-accent px-2.5 py-1.5 text-[11px] font-bold text-white"
                       onClick={() => openDetail(student)}
                     >
                       الحضور
@@ -821,19 +805,75 @@ export default function StudentsPage() {
                     <button
                       type="button"
                       className="rounded-xl border border-line px-2.5 py-1.5 text-[11px] font-bold text-muted"
-                      onClick={() => makeReport(student)}
-                      disabled={busy}
+                      onClick={() => setMoreMenu(moreMenu === student.id ? null : student.id)}
                     >
-                      تقرير
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-xl border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-link"
-                      onClick={() => setCodesMenu(codesMenu === student.id ? null : student.id)}
-                    >
-                      أكواد ولي الأمر
+                      المزيد
                     </button>
                   </div>
+                  {moreMenu === student.id ? (
+                    <div
+                      className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 pb-24"
+                      onClick={() => setMoreMenu(null)}
+                    >
+                      <div
+                        className="w-full rounded-2xl border border-line bg-surface p-3"
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        <div className="mb-2 flex items-center justify-between px-1">
+                          <div className="text-sm font-bold text-fg">{student.full_name}</div>
+                          <button type="button" className="text-xs font-bold text-muted" onClick={() => setMoreMenu(null)}>
+                            إغلاق
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          className="flex w-full items-center justify-between rounded-xl border border-line bg-surface-2 px-3 py-3 text-sm font-bold text-fg"
+                          onClick={() => {
+                            setMoreMenu(null);
+                            startEdit(student);
+                          }}
+                        >
+                          <span>تعديل بيانات الطالب</span>
+                          <span className="text-[11px] font-bold text-muted">الاسم والكود</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="mt-2 flex w-full items-center justify-between rounded-xl border border-line bg-surface-2 px-3 py-3 text-sm font-bold text-fg"
+                          onClick={() => {
+                            setMoreMenu(null);
+                            makeReport(student);
+                          }}
+                        >
+                          <span>تقرير لولي الأمر</span>
+                          <span className="text-[11px] font-bold text-muted">لينك يتبعت</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="mt-2 flex w-full items-center justify-between rounded-xl border border-line bg-surface-2 px-3 py-3 text-sm font-bold text-fg"
+                          onClick={() => {
+                            setMoreMenu(null);
+                            setCodesMenu(codesMenu === student.id ? null : student.id);
+                          }}
+                        >
+                          <span>أكواد ولي الأمر</span>
+                          <span className="text-[11px] font-bold text-muted">دخول ولي الأمر</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`mt-2 flex w-full items-center justify-between rounded-xl border px-3 py-3 text-sm font-bold ${
+                            student.active ? "border-danger/40 text-danger" : "border-success/40 text-success"
+                          }`}
+                          onClick={() => {
+                            setMoreMenu(null);
+                            toggleActive(student);
+                          }}
+                        >
+                          <span>{student.active ? "إيقاف الطالب" : "تفعيل الطالب"}</span>
+                          <span className="text-[11px] font-bold text-muted">مش بيتشال</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
                   {codesMenu === student.id ? (() => {
                     const hasPhone = Boolean(student.guardian_phone);
                     const hasAccount = linkedStudents.has(student.id);

@@ -54,10 +54,10 @@ export default function HomePage() {
           وولي الأمر بياخد تقرير بحضور ابنه من غير ما تسأله.
         </p>
         <Link
-          href="/dashboard"
+          href="/onboarding"
           className="mt-5 flex h-12 w-full items-center justify-center rounded-2xl bg-accent text-[15px] font-extrabold text-white shadow-[var(--shadow-card)] hover:brightness-110"
         >
-          افتح فيكس لاب
+          سجّل مؤسستك
         </Link>
         <p className="mt-3 text-center text-[12px] leading-6 text-muted">
           بيفتح من المتصفح على الموبايل، وتقدر تضيفه على الشاشة الرئيسية زي أي تطبيق. مفيش متجر
@@ -67,7 +67,7 @@ export default function HomePage() {
 
       <section className="mt-10 space-y-4">
         {SHOTS.map((shot) => (
-          <figure key={shot.src} className="overflow-hidden rounded-[24px] border border-line bg-surface shadow-[var(--shadow-card)]">
+          <figure key={shot.src} className="rounded-[24px] border border-line bg-surface p-3 shadow-[var(--shadow-card)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`${base}${shot.src}`}
@@ -75,9 +75,9 @@ export default function HomePage() {
               width={390}
               height={630}
               loading="lazy"
-              className="block w-full"
+              className="block h-auto w-full rounded-[16px] ring-1 ring-line"
             />
-            <figcaption className="border-t border-line px-4 py-3">
+            <figcaption className="px-1 pb-1 pt-3">
               <div className="text-sm font-extrabold text-fg">{shot.title}</div>
               <p className="mt-0.5 text-[12px] leading-6 text-muted">{shot.body}</p>
             </figcaption>
