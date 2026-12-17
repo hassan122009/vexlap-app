@@ -626,7 +626,7 @@ export default function FinancePage() {
 
       {sessionsThisMonth > 0 && chargeCountThisMonth === 0 && !loading ? (
         <div className="mt-3 rounded-2xl border border-warn/40 bg-warn-soft px-3 py-2 text-[12px] font-bold leading-relaxed text-fg">
-          في {arabicCount(sessionsThisMonth, "حصة متسجلة", "حصتين متسجلين", "حصص متسجلة", "حصة متسجلة")} في {MONTHS[month]} ولسه مستحقاتها ما اتولدتش. المستحقات مش بتتولد لوحدها، اضغط الزرار اللي تحت عشان تتحسب على الطلبة.
+          في {arabicCount(sessionsThisMonth, "حصة واحدة مسجلة", "حصتين مسجلين", "حصص مسجلة", "حصة مسجلة")} في {MONTHS[month]} ولسه مستحقاتها ما اتولدتش. المستحقات مش بتتولد لوحدها، اضغط الزرار اللي تحت عشان تتحسب على الطلبة.
         </div>
       ) : null}
 
