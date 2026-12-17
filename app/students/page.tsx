@@ -21,7 +21,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { ar, termsFor } from "@/lib/org";
 import { arabicError } from "@/lib/errors";
-import { formatArabicDate, studentsCount, waNumber } from "@/lib/format";
+import { formatArabicDate, normalizePhone, studentsCount, waNumber } from "@/lib/format";
 import { canUse } from "@/lib/permissions";
 import { listClasses, listStudents } from "@/lib/data";
 import { parseStudentsCsv } from "@/lib/csv";
@@ -226,11 +226,11 @@ export default function StudentsPage() {
       school_id: school.schoolId,
       full_name: draft.full_name.trim(),
       class_id: draft.class_id,
-      student_phone: draft.student_phone.trim() || null,
-      father_phone: draft.father_phone.trim() || null,
-      mother_phone: draft.mother_phone.trim() || null,
+      student_phone: cleanPhone(draft.student_phone),
+      father_phone: cleanPhone(draft.father_phone),
+      mother_phone: cleanPhone(draft.mother_phone),
       guardian_name: draft.guardian_name.trim() || null,
-      guardian_phone: draft.guardian_phone.trim() || null,
+      guardian_phone: cleanPhone(draft.guardian_phone),
       joined_on: draft.joined_on || null,
     };
 
@@ -287,11 +287,11 @@ export default function StudentsPage() {
         full_name: editDraft.full_name.trim(),
         student_code: editDraft.student_code.trim(),
         class_id: editDraft.class_id || null,
-        student_phone: editDraft.student_phone.trim() || null,
-        father_phone: editDraft.father_phone.trim() || null,
-        mother_phone: editDraft.mother_phone.trim() || null,
+        student_phone: cleanPhone(editDraft.student_phone),
+        father_phone: cleanPhone(editDraft.father_phone),
+        mother_phone: cleanPhone(editDraft.mother_phone),
         guardian_name: editDraft.guardian_name.trim() || null,
-        guardian_phone: editDraft.guardian_phone.trim() || null,
+        guardian_phone: cleanPhone(editDraft.guardian_phone),
         joined_on: editDraft.joined_on || null,
       })
       .eq("id", id);
@@ -478,6 +478,20 @@ export default function StudentsPage() {
       return;
     }
     await reload();
+  }
+
+  /** A mobile is stored as 01xxxxxxxxx; anything else is kept exactly as typed. */
+  function cleanPhone(raw: string): string | null {
+    const typed = raw.trim();
+    if (!typed) return null;
+    return normalizePhone(typed) ?? typed;
+  }
+
+  /** The quiet line under a phone field when the number is not an Egyptian mobile. */
+  function phoneNote(raw: string): string | undefined {
+    const typed = raw.trim();
+    if (!typed || normalizePhone(typed)) return undefined;
+    return "ده مش رقم موبايل مصري، هيتسجل زي ما هو والواتساب مش هيشتغل عليه.";
   }
 
   function buildPreview(text: string, existing: { full_name: string; student_code: string | null }[]) {
@@ -735,12 +749,17 @@ export default function StudentsPage() {
                         value={editDraft.guardian_name}
                         onChange={(event) => setEditDraft({ ...editDraft, guardian_name: event.target.value })}
                       />
-                      <input
-                        className={inputClass}
-                        dir="ltr"
-                        value={editDraft.guardian_phone}
-                        onChange={(event) => setEditDraft({ ...editDraft, guardian_phone: event.target.value })}
-                      />
+                      <div>
+                        <input
+                          className={inputClass}
+                          dir="ltr"
+                          value={editDraft.guardian_phone}
+                          onChange={(event) => setEditDraft({ ...editDraft, guardian_phone: event.target.value })}
+                        />
+                        {phoneNote(editDraft.guardian_phone) ? (
+                          <div className="mt-1 text-[10px] leading-4 text-muted">{phoneNote(editDraft.guardian_phone)}</div>
+                        ) : null}
+                      </div>
                       <input
                         type="date"
                         className={inputClass}
@@ -1265,7 +1284,7 @@ export default function StudentsPage() {
                 onChange={(event) => setDraft({ ...draft, guardian_name: event.target.value })}
               />
             </Field>
-            <Field label="رقم ولي الأمر">
+            <Field label="رقم ولي الأمر" hint={phoneNote(draft.guardian_phone)}>
               <input
                 className={inputClass}
                 dir="ltr"
