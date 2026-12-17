@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
-import { Card, EmptyState, Field, Notice, SectionTitle, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
+import { Card, EmptyState, Field, Notice, SectionTitle, Spinner, ghostButton, inputClass, primaryButton, PageSkeleton } from "@/components/ui";
 import { arabicCount } from "@/lib/format";
 import { canManage } from "@/lib/permissions";
 import { getSupabase } from "@/lib/supabase/client";
@@ -194,7 +194,7 @@ export default function StaffPage() {
   if (school.loading) {
     return (
       <AppShell schoolName={school.schoolName} role={school.role}>
-        <Spinner />
+        <PageSkeleton />
       </AppShell>
     );
   }

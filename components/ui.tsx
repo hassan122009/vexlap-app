@@ -174,6 +174,22 @@ export function Spinner({ label = "جاري التحميل..." }: { label?: stri
   );
 }
 
+export function PageSkeleton({ label = "جاري التحميل..." }: { label?: string }) {
+  return (
+    <div role="status" aria-live="polite">
+      <div className="flex items-center gap-2 text-sm text-muted">
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-accent" />
+        {label}
+      </div>
+      <div className="mt-4 space-y-3" aria-hidden="true">
+        <div className="h-24 animate-pulse rounded-2xl border border-line bg-surface-2" />
+        <div className="h-16 animate-pulse rounded-2xl border border-line bg-surface-2" />
+        <div className="h-16 animate-pulse rounded-2xl border border-line bg-surface-2" />
+      </div>
+    </div>
+  );
+}
+
 export function SearchField({
   value,
   onChange,

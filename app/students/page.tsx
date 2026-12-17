@@ -13,6 +13,7 @@ import {
   ghostButton,
   inputClass,
   primaryButton,
+  PageSkeleton,
 } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
@@ -579,7 +580,7 @@ export default function StudentsPage() {
   if (school.loading) {
     return (
       <AppShell>
-        <Spinner />
+        <PageSkeleton />
       </AppShell>
     );
   }

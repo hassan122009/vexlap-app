@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
-import { EmptyState, Notice, SectionTitle, Spinner, StatCard } from "@/components/ui";
+import { EmptyState, Notice, SectionTitle, Spinner, StatCard, PageSkeleton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { getSessionSummary } from "@/lib/data";
@@ -37,7 +37,7 @@ export default function TodayPage() {
   if (school.loading) {
     return (
       <AppShell>
-        <Spinner />
+        <PageSkeleton />
       </AppShell>
     );
   }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
-import { Notice, Spinner, ghostButton } from "@/components/ui";
+import { Notice, Spinner, ghostButton, PageSkeleton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { canManage } from "@/lib/permissions";
@@ -82,7 +82,7 @@ export default function RolesPage() {
   if (school.loading) {
     return (
       <AppShell schoolName={school.schoolName} role={school.role}>
-        <Spinner />
+        <PageSkeleton />
       </AppShell>
     );
   }

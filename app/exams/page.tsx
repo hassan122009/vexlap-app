@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import DateField from "@/components/DateField";
 import SetupNotice from "@/components/SetupNotice";
-import { Card, EmptyState, Field, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
+import { Card, EmptyState, Field, Notice, Spinner, ghostButton, inputClass, primaryButton, PageSkeleton } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { ar, termsFor } from "@/lib/org";
@@ -256,7 +256,7 @@ export default function ExamsPage() {
   if (school.loading) {
     return (
       <AppShell schoolName={school.schoolName} role={school.role}>
-        <Spinner />
+        <PageSkeleton />
       </AppShell>
     );
   }

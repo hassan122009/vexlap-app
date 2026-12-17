@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
-import { EmptyState, Field, Notice, Spinner, inputClass, primaryButton } from "@/components/ui";
+import { EmptyState, Field, Notice, Spinner, inputClass, primaryButton, PageSkeleton } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
@@ -140,7 +140,7 @@ export default function SchedulePage() {
   if (school.loading) {
     return (
       <AppShell schoolName={school.schoolName} role={school.role}>
-        <Spinner />
+        <PageSkeleton />
       </AppShell>
     );
   }
