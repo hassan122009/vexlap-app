@@ -12,7 +12,7 @@ import { termsFor } from "@/lib/org";
 import { arabicError } from "@/lib/errors";
 import { egp, listBalances, type BalanceRow } from "@/lib/groups";
 import { canManage } from "@/lib/permissions";
-import { studentsCount } from "@/lib/format";
+import { arabicCount, studentsCount } from "@/lib/format";
 import { formatArabicDate, toLatinDigits, waNumber } from "@/lib/format";
 
 const MONTHS = [
@@ -88,7 +88,8 @@ export default function FinancePage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [monthCharged, setMonthCharged] = useState(0);
   const [monthPaid, setMonthPaid] = useState(0);
-  const autoRan = useRef<Set<string>>(new Set());
+  const [sessionsThisMonth, setSessionsThisMonth] = useState(0);
+  const [chargeCountThisMonth, setChargeCountThisMonth] = useState(0);
   const [lateJoins, setLateJoins] = useState<
     { charge_id: string; student_name: string; group_name: string; amount: number; joined_at: string }[]
   >([]);
@@ -127,6 +128,13 @@ export default function FinancePage() {
           ),
         );
       });
+    supabase
+      .from("attendance_sessions")
+      .select("id", { count: "exact", head: true })
+      .eq("school_id", school.schoolId)
+      .gte("session_date", monthStart)
+      .lt("session_date", monthEnd)
+      .then(({ count }) => setSessionsThisMonth(Number(count ?? 0)));
     Promise.all([
       listBalances(supabase, school.schoolId),
       supabase
@@ -152,6 +160,7 @@ export default function FinancePage() {
         setMonthCharged(
           ((monthChargeRows.data ?? []) as { amount: number | string }[]).reduce((sum, row) => sum + Number(row.amount ?? 0), 0),
         );
+        setChargeCountThisMonth((monthChargeRows.data ?? []).length);
         setMonthPaid(
           ((monthPaymentRows.data ?? []) as { amount: number | string }[]).reduce((sum, row) => sum + Number(row.amount ?? 0), 0),
         );
@@ -165,29 +174,6 @@ export default function FinancePage() {
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, [school.schoolId, month, reloadKey]);
-
-  useEffect(() => {
-    const supabase = getSupabase();
-    if (!supabase || !school.schoolId || school.loading) return;
-    if (!canManage(school)) return;
-    const year = new Date().getFullYear();
-    const period = `${year}-${String(month + 1).padStart(2, "0")}`;
-    const key = `${school.schoolId}:${period}`;
-    if (autoRan.current.has(key)) return;
-    autoRan.current.add(key);
-    const from = new Date(year, month, 1).toISOString().slice(0, 10);
-    const to = new Date(year, month + 1, 0).toISOString().slice(0, 10);
-    supabase
-      .rpc("run_charges", { p_school_id: school.schoolId, p_from: from, p_to: to, p_period: period })
-      .then(({ data, error: rpcError }) => {
-        if (rpcError) return;
-        const made = Number(data ?? 0);
-        if (made > 0) {
-          setMessage(`اتولدت مستحقات ${MONTHS[month]} لـ ${studentsCount(made)}.`);
-          setReloadKey((value) => value + 1);
-        }
-      });
-  }, [school, month]);
 
   const totals = useMemo(() => {
     const charged = rows.reduce((sum, row) => sum + row.charged, 0);
@@ -637,6 +623,12 @@ export default function FinancePage() {
           <Icon name="chevronLeft" className="h-4 w-4" />
         </button>
       </div>
+
+      {sessionsThisMonth > 0 && chargeCountThisMonth === 0 && !loading ? (
+        <div className="mt-3 rounded-2xl border border-warn/40 bg-warn-soft px-3 py-2 text-[12px] font-bold leading-relaxed text-fg">
+          في {arabicCount(sessionsThisMonth, "حصة متسجلة", "حصتين متسجلين", "حصص متسجلة", "حصة متسجلة")} في {MONTHS[month]} ولسه مستحقاتها ما اتولدتش. المستحقات مش بتتولد لوحدها، اضغط الزرار اللي تحت عشان تتحسب على الطلبة.
+        </div>
+      ) : null}
 
       <div className="mt-3">
         <button
