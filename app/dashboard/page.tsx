@@ -307,7 +307,7 @@ export default function DashboardPage() {
         : action.needs === "finance"
           ? "finance"
           : action.needs === "classes"
-            ? "classes_read"
+            ? "classes_write"
             : "students_write";
     return Boolean(school.grants?.[key]);
   }).sort((a, b) => {
