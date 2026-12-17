@@ -1,5 +1,6 @@
 "use client";
 
+import { playSound } from "@/lib/sound";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
@@ -125,6 +126,7 @@ export default function GroupsPage() {
       setSubject("");
       setFormOpen(false);
       await reload();
+    playSound("tick");
       setFlash(`اتحفظت ${groupName} — تقدر تضيف طلبة عليها من صفحة الطلاب.`);
       setTimeout(() => setFlash(null), 6000);
     } catch (err) {

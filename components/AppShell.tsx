@@ -285,6 +285,9 @@ export default function AppShell({
                   <span className="h-5 w-5 rounded-full bg-white shadow" />
                 </span>
               </button>
+              <p className="mt-1 text-[10px] leading-4 text-muted">
+                بيصوّت مع المسح والحفظ. مفيش صوت لما الصفحة تفتح، ومفيش صوت لو العملية فشلت.
+              </p>
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"

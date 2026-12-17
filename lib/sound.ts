@@ -6,7 +6,7 @@
  * something, because browsers block audio until then. A muted switch in the
  * account sheet turns all of it off.
  */
-export type SoundKind = "scan" | "save" | "notify";
+export type SoundKind = "scan" | "save" | "notify" | "tick";
 
 const STORAGE_KEY = "vexlap.sound";
 const EVENT = "vexlap:sound";
@@ -59,6 +59,8 @@ export function unlockAudio() {
 // each tone is a list of [frequency, seconds, start offset]
 const TONES: Record<SoundKind, [number, number, number][]> = {
   scan: [[1568, 0.06, 0]],
+  // The quiet acknowledgement for a saved action. Well under the scan beep.
+  tick: [[784, 0.035, 0]],
   save: [
     [659, 0.08, 0],
     [988, 0.1, 0.085],
@@ -68,6 +70,8 @@ const TONES: Record<SoundKind, [number, number, number][]> = {
     [1397, 0.11, 0.1],
   ],
 };
+
+const VOLUME: Record<SoundKind, number> = { scan: 0.16, save: 0.16, notify: 0.16, tick: 0.045 };
 
 /** Plays a tone. Never throws, never awaits, never blocks the UI. */
 export function playSound(kind: SoundKind) {
@@ -83,7 +87,7 @@ export function playSound(kind: SoundKind) {
       osc.frequency.value = freq;
       const start = now + offset;
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.16, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(VOLUME[kind], start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
       osc.connect(gain).connect(c.destination);
       osc.start(start);

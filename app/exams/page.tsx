@@ -1,5 +1,6 @@
 "use client";
 
+import { playSound } from "@/lib/sound";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import DateField from "@/components/DateField";
@@ -131,6 +132,7 @@ export default function ExamsPage() {
     setTitle("");
     setShowForm(false);
     await load();
+    playSound("tick");
     setMessage(`اتضاف امتحان "${created}" — سجّل الدرجات من تحته.`);
   }
 

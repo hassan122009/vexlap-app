@@ -7,6 +7,7 @@ import SetupNotice from "@/components/SetupNotice";
 import StoreSection from "@/components/StoreSection";
 import { EmptyState, SkeletonList, Spinner, primaryButton } from "@/components/ui";
 import { Icon } from "@/components/icons";
+import CountUp from "@/components/CountUp";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSchool } from "@/lib/use-school";
 import { ar, termsFor } from "@/lib/org";
@@ -453,7 +454,7 @@ export default function DashboardPage() {
                   }`}
                 >
                   <span className="t-eyebrow text-muted">{tile.label}</span>
-                  <span className="t-figure text-fg">{tile.value}</span>
+                  <CountUp value={tile.value} className="t-figure text-fg" />
                 </Link>
               ))}
             </div>

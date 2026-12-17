@@ -1,5 +1,6 @@
 "use client";
 
+import { playSound } from "@/lib/sound";
 import { useEffect, useMemo, useRef, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
@@ -453,6 +454,7 @@ export default function FinancePage() {
     });
     const over = amount - paying.balance;
     if (over > 0.001) {
+    playSound("tick");
       setMessage(`اتسجلت الدفعة. ${egp(over)} زيادة عن المتبقي، محفوظة رصيد دائن للطالب.`);
     }
     setPaying(null);

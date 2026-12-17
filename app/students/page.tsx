@@ -1,5 +1,6 @@
 "use client";
 
+import { playSound } from "@/lib/sound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AppShell from "@/components/AppShell";
 import SetupNotice from "@/components/SetupNotice";
@@ -249,6 +250,7 @@ export default function StudentsPage() {
     const addedName = draft.full_name.trim();
     setDraft({ ...EMPTY_DRAFT, class_id: draft.class_id });
     await reload();
+    playSound("tick");
     setMessage(`اتضاف ${addedName} — تقدر تسجله حاضر من صفحة الحضور.`);
   }
 
@@ -296,6 +298,7 @@ export default function StudentsPage() {
     }
     setEditingId(null);
     await reload();
+    playSound("tick");
     setMessage("التعديلات اتحفظت.");
   }
 
