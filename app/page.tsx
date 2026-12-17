@@ -72,8 +72,6 @@ export default function HomePage() {
             <img
               src={`${base}${shot.src}`}
               alt={shot.title}
-              width={390}
-              height={630}
               loading="lazy"
               className="block h-auto w-full rounded-[16px] ring-1 ring-line"
             />
