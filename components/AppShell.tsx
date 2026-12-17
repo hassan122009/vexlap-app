@@ -183,7 +183,7 @@ export default function AppShell({
               onClick={() => setMenuOpen((open) => !open)}
               className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-sm font-extrabold text-fg"
             >
-              {(schoolName ?? "V").trim().charAt(0)}
+              {(schoolName ?? "فيكس").trim().charAt(0)}
             </button>
           </div>
         </div>
