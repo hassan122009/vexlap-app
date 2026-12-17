@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 import { Card, Field, Notice, Spinner, ghostButton, inputClass, primaryButton } from "@/components/ui";
-import { priceText } from "@/lib/format";
+import { CURRENCY_LABEL, priceText } from "@/lib/format";
+import { activeCurrency } from "@/lib/groups";
 
 const ROLES = [
   { key: "owner", label: "مالك" },
@@ -56,7 +57,7 @@ const blank = {
   title: "",
   body: "",
   price_amount: "",
-  price_currency: "EGP",
+  price_currency: activeCurrency(),
   roles: [] as string[],
   permission_key: "",
   sort: "100",
@@ -231,15 +232,9 @@ export default function StoreAdmin() {
               value={form.price_amount}
               onChange={(event) => setForm({ ...form, price_amount: event.target.value })}
             />
-            <select
-              className={`${inputClass} w-24`}
-              value={form.price_currency}
-              onChange={(event) => setForm({ ...form, price_currency: event.target.value })}
-            >
-              <option value="EGP">ج.م</option>
-              <option value="SAR">ر.س</option>
-              <option value="USD">$</option>
-            </select>
+            <span className="flex h-10 w-24 items-center justify-center rounded-xl border border-line bg-surface-2 text-[12px] font-bold text-muted">
+              {CURRENCY_LABEL[form.price_currency] ?? "ج.م"}
+            </span>
           </div>
           <div>
             <div className="text-[11px] font-bold text-fg">مين يشوفه؟</div>
