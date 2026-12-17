@@ -54,6 +54,7 @@ export default function FinancePage() {
     { id: string; receipt_no: string | null; amount: number; method: string; paid_at: string; cancelled: boolean }[]
   >([]);
   const [ledgerFor, setLedgerFor] = useState<BalanceRow | null>(null);
+  const [rowMenu, setRowMenu] = useState<BalanceRow | null>(null);
   const [ledger, setLedger] = useState<
     {
       key: string;
@@ -900,10 +901,10 @@ export default function FinancePage() {
                   >
                     {egp(row.period_due > 0 ? row.period_due : Math.abs(row.balance))}
                   </div>
-                  <div className="mt-1 flex gap-1">
+                  <div className="mt-1 flex items-center justify-end gap-1">
                     <button
                       type="button"
-                      className="rounded-lg border border-accent/40 px-2 py-1 text-[10px] font-bold text-link"
+                      className="rounded-lg bg-accent px-2.5 py-1 text-[10px] font-bold text-white"
                       onClick={() => {
                         setPaying(row);
                         setPayAmount(row.period_due > 0 ? String(row.period_due) : "");
@@ -914,17 +915,11 @@ export default function FinancePage() {
                     </button>
                     <button
                       type="button"
+                      aria-label="المزيد"
                       className="rounded-lg border border-line px-2 py-1 text-[10px] font-bold text-muted"
-                      onClick={() => openHistory(row)}
+                      onClick={() => setRowMenu(row)}
                     >
-                      الدفعات
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-lg border border-line px-2 py-1 text-[10px] font-bold text-muted"
-                      onClick={() => openLedger(row)}
-                    >
-                      كشف
+                      المزيد
                     </button>
                   </div>
                 </div>
@@ -933,6 +928,46 @@ export default function FinancePage() {
           </ul>
         )}
       </div>
+
+      {rowMenu ? (
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3" onClick={() => setRowMenu(null)}>
+          <div
+            className="w-full rounded-2xl border border-line bg-surface p-3"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-2 flex items-center justify-between px-1">
+              <div className="text-sm font-bold text-fg">{rowMenu.student_name}</div>
+              <button type="button" className="text-xs font-bold text-muted" onClick={() => setRowMenu(null)}>
+                إغلاق
+              </button>
+            </div>
+            <button
+              type="button"
+              className="flex w-full items-center justify-between rounded-xl border border-line bg-surface-2 px-3 py-3 text-sm font-bold text-fg"
+              onClick={() => {
+                const row = rowMenu;
+                setRowMenu(null);
+                openHistory(row);
+              }}
+            >
+              <span>الدفعات المسجّلة</span>
+              <span className="text-[11px] font-bold text-muted">وصل وملاحظة</span>
+            </button>
+            <button
+              type="button"
+              className="mt-2 flex w-full items-center justify-between rounded-xl border border-line bg-surface-2 px-3 py-3 text-sm font-bold text-fg"
+              onClick={() => {
+                const row = rowMenu;
+                setRowMenu(null);
+                openLedger(row);
+              }}
+            >
+              <span>كشف الحساب</span>
+              <span className="text-[11px] font-bold text-muted">حركة الرصيد</span>
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {ledgerFor ? (
         <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 print:hidden">
