@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { playSound } from "@/lib/sound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AppShell from "@/components/AppShell";
@@ -810,7 +811,7 @@ export default function StudentsPage() {
                       المزيد
                     </button>
                   </div>
-                  {moreMenu === student.id ? (
+                  {moreMenu === student.id ? createPortal(
                     <div
                       className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 pb-24"
                       onClick={() => setMoreMenu(null)}
@@ -872,7 +873,8 @@ export default function StudentsPage() {
                           <span className="text-[11px] font-bold text-muted">مش بيتشال</span>
                         </button>
                       </div>
-                    </div>
+                    </div>,
+                    document.body
                   ) : null}
                   {codesMenu === student.id ? (() => {
                     const hasPhone = Boolean(student.guardian_phone);
