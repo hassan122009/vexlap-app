@@ -45,6 +45,7 @@ export default function ExamsPage() {
   const [examDate, setExamDate] = useState("");
 
   const [openExam, setOpenExam] = useState<ExamRow | null>(null);
+  const [showForm, setShowForm] = useState(false);
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [scores, setScores] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState<Record<string, string>>({});
@@ -128,6 +129,7 @@ export default function ExamsPage() {
     }
     const created = title.trim();
     setTitle("");
+    setShowForm(false);
     await load();
     setMessage(`اتضاف امتحان "${created}" — سجّل الدرجات من تحته.`);
   }
@@ -283,8 +285,26 @@ export default function ExamsPage() {
         </div>
       ) : null}
 
-      <Card className={groups.length === 0 ? "hidden" : ""}>
-        <h3 className="mb-3 text-sm font-bold text-fg">امتحان جديد</h3>
+      {groups.length === 0 ? null : !showForm ? (
+        <button
+          type="button"
+          onClick={() => setShowForm(true)}
+          className={`${primaryButton} w-full`}
+        >
+          امتحان جديد
+        </button>
+      ) : (
+      <Card>
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-sm font-bold text-fg">امتحان جديد</h3>
+          <button
+            type="button"
+            className="text-xs font-bold text-muted"
+            onClick={() => setShowForm(false)}
+          >
+            إغلاق
+          </button>
+        </div>
         <form onSubmit={createExam} className="grid gap-3 sm:grid-cols-2">
           <Field label={t.unit}>
             <select className={inputClass} value={groupId} onChange={(event) => setGroupId(event.target.value)}>
@@ -318,6 +338,7 @@ export default function ExamsPage() {
           </div>
         </form>
       </Card>
+      )}
 
       <div className="mt-4">
         {loading ? (
@@ -344,7 +365,7 @@ export default function ExamsPage() {
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-bold text-fg">{exam.title}</div>
                       <div className="text-[11px] leading-5 text-muted">
-                        {exam.group_name} · {formatArabicDate(exam.exam_date)} · من {exam.max_score} ·{" "}
+                        {exam.group_name} · {formatArabicDate(exam.exam_date)} ·{" "}
                         {exam.marks === 0 ? "مفيش درجات لسه" : `اتصحح ${studentsCount(exam.marks)}`}
                       </div>
                     </div>
