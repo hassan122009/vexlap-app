@@ -809,7 +809,9 @@ export default function FinancePage() {
             type="button"
             onClick={() => setChip(key)}
             className={`h-9 flex-1 rounded-[14px] px-1 text-[11px] font-bold transition ${
-              chip === key ? "bg-surface text-fg shadow-[var(--shadow-card)]" : "text-muted"
+              chip === key
+                ? "bg-accent text-white shadow-[var(--shadow-card)]"
+                : "text-muted hover:text-fg"
             }`}
           >
             {label}
