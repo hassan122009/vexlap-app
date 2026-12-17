@@ -81,6 +81,7 @@ export default function StudentsPage() {
       class_name: string | null;
       guardian_name: string | null;
       guardian_phone: string | null;
+      phone_bad: boolean;
       joined_on: string | null;
       ok: boolean;
       reason?: string;
@@ -508,6 +509,7 @@ export default function StudentsPage() {
         class_name: row.class_name,
         guardian_name: row.guardian_name,
         guardian_phone: row.guardian_phone,
+        phone_bad: row.phone_bad,
         joined_on: row.joined_on,
         ok: !reason,
         reason,
@@ -1388,6 +1390,12 @@ export default function StudentsPage() {
           <p className="mt-1 text-[11px] text-muted">
             هيتضاف {studentsCount(preview.filter((row) => row.ok).length)} · هيتخطى{' '}
             {studentsCount(preview.filter((row) => !row.ok).length)}
+            {preview.some((row) => row.phone_bad) ? (
+              <span className="text-warn">
+                {' '}
+                · {preview.filter((row) => row.phone_bad).length} رقم ولي أمر مش مقروء
+              </span>
+            ) : null}
           </p>
           <ul className="mt-2 space-y-1">
             {preview.map((row, index) => (
@@ -1398,6 +1406,9 @@ export default function StudentsPage() {
                     {row.student_code}
                   </div>
                   <div className="truncate text-[10px] text-muted">{row.class_name ?? "—"}</div>
+                  {row.phone_bad ? (
+                    <div className="text-[10px] font-bold text-warn">رقم ولي الأمر مش مقروء، هيتسجل من غير رقم</div>
+                  ) : null}
                 </div>
                 <span className={`shrink-0 text-[10px] font-bold ${row.ok ? "text-success" : "text-danger"}`}>
                   {row.ok ? "هيتضاف" : row.reason}

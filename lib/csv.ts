@@ -1,9 +1,12 @@
+import { normalizePhone } from "@/lib/format";
+
 export interface ParsedStudentRow {
   full_name: string;
   student_code: string;
   class_name: string | null;
   guardian_name: string | null;
   guardian_phone: string | null;
+  phone_bad: boolean;
   joined_on: string | null;
 }
 
@@ -53,7 +56,7 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-const HEADER_ALIASES: Record<keyof ParsedStudentRow, string[]> = {
+const HEADER_ALIASES: Record<Exclude<keyof ParsedStudentRow, "phone_bad">, string[]> = {
   full_name: ["name", "full_name", "student", "student_name", "الاسم", "اسم", "اسم الطالب", "الطالب"],
   student_code: ["code", "student_code", "id", "الكود", "كود", "كود الطالب", "رقم الطالب"],
   class_name: ["class", "class_name", "grade", "الفصل", "فصل", "الصف"],
@@ -77,11 +80,11 @@ function normalize(header: string): string {
   return header.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-function detectColumns(headerRow: string[]): Partial<Record<keyof ParsedStudentRow, number>> | null {
-  const map: Partial<Record<keyof ParsedStudentRow, number>> = {};
+function detectColumns(headerRow: string[]): Partial<Record<Exclude<keyof ParsedStudentRow, "phone_bad">, number>> | null {
+  const map: Partial<Record<Exclude<keyof ParsedStudentRow, "phone_bad">, number>> = {};
   headerRow.forEach((cell, index) => {
     const key = normalize(cell);
-    (Object.keys(HEADER_ALIASES) as (keyof ParsedStudentRow)[]).forEach((field) => {
+    (Object.keys(HEADER_ALIASES) as Exclude<keyof ParsedStudentRow, "phone_bad">[]).forEach((field) => {
       if (map[field] === undefined && HEADER_ALIASES[field].includes(key)) {
         map[field] = index;
       }
@@ -105,7 +108,7 @@ export function parseStudentsCsv(text: string): CsvParseResult {
   const body = headerMap ? table.slice(1) : table;
 
   body.forEach((cells, index) => {
-    const pick = (field: keyof ParsedStudentRow, fallbackIndex: number): string | null => {
+    const pick = (field: Exclude<keyof ParsedStudentRow, "phone_bad">, fallbackIndex: number): string | null => {
       const index2 = headerMap ? headerMap[field] : fallbackIndex;
       if (index2 === undefined) return null;
       const value = (cells[index2] ?? "").trim();
@@ -118,12 +121,15 @@ export function parseStudentsCsv(text: string): CsvParseResult {
       return;
     }
     const code = pick("student_code", 1) ?? fullName.replace(/\s+/g, "-").slice(0, 24);
+    const rawPhone = pick("guardian_phone", 4);
+    const phone = normalizePhone(rawPhone);
     rows.push({
       full_name: fullName,
       student_code: code,
       class_name: pick("class_name", 2),
       guardian_name: pick("guardian_name", 3),
-      guardian_phone: pick("guardian_phone", 4),
+      guardian_phone: phone,
+      phone_bad: Boolean(rawPhone) && !phone,
       joined_on: parseJoinDate(pick("joined_on", 5)),
     });
   });

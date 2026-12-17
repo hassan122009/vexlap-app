@@ -125,6 +125,21 @@ export function waNumber(raw: string | null | undefined): string {
   return digits;
 }
 
+/**
+ * One phone, one shape: an Egyptian mobile stored as 01xxxxxxxxx. Accepts
+ * +20, 0020, a missing leading zero or spaces, and returns null for anything
+ * that is not a mobile, so a typo never becomes a broken WhatsApp link.
+ */
+export function normalizePhone(raw: string | null | undefined): string | null {
+  let digits = (raw ?? "").replace(/[^0-9]/g, "");
+  if (!digits) return null;
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("20")) digits = digits.slice(2);
+  digits = digits.replace(/^0+/, "");
+  if (digits.length === 10 && digits.startsWith("1")) return `0${digits}`;
+  return null;
+}
+
 /** "2026-12" -> "ديسمبر 2026", for month rows on the guardian screen. */
 export function monthName(period: string): string {
   const [year, month] = (period ?? "").split("-");
