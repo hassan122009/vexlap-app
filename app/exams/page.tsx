@@ -262,6 +262,22 @@ export default function ExamsPage() {
       </AppShell>
     );
   }
+  // Marks belong to the people who teach or run the school. Someone who only
+  // takes attendance must not read grades, even though they share a class.
+  const readsMarks =
+    school.role === "owner" ||
+    school.role === "admin" ||
+    school.role === "teacher" ||
+    Boolean(school.grants?.marks_write);
+  if (!school.loading && !readsMarks) {
+    return (
+      <AppShell schoolName={school.schoolName} role={school.role}>
+        <Notice tone="warn">
+          <span className="font-bold">مش عندك صلاحية الدرجات.</span> الحساب ده بيسجل الحضور بس، ومش مسموح له يشوف درجات الامتحانات. لو محتاجها، المالك أو الأدمن يقدر يفعّلها من شاشة الفريق.
+        </Notice>
+      </AppShell>
+    );
+  }
   if (school.problem) {
     return (
       <AppShell schoolName={school.schoolName} role={school.role}>

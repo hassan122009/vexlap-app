@@ -58,7 +58,7 @@ export default function AppShell({
     if (tab.href === "/finance") return may("finance") && canUse(school, "finance");
     if (tab.href === "/students") return may("students_read") && canUse(school, "students");
     if (tab.href === "/attendance") return may("attendance");
-    if (tab.href === "/exams") return may("marks_write") || may("attendance");
+    if (tab.href === "/exams") return may("marks_write");
     if (tab.href === "/groups" || tab.href === "/schedule") return may("classes_read");
     return true;
   }).map((tab) =>
