@@ -47,6 +47,11 @@ const INITIAL: SchoolContextState = {
  * Resolves the signed-in user and the school they belong to. Every screen that
  * needs a school uses this so the app has one answer to "who am I and where".
  */
+/** Supabase hands network failures back as an error message, not a throw. */
+function looksLikeNetwork(message: string): boolean {
+  return /fetch|network|failed to fetch|timed out|timeout|abort|load failed/i.test(message);
+}
+
 function problemFor(error: unknown): string {
   const name = (error as { name?: string })?.name ?? "";
   const message = (error as Error)?.message ?? "";
@@ -69,8 +74,14 @@ export function useSchool(): SchoolContextState {
         return;
       }
 
-      const { data: userData } = await supabase.auth.getUser();
+      const { data: userData, error: userError } = await supabase.auth.getUser();
       const user = userData?.user;
+      // A failed request is not a signed-out person: say the network failed
+      // instead of sending someone to a login screen that will also fail.
+      if (!user && userError && looksLikeNetwork(userError.message ?? "")) {
+        if (!cancelled) setState({ ...INITIAL, loading: false, problem: "network" });
+        return;
+      }
       const { data: adminFlag } = await supabase.rpc("is_platform_admin");
       const platformAdmin = adminFlag === true;
       if (!user) {
@@ -90,7 +101,7 @@ export function useSchool(): SchoolContextState {
           loading: false,
           userId: user.id,
           userEmail: user.email ?? null,
-          problem: error.message,
+          problem: looksLikeNetwork(error.message ?? "") ? "network" : error.message,
         });
         return;
       }
