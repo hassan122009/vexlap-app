@@ -10,6 +10,7 @@ import { termsFor } from "@/lib/org";
 import { canUse } from "@/lib/permissions";
 import ImpersonationPill from "./ImpersonationPill";
 import BrandMark from "./BrandMark";
+import { onSoundChange, playSound, setSoundEnabled, soundEnabled, unlockAudio } from "@/lib/sound";
 
 const TABS = [
   { href: "/dashboard", label: "الرئيسية", icon: "home" },
@@ -68,21 +69,59 @@ export default function AppShell({
       ? terms.screen
       : TITLES.find((entry) => pathname.startsWith(entry.match))?.title ?? "فيكس لاب");
   const [unread, setUnread] = useState(0);
+  const [sound, setSound] = useState(true);
+  const [stuck, setStuck] = useState(false);
   const [documentThemeIsDark, setDocumentThemeIsDark] = useState(false);
 
   useEffect(() => {
     setDocumentThemeIsDark(document.documentElement.getAttribute("data-theme") === "dark");
   }, [menuOpen]);
 
+  // Sound is on for the three tones that carry meaning, and the switch in the
+  // account sheet turns all of it off. Nothing plays before the first tap.
+  useEffect(() => {
+    setSound(soundEnabled());
+    return onSoundChange(() => setSound(soundEnabled()));
+  }, []);
+
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
+
+  // A boot that has not answered in fifteen seconds is a failure, not a wait.
+  useEffect(() => {
+    if (!school.loading) {
+      setStuck(false);
+      return;
+    }
+    const timer = setTimeout(() => setStuck(true), 15000);
+    return () => clearTimeout(timer);
+  }, [school.loading]);
+
   useEffect(() => {
     let cancelled = false;
     const supabase = getSupabase();
     if (!supabase) return;
-    supabase.rpc("notifications_inbox").then(({ data }) => {
-      if (cancelled) return;
-      const payload = data as { ok?: boolean; items?: { opened: boolean }[] } | null;
-      if (payload?.ok) setUnread((payload.items ?? []).filter((item) => !item.opened).length);
-    });
+    Promise.resolve(supabase.rpc("notifications_inbox"))
+      .then(({ data }) => {
+        if (cancelled) return;
+        const payload = data as { ok?: boolean; items?: { opened: boolean }[] } | null;
+        if (!payload?.ok) return;
+        const next = (payload.items ?? []).filter((item) => !item.opened).length;
+        setUnread((previous) => {
+          if (next > previous) playSound("notify");
+          return next;
+        });
+      })
+      .catch(() => {
+        // the bell is not worth an error state; the badge just stays as it was
+      });
     return () => {
       cancelled = true;
     };
@@ -218,6 +257,28 @@ export default function AppShell({
                   أولياء الأمور
                 </a>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !sound;
+                  setSoundEnabled(next);
+                  setSound(next);
+                  if (next) {
+                    unlockAudio();
+                    playSound("save");
+                  }
+                }}
+                className="mt-3 flex w-full items-center justify-between rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-fg"
+              >
+                <span>أصوات التطبيق</span>
+                <span
+                  className={`flex h-6 w-11 items-center rounded-full px-0.5 transition ${
+                    sound ? "justify-start bg-accent" : "justify-end bg-line"
+                  }`}
+                >
+                  <span className="h-5 w-5 rounded-full bg-white shadow" />
+                </span>
+              </button>
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
@@ -240,7 +301,28 @@ export default function AppShell({
         ) : null}
       </header>
 
-      <main className="rise mx-auto w-full max-w-3xl px-4 pb-32 pt-4">{children}</main>
+      <main className="rise mx-auto w-full max-w-3xl px-4 pb-32 pt-4">
+        {stuck && school.loading ? (
+          <div className="rounded-[22px] border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
+            <h2 className="text-[15px] font-extrabold text-fg">مش قادر أحمّل بياناتك</h2>
+            <p className="mt-1 text-[12px] leading-6 text-muted">
+              الصفحة واقفة على التحميل من غير ما الشبكة ترد. البيانات محفوظة، جرّب تاني.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setStuck(false);
+                school.retry();
+              }}
+              className="mt-3 inline-flex h-11 items-center rounded-xl bg-accent px-4 text-[13px] font-bold text-white"
+            >
+              جرّب تاني
+            </button>
+          </div>
+        ) : (
+          children
+        )}
+      </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 pb-3">
         <div className="mx-auto w-full max-w-3xl px-3">

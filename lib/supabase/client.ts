@@ -19,6 +19,25 @@ export const isSupabaseConfigured = Boolean(
 let cached: SupabaseClient | null = null;
 
 /**
+ * Every request gets a deadline. Without one a stalled connection leaves a
+ * screen on "جاري التحميل..." forever, which is exactly what a phone on a bad
+ * network does. Twelve seconds is longer than any call here needs.
+ */
+const REQUEST_TIMEOUT_MS = 12000;
+
+const fetchWithTimeout: typeof fetch = (input, init) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort(new DOMException("request timed out", "TimeoutError"));
+  }, REQUEST_TIMEOUT_MS);
+  const incoming = init?.signal;
+  const anyFn = (AbortSignal as unknown as { any?: (signals: AbortSignal[]) => AbortSignal }).any;
+  const signal =
+    incoming && anyFn ? anyFn([incoming, controller.signal]) : (incoming ?? controller.signal);
+  return fetch(input, { ...init, signal }).finally(() => clearTimeout(timer));
+};
+
+/**
  * Returns the browser Supabase client, or null when the project is not
  * configured yet. Nothing in the app throws when env vars are missing, so the
  * app builds and renders a setup notice instead.
@@ -28,6 +47,7 @@ export function getSupabase(): SupabaseClient | null {
   if (!cached) {
     cached = createClient(url as string, anonKey as string, {
       auth: { persistSession: true, autoRefreshToken: true },
+      global: { fetch: fetchWithTimeout },
     });
   }
   return cached;

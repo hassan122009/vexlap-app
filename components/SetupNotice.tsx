@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { Card, Notice } from "./ui";
 
-export default function SetupNotice({ problem }: { problem: string }) {
+export default function SetupNotice({
+  problem,
+  onRetry,
+}: {
+  problem: string;
+  onRetry?: () => void;
+}) {
   if (problem === "signed-out") {
     return (
       <Card>
@@ -90,10 +96,41 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ... or sb_publishable_...`}
     );
   }
 
+  if (problem === "timeout" || problem === "network") {
+    return (
+      <Card>
+        <h2 className="text-lg font-bold text-fg">
+          {problem === "timeout" ? "الشبكة واخدة وقت أطول من المعتاد" : "مش قادر أوصل للسيرفر"}
+        </h2>
+        <p className="mt-1 text-sm leading-6 text-muted">
+          {problem === "timeout"
+            ? "الطلب وقف من غير ما يرجع. البيانات محفوظة، جرّب تاني."
+            : "النتقطع أو السيرفر مش متاح دلوقتي. جرّب تاني بعد لحظة."}
+        </p>
+        <button
+          type="button"
+          onClick={() => onRetry?.()}
+          className="mt-4 inline-flex h-11 items-center rounded-xl bg-accent px-4 text-sm font-bold text-white"
+        >
+          جرّب تاني
+        </button>
+      </Card>
+    );
+  }
+
   return (
     <Notice tone="error">
       <p className="font-semibold">حصل خطأ في تحميل بيانات المؤسسة</p>
       <p className="mt-1 text-xs">{problem}</p>
+      {onRetry ? (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-3 inline-flex h-10 items-center rounded-xl border border-line bg-surface px-3 text-xs font-bold text-fg"
+        >
+          جرّب تاني
+        </button>
+      ) : null}
     </Notice>
   );
 }

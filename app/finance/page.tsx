@@ -572,7 +572,7 @@ export default function FinancePage() {
   if (school.problem) {
     return (
       <AppShell schoolName={school.schoolName} role={school.role}>
-        <SetupNotice problem={school.problem} />
+        <SetupNotice problem={school.problem} onRetry={school.retry} />
       </AppShell>
     );
   }

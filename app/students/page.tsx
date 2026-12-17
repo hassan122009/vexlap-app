@@ -586,7 +586,7 @@ export default function StudentsPage() {
   if (school.problem) {
     return (
       <AppShell>
-        <SetupNotice problem={school.problem} />
+        <SetupNotice problem={school.problem} onRetry={school.retry} />
       </AppShell>
     );
   }

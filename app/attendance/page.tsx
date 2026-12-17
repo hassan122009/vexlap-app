@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import DateField from "@/components/DateField";
 import CardScanner from "@/components/CardScanner";
+import { playSound } from "@/lib/sound";
 import SetupNotice from "@/components/SetupNotice";
 import {
   Card,
@@ -215,6 +216,7 @@ export default function AttendancePage() {
       const saved = await markBulk(supabase, sessionId, records);
       setDirty(false);
       setFlash(`اتحفظ حضور ${studentsCount(saved)}.`);
+      playSound("save");
       setError(null);
     } catch (err) {
       setError((err as Error).message);
@@ -257,6 +259,7 @@ export default function AttendancePage() {
     }
     setStatus(student.id, "present", "card");
     setFlash(`${student.full_name} حاضر بالكارت.`);
+    playSound("scan");
     if (sessionId) {
       markBulk(supabase, sessionId, [{ student_id: student.id, status: "present", method: "card" }]).catch(
         (err: Error) => setError(err.message),
@@ -294,7 +297,7 @@ export default function AttendancePage() {
   if (school.problem) {
     return (
       <AppShell>
-        <SetupNotice problem={school.problem} />
+        <SetupNotice problem={school.problem} onRetry={school.retry} />
       </AppShell>
     );
   }

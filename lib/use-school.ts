@@ -19,6 +19,8 @@ export interface SchoolContextState {
   /** what the signed-in role may actually do here, straight from the database */
   grants: Record<string, boolean>;
   switchOrg: (id: string) => void;
+  /** re-runs the boot fetch after a timeout or a network failure */
+  retry: () => void;
   permissions: { attendance?: boolean; students?: boolean; finance?: boolean };
   /** "not-configured" | "signed-out" | "no-school" | error message */
   problem: string | null;
@@ -36,6 +38,7 @@ const INITIAL: SchoolContextState = {
   platformAdmin: false,
   grants: {},
   switchOrg: () => {},
+  retry: () => {},
   permissions: { attendance: true, students: true, finance: false },
   problem: null,
 };
@@ -44,8 +47,17 @@ const INITIAL: SchoolContextState = {
  * Resolves the signed-in user and the school they belong to. Every screen that
  * needs a school uses this so the app has one answer to "who am I and where".
  */
+function problemFor(error: unknown): string {
+  const name = (error as { name?: string })?.name ?? "";
+  const message = (error as Error)?.message ?? "";
+  if (name === "AbortError" || name === "TimeoutError" || /abort|timed out|timeout/i.test(message))
+    return "timeout";
+  return "network";
+}
+
 export function useSchool(): SchoolContextState {
   const [state, setState] = useState<SchoolContextState>(INITIAL);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -154,14 +166,21 @@ export function useSchool(): SchoolContextState {
           (data as { permissions?: { attendance?: boolean; students?: boolean; finance?: boolean } }).permissions ??
           { attendance: true, students: true, finance: false },
         problem: null,
+        retry: () => {},
       });
     }
 
-    load();
+    // A rejected fetch used to leave loading:true for ever, which is the
+    // infinite "جاري التحميل..." on a phone. Every failure now ends in a state
+    // the screen can render, with a retry.
+    load().catch((error) => {
+      if (cancelled) return;
+      setState({ ...INITIAL, loading: false, problem: problemFor(error) });
+    });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
-  return state;
+  return { ...state, retry: () => setAttempt((n) => n + 1) };
 }

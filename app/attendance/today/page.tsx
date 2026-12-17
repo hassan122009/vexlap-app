@@ -44,7 +44,7 @@ export default function TodayPage() {
   if (school.problem) {
     return (
       <AppShell>
-        <SetupNotice problem={school.problem} />
+        <SetupNotice problem={school.problem} onRetry={school.retry} />
       </AppShell>
     );
   }
