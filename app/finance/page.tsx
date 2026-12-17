@@ -930,7 +930,7 @@ export default function FinancePage() {
       </div>
 
       {rowMenu ? (
-        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3" onClick={() => setRowMenu(null)}>
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 pb-24" onClick={() => setRowMenu(null)}>
           <div
             className="w-full rounded-2xl border border-line bg-surface p-3"
             onClick={(event) => event.stopPropagation()}
@@ -970,7 +970,7 @@ export default function FinancePage() {
       ) : null}
 
       {ledgerFor ? (
-        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 print:hidden">
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 pb-24 print:hidden">
           <div className="max-h-[80vh] w-full overflow-y-auto rounded-2xl border border-line bg-surface p-4">
             <div className="flex items-center justify-between">
               <div className="text-sm font-bold text-fg">كشف حساب {ledgerFor.student_name}</div>
@@ -1029,7 +1029,7 @@ export default function FinancePage() {
       ) : null}
 
       {historyFor ? (
-        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 print:hidden">
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 pb-24 print:hidden">
           <div className="w-full rounded-2xl border border-line bg-surface p-4">
             <div className="flex items-center justify-between">
               <div className="text-sm font-bold text-fg">دفعات {historyFor.student_name}</div>
@@ -1091,7 +1091,7 @@ export default function FinancePage() {
       ) : null}
 
       {paying ? (
-        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 print:hidden">
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 pb-24 print:hidden">
           <form onSubmit={recordPayment} className="w-full rounded-2xl border border-line bg-surface p-4">
             <div className="text-sm font-bold text-fg">سجّل دفعة — {paying.student_name}</div>
             <div className="mt-1 text-[11px] text-muted">
