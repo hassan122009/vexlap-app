@@ -99,6 +99,7 @@ export default function StudentsPage() {
   const [recovery, setRecovery] = useState<{ studentId: string; code: string } | null>(null);
   const [codesMenu, setCodesMenu] = useState<string | null>(null);
   const [moreMenu, setMoreMenu] = useState<string | null>(null);
+  const [drawn, setDrawn] = useState(100);
   const [report, setReport] = useState<{ studentId: string; url: string } | null>(null);
   const [detail, setDetail] = useState<{ student: Student } | null>(null);
   const [detailRows, setDetailRows] = useState<
@@ -149,6 +150,10 @@ export default function StudentsPage() {
       );
     });
   }, [students, classFilter, search]);
+
+  useEffect(() => {
+    setDrawn(100);
+  }, [classFilter, search]);
 
   const className = useCallback(
     (classId: string | null) => classes.find((row) => row.id === classId)?.name ?? "—",
@@ -680,7 +685,7 @@ export default function StudentsPage() {
           )
         ) : (
           <div className="space-y-2">
-            {visible.map((student) => {
+            {visible.slice(0, drawn).map((student) => {
               const editing = editingId === student.id;
               if (editing) {
                 return (
@@ -1140,6 +1145,11 @@ export default function StudentsPage() {
                 </div>
               );
             })}
+            {visible.length > drawn ? (
+              <button type="button" className={`${ghostButton} w-full`} onClick={() => setDrawn((value) => value + 100)}>
+                شوف {visible.length - drawn} كمان · من {visible.length} طالب
+              </button>
+            ) : null}
           </div>
         )}
       </div>
