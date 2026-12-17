@@ -54,7 +54,16 @@ export default function FinancePage() {
   >([]);
   const [ledgerFor, setLedgerFor] = useState<BalanceRow | null>(null);
   const [ledger, setLedger] = useState<
-    { key: string; kind: "charge" | "payment"; label: string; amount: number; date: string; running: number }[]
+    {
+      key: string;
+      kind: "charge" | "payment";
+      label: string;
+      amount: number;
+      date: string;
+      running: number;
+      voided?: boolean;
+      reason?: string | null;
+    }[]
   >([]);
   const [receipt, setReceipt] = useState<
     {
@@ -127,7 +136,8 @@ export default function FinancePage() {
         .from("payments")
         .select("amount")
         .eq("school_id", school.schoolId)
-        .eq("period", period),
+        .eq("period", period)
+        .is("cancelled_at", null),
       supabase
         .from("expenses")
         .select("amount, spent_at")
@@ -243,7 +253,7 @@ export default function FinancePage() {
         .order("created_at", { ascending: true }),
       supabase
         .from("payments")
-        .select("id, amount, method, receipt_no, paid_at")
+        .select("id, amount, method, receipt_no, paid_at, cancelled_at, cancel_reason")
         .in("enrolment_id", row.enrolment_ids.length > 0 ? row.enrolment_ids : [row.enrolment_id])
         .order("paid_at", { ascending: true }),
     ]);
@@ -258,7 +268,16 @@ export default function FinancePage() {
       exam: "امتحان",
       other: "أخرى",
     };
-    const rows: { key: string; kind: "charge" | "payment"; label: string; amount: number; date: string }[] = [];
+    const rows: {
+      key: string;
+      kind: "charge" | "payment";
+      label: string;
+      amount: number;
+      date: string;
+      /** a cancelled payment stays on the ledger as a struck-through line */
+      voided?: boolean;
+      reason?: string | null;
+    }[] = [];
     for (const item of (charges.data ?? []) as { id: string; kind: string; amount: number | string; period: string | null; note: string | null; created_at: string }[]) {
       const note = (item.note ?? "").trim();
       const base = note || CHARGES[item.kind] || item.kind;
@@ -270,20 +289,30 @@ export default function FinancePage() {
         date: item.created_at,
       });
     }
-    for (const item of (payments.data ?? []) as { id: string; amount: number | string; method: string; receipt_no: string | null; paid_at: string }[]) {
+    for (const item of (payments.data ?? []) as {
+      id: string;
+      amount: number | string;
+      method: string;
+      receipt_no: string | null;
+      paid_at: string;
+      cancelled_at: string | null;
+      cancel_reason: string | null;
+    }[]) {
       rows.push({
         key: `p-${item.id}`,
         kind: "payment",
         label: `دفعة · ${METHOD_LABELS[item.method] ?? item.method}${item.receipt_no ? ` · #${item.receipt_no}` : ""}`,
         amount: Number(item.amount ?? 0),
         date: item.paid_at,
+        voided: Boolean(item.cancelled_at),
+        reason: item.cancel_reason,
       });
     }
     rows.sort((a, b) => a.date.localeCompare(b.date));
     let running = 0;
     setLedger(
       rows.map((row) => {
-        running += row.kind === "charge" ? row.amount : -row.amount;
+        if (!row.voided) running += row.kind === "charge" ? row.amount : -row.amount;
         return { ...row, running };
       }),
     );
@@ -916,15 +945,30 @@ export default function FinancePage() {
                 {ledger.map((row) => (
                   <li
                     key={row.key}
-                    className="flex items-center justify-between rounded-xl border border-line/60 bg-surface-2 px-3 py-2.5"
+                    className={`flex items-center justify-between rounded-xl border px-3 py-2.5 ${
+                      row.voided ? "border-line/40 bg-ink" : "border-line/60 bg-surface-2"
+                    }`}
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-[12px] font-bold text-fg">{row.label}</div>
-                      <div className="text-[11px] text-muted">{formatArabicDate(row.date.slice(0, 10))}</div>
+                      <div
+                        className={`truncate text-[12px] font-bold ${
+                          row.voided ? "text-muted line-through" : "text-fg"
+                        }`}
+                      >
+                        {row.label}
+                      </div>
+                      <div className="text-[11px] text-muted">
+                        {formatArabicDate(row.date.slice(0, 10))}
+                        {row.voided ? ` · ملغية${row.reason ? `: ${row.reason}` : ""}` : ""}
+                      </div>
                     </div>
                     <div className="text-end">
                       {/* money never wears a minus sign: the word says which way it went */}
-                      <div className={`text-[12px] font-bold ${row.kind === "charge" ? "text-danger" : "text-success"}`}>
+                      <div
+                        className={`text-[12px] font-bold ${
+                          row.voided ? "text-muted line-through" : row.kind === "charge" ? "text-danger" : "text-success"
+                        }`}
+                      >
                         {egp(row.amount)} {row.kind === "charge" ? "عليه" : "دفع"}
                       </div>
                       <div className="text-[11px] text-muted">
