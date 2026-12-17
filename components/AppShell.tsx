@@ -134,7 +134,17 @@ export default function AppShell({
   }, [pathname]);
 
   const roleLabel =
-    role === "owner" ? "مالك" : role === "admin" ? "أدمن" : role === "teacher" ? "مدرس" : "";
+    role === "owner"
+      ? "مالك"
+      : role === "admin"
+        ? "أدمن"
+        : role === "teacher"
+          ? "مدرس"
+          : role === "assistant"
+            ? "مساعد"
+            : role === "supervisor"
+              ? "مشرف"
+              : "";
 
   async function signOut() {
     const supabase = getSupabase();
@@ -165,7 +175,7 @@ export default function AppShell({
           <div className="min-w-0 flex-1">
             <div className="truncate text-[15px] font-extrabold leading-tight text-fg">{schoolName ?? "فيكس لاب"}</div>
             <div className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-none text-muted">
-              <span className="truncate">{roleLabel || "فيكس لاب"}</span>
+              <span className="truncate">{roleLabel || (schoolName ?? "")}</span>
               {resolvedTitle ? <span className="truncate opacity-70">· {resolvedTitle}</span> : null}
             </div>
           </div>

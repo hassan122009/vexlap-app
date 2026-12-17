@@ -1,4 +1,4 @@
-export type Role = "owner" | "admin" | "teacher" | "guardian";
+export type Role = "owner" | "admin" | "assistant" | "supervisor" | "teacher" | "guardian";
 
 export type AttendanceStatus = "present" | "absent" | "late" | "excused";
 
