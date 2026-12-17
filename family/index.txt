@@ -1,0 +1,34 @@
+1:"$Sreact.fragment"
+2:"static/chunks/app/layout-395047dbfa563577.js"
+3:I[6083,["177","$2"],"default"]
+4:I[7121,[],""]
+5:I[4581,[],""]
+6:"static/chunks/500-4af1453abe7ff604.js"
+7:"static/chunks/app/page-0ca13950a1979e7f.js"
+8:I[8500,["500","$6","974","$7"],""]
+c:I[1304,[],"ClientPageRoot"]
+d:"static/chunks/44530001-771ea508f88add1e.js"
+e:"static/chunks/765-cb3ad77c3c0212d7.js"
+f:"static/chunks/310-86fad05c5187af88.js"
+10:"static/chunks/app/family/page-0394f265708c3515.js"
+11:I[8084,["730","$d","765","$e","310","$f","991","$10"],"default"]
+14:I[484,[],"OutletBoundary"]
+15:"$Sreact.suspense"
+17:"ViewportBoundary"
+18:I[484,[],"$17"]
+1a:"MetadataBoundary"
+1b:I[484,[],"$1a"]
+1d:I[7123,[],"default",1]
+:HL["/vexlap-app/_next/static/css/797aac3c1994bec5.css","style"]
+:HL["/vexlap-app/logo.png","image"]
+a:X
+b:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$Lc",null,{"Component":"$11","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@12","$@13"]}}],null,["$","$L14",null,{"children":["$","$15",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]]}],"p":false,"v":null}}]]
+9:[["children",{"s":"family","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$a"},"c":"$Qb"}]]
+0:{"P":null,"c":["","family",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/vexlap-app/_next/static/css/797aac3c1994bec5.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"ar","dir":"rtl","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{var t=localStorage.getItem(\"vexlap.theme\");if(t===\"dark\"){document.documentElement.setAttribute(\"data-theme\",\"dark\");}}catch(e){}})();"}}]}],["$","body",null,{"className":"min-h-screen antialiased","children":[["$","$L3",null,{}],["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center px-5 py-10 text-center","children":[["$","img",null,{"src":"/vexlap-app/logo.png","alt":"فيكس لاب","className":"mb-4 h-16 w-16 rounded-2xl"}],["$","h1",null,{"className":"text-xl font-extrabold text-fg","children":"الصفحة مش موجودة"}],["$","p",null,{"className":"mt-2 text-sm leading-6 text-muted","children":"اللينك اللي فتحته مش موجود أو اتشال. تقدر ترجع للوحة التحكم وتكمل من هناك."}],["$","$L8",null,{"href":"/dashboard","className":"mt-5 rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-white","children":"رجوع للوحة التحكم"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}]]}]]}],"p":false,"v":null},"c":"$Q9"},"h":{"r":["$","$1","h",{"children":[null,["$","$L18",null,{"children":"$L19"}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$15",null,{"name":"Next.Metadata","children":"$L1c"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1d",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"B1iPluQF6hzHfbUHPIPGz"}
+a:C
+12:{}
+13:"$b:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+19:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+1e:I[6869,[],"IconMark"]
+16:null
+1c:[["$","title","0",{"children":"فيكس لاب — الحضور والاشتراكات في ثواني"}],["$","meta","1",{"name":"description","content":"تسجيل حضور بالكارت أو يدوي، مجموعات وطلبة، واشتراكات وتقارير لولي الأمر. فيكس لاب."}],["$","link","2",{"rel":"manifest","href":"/vexlap-app/manifest.webmanifest","crossOrigin":"$undefined"}],["$","link","3",{"rel":"icon","href":"/vexlap-app/favicon.png"}],["$","link","4",{"rel":"apple-touch-icon","href":"/vexlap-app/apple-touch-icon.png"}],["$","$L1e","5",{}]]
