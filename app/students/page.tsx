@@ -1397,8 +1397,16 @@ export default function StudentsPage() {
               </span>
             ) : null}
           </p>
+          <button
+            type="button"
+            className={`${primaryButton} mt-3 w-full`}
+            disabled={busy || preview.every((row) => !row.ok)}
+            onClick={commitPreview}
+          >
+            أضف {preview.filter((row) => row.ok).length} طالب
+          </button>
           <ul className="mt-2 space-y-1">
-            {preview.map((row, index) => (
+            {preview.slice(0, 40).map((row, index) => (
               <li key={`${row.student_code}-${index}`} className="flex items-start justify-between gap-2 rounded-xl border border-line/60 px-2 py-1.5">
                 <div className="min-w-0">
                   <div className="truncate text-[11px] font-bold text-fg">{row.full_name}</div>
@@ -1416,14 +1424,11 @@ export default function StudentsPage() {
               </li>
             ))}
           </ul>
-          <button
-            type="button"
-            className={`${primaryButton} mt-3 w-full`}
-            disabled={busy || preview.every((row) => !row.ok)}
-            onClick={commitPreview}
-          >
-            أضف {preview.filter((row) => row.ok).length} طالب
-          </button>
+          {preview.length > 40 ? (
+            <p className="mt-2 text-[11px] text-muted">
+              شايف أول 40 صف من {preview.length}. الباقي بيتحفظ زي ما هو.
+            </p>
+          ) : null}
         </Card>
       ) : null}
     </AppShell>
