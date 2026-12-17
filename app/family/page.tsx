@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Card, Field, Notice, SkeletonList, Spinner, inputClass, primaryButton } from "@/components/ui";
 import BrandMark from "@/components/BrandMark";
+import PushSetup from "@/components/PushSetup";
 import { Icon } from "@/components/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { egp } from "@/lib/groups";
@@ -237,6 +238,7 @@ export default function FamilyPage() {
         </div>
       ) : null}
       <main className="mx-auto w-full max-w-md px-4 pb-28 pt-3">
+        {token ? <PushSetup token={token} studentName={data?.student ?? children[0]?.student_name ?? ""} /> : null}
         {children.length > 1 ? (
           <div className="mb-3 flex flex-wrap gap-2">
             {children.map((child) => (

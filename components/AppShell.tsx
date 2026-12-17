@@ -11,6 +11,7 @@ import { canUse } from "@/lib/permissions";
 import ImpersonationPill from "./ImpersonationPill";
 import BrandMark from "./BrandMark";
 import { onSoundChange, playSound, setSoundEnabled, soundEnabled, unlockAudio } from "@/lib/sound";
+import { showLocalNotification } from "@/lib/push";
 
 const TABS = [
   { href: "/dashboard", label: "الرئيسية", icon: "home" },
@@ -279,6 +280,33 @@ export default function AppShell({
                   <span className="h-5 w-5 rounded-full bg-white shadow" />
                 </span>
               </button>
+              <div className="mt-2 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    unlockAudio();
+                    playSound("scan");
+                    window.setTimeout(() => playSound("save"), 450);
+                  }}
+                  className="flex flex-1 items-center justify-center rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-fg"
+                >
+                  اختبار الصوت
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    unlockAudio();
+                    showLocalNotification("فيكس لاب", "ده اختبار إشعار: كده هيوصلك أول ما الكارت يتسجل.").then(
+                      (ok) => {
+                        if (!ok) alert("المتصفح رفض يعرض الإشعار. اسمح بالإشعارات للموقع وجرب تاني.");
+                      },
+                    );
+                  }}
+                  className="flex flex-1 items-center justify-center rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-fg"
+                >
+                  اختبار إشعار
+                </button>
+              </div>
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
