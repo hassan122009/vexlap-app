@@ -805,7 +805,7 @@ export default function FinancePage() {
           </span>
           <button
             type="button"
-            className={`rounded-lg border border-danger/40 px-2 py-1 text-[10px] font-bold text-danger ${chip === "due" ? "bg-danger/15" : ""}`}
+            className={`flex h-9 items-center rounded-xl border border-danger/40 px-3 text-[11px] font-bold text-danger ${chip === "due" ? "bg-danger/15" : ""}`}
             onClick={() => setChip(chip === "due" ? "all" : "due")}
           >
             {chip === "due" ? "اعرض الكل" : "اعرضهم"}
@@ -914,17 +914,20 @@ export default function FinancePage() {
             ) : (
               <ul className="mt-3 space-y-1.5">
                 {ledger.map((row) => (
-                  <li key={row.key} className="flex items-center justify-between rounded-lg border border-line/60 bg-surface-2 px-2 py-1.5">
+                  <li
+                    key={row.key}
+                    className="flex items-center justify-between rounded-xl border border-line/60 bg-surface-2 px-3 py-2.5"
+                  >
                     <div className="min-w-0">
-                      <div className="truncate text-[11px] font-bold text-fg">{row.label}</div>
-                      <div className="text-[10px] text-muted">{formatArabicDate(row.date.slice(0, 10))}</div>
+                      <div className="truncate text-[12px] font-bold text-fg">{row.label}</div>
+                      <div className="text-[11px] text-muted">{formatArabicDate(row.date.slice(0, 10))}</div>
                     </div>
                     <div className="text-end">
-                      <div className={`text-[11px] font-bold ${row.kind === "charge" ? "text-danger" : "text-success"}`}>
-                        {row.kind === "charge" ? "+" : "−"}
-                        {egp(row.amount)}
+                      {/* money never wears a minus sign: the word says which way it went */}
+                      <div className={`text-[12px] font-bold ${row.kind === "charge" ? "text-danger" : "text-success"}`}>
+                        {egp(row.amount)} {row.kind === "charge" ? "عليه" : "دفع"}
                       </div>
-                      <div className="text-[10px] text-muted">الرصيد {egp(row.running)}</div>
+                      <div className="text-[11px] text-muted">الرصيد {egp(row.running)}</div>
                     </div>
                   </li>
                 ))}
