@@ -67,7 +67,7 @@ export default function HomePage() {
 
       <section className="mt-10 space-y-4">
         {SHOTS.map((shot) => (
-          <figure key={shot.src} className="rounded-[24px] border border-line bg-surface p-3 shadow-[var(--shadow-card)]">
+          <figure key={shot.src} className="rounded-[24px] border border-line bg-surface-2 p-3 shadow-[var(--shadow-card)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`${base}${shot.src}`}
