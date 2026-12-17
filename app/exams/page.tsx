@@ -334,37 +334,40 @@ export default function ExamsPage() {
         ) : (
           <ul className="space-y-2">
             {exams.map((exam) => (
-              <li key={exam.id} className="flex items-center gap-2">
+              <li key={exam.id} className="rounded-2xl border border-line bg-surface px-3 py-3">
                 <button
                   type="button"
                   onClick={() => openMarks(exam)}
-                  className="min-w-0 flex-1 rounded-2xl border border-line bg-surface px-3 py-3 text-start"
+                  className="block w-full text-start"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-bold text-fg">{exam.title}</div>
-                      <div className="text-[11px] text-muted">
+                      <div className="text-[11px] leading-5 text-muted">
                         {exam.group_name} · {formatArabicDate(exam.exam_date)} · من {exam.max_score} ·{" "}
                         {exam.marks === 0 ? "مفيش درجات لسه" : `اتصحح ${studentsCount(exam.marks)}`}
                       </div>
                     </div>
-                    <div className="text-end">
-                      <div className="text-[11px] font-extrabold text-link">
-                        {exam.average === null ? "—" : `${Math.round(exam.average * 10) / 10} من ${exam.max_score}`}
+                    <div className="shrink-0 text-end">
+                      <div className="whitespace-nowrap text-[13px] font-extrabold text-fg">
+                        {exam.average === null ? "—" : Math.round(exam.average * 10) / 10}
+                        <span className="text-[10px] font-bold text-muted"> من {exam.max_score}</span>
                       </div>
                       <div className="text-[10px] text-muted">المتوسط</div>
                     </div>
                   </div>
                 </button>
                 {canManage(school) || (exam.created_by && exam.created_by === school.userId) ? (
-                  <button
-                    type="button"
-                    className="shrink-0 rounded-xl border border-danger/40 px-2 py-2 text-[10px] font-bold text-danger"
-                    disabled={busy}
-                    onClick={() => deleteExam(exam)}
-                  >
-                    حذف
-                  </button>
+                  <div className="mt-2 border-t border-line/60 pt-2">
+                    <button
+                      type="button"
+                      className="text-[10px] font-bold text-danger"
+                      disabled={busy}
+                      onClick={() => deleteExam(exam)}
+                    >
+                      حذف الامتحان
+                    </button>
+                  </div>
                 ) : null}
               </li>
             ))}
