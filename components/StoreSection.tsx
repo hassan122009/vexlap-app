@@ -76,7 +76,7 @@ export default function StoreSection({ schoolId }: { schoolId: string | null }) 
     <section className="mt-5">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-sm font-extrabold text-fg">المتجر</h2>
-        <span className="text-[10px] text-muted">خدمات وإضافات</span>
+        <span className="rounded-full border border-line/60 bg-surface-2 px-2 py-0.5 text-[11px] font-bold text-muted">خدمات وإضافات</span>
       </div>
       <ul className="grid grid-cols-1 gap-2">
         {items.map((item) => (
