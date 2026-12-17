@@ -73,7 +73,7 @@ export default function HomePage() {
               src={`${base}${shot.src}`}
               alt={shot.title}
               width={390}
-              height={844}
+              height={630}
               loading="lazy"
               className="block w-full"
             />
