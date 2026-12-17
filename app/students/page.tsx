@@ -813,7 +813,7 @@ export default function StudentsPage() {
                   </div>
                   {moreMenu === student.id ? createPortal(
                     <div
-                      className="fixed inset-0 z-40 flex items-end bg-black/60 p-3 pb-24"
+                      className="fixed inset-0 z-50 flex items-end bg-black/60 p-3 pb-24"
                       onClick={() => setMoreMenu(null)}
                     >
                       <div
