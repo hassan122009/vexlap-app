@@ -1,99 +1,117 @@
 import Link from "next/link";
 import BrandMark from "@/components/BrandMark";
 
-const FEATURES = [
+const SHOTS = [
   {
-    title: "حضور بالكارت",
-    body: "الطالب يمسح الكارت، والمدرس يشوفه حاضر على الشاشة في نفس اللحظة.",
+    src: "/shots/attendance.webp",
+    title: "الحضور في ثواني",
+    body: "امسح كارت الطالب أو دوس حاضر، والحضور بيتسجل على طول.",
   },
   {
-    title: "أو يدوي في ثانية",
-    body: "لمسة واحدة لكل طالب: حاضر، غايب، متأخر، بإذن. وحفظ كله مرة واحدة.",
+    src: "/shots/students.webp",
+    title: "الطلبة والفصول",
+    body: "كل طالب بكوده وولي أمره، وكل فصل لوحده.",
   },
   {
-    title: "طلبة وحضور",
-    body: "استيراد الطلبة من ملف CSV مرة واحدة، وتعديل أي بيانات بعد كده.",
+    src: "/shots/report.webp",
+    title: "تقرير لولي الأمر",
+    body: "الحضور والغياب في صفحة واحدة يفتحها ولي الأمر من اللينك.",
   },
   {
-    title: "حضور اليوم",
-    body: "كل حصة وحضورها النهاردة في جدول واحد، ومين لسه مااتسجلش.",
+    src: "/shots/money.webp",
+    title: "المستحقات والدفعات",
+    body: "مين دفع، ومين عليه، وكشف حساب لكل طالب.",
   },
 ];
 
+const STEPS = [
+  { title: "سجّل مؤسستك", body: "اسم المكان ورقم التواصل، وحسابك بيبقى المالك." },
+  { title: "ضيف فصولك وطلابك", body: "بإيدك أو بملف CSV فيه الأسماء والأكواد وأرقام أولياء الأمور." },
+  { title: "ابدأ التسجيل", body: "افتح الحصة، سجّل الحضور، والمستحقات بتتحسب لوحدها." },
+];
+
 export default function HomePage() {
+  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
   return (
-    <main className="mx-auto w-full max-w-5xl px-5 py-10">
+    <main className="mx-auto w-full max-w-5xl px-5 pb-14 pt-5">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <BrandMark size={36} />
+          <BrandMark size={40} />
           <span className="text-base font-extrabold text-fg">فيكس لاب</span>
         </div>
-        <nav className="flex items-center gap-2 text-sm">
-          <Link href="/login" className="rounded-xl px-3 py-2 font-semibold text-muted hover:bg-surface">
-            دخول
-          </Link>
-          <Link
-            href="/onboarding"
-            className="rounded-xl bg-accent px-4 py-2 font-semibold text-white hover:brightness-110"
-          >
-            سجّل مؤسستك
-          </Link>
-        </nav>
+        <Link href="/login" className="text-sm font-semibold text-muted hover:text-fg">
+          دخول
+        </Link>
       </header>
 
-      <section className="mt-14 max-w-2xl">
-        <p className="text-sm font-semibold text-link">إدارة الحضور والاشتراكات</p>
-        <h1 className="mt-3 text-4xl font-extrabold leading-tight text-fg">
-          دقايق من كل حصة بتتضيع في نداء الأسماء
+      <section className="mt-8">
+        <p className="t-eyebrow text-link">الحضور والاشتراكات في مكان واحد</p>
+        <h1 className="mt-2 text-[30px] font-extrabold leading-[1.25] text-fg">
+          سجّل الحضور في ثواني، واعرف مين عليه فلوس
         </h1>
-        <p className="mt-4 text-lg text-muted">
-          فيكس لاب بيسجل الحضور بالكارت أو بلمسة على الموبايل، وبيوصل الحضور والغياب لولي الأمر
-          في تقرير واحد. من غير دفاتر، ومن غير غلط في الكتابة.
+        <p className="mt-3 text-[15px] leading-7 text-muted">
+          للمدارس والسناتر والمدرسين الخصوصيين. الحضور بالكارت أو بلمسة، والمستحقات بتتحسب لوحدها،
+          وولي الأمر بياخد تقرير بحضور ابنه من غير ما تسأله.
         </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link
-            href="/onboarding"
-            className="rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white hover:brightness-110"
-          >
-            ابدأ دلوقتي
-          </Link>
-          <Link
-            href="/dashboard"
-            className="rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold text-fg hover:bg-surface-2"
-          >
-            دخول حسابك
-          </Link>
-        </div>
+        <Link
+          href="/dashboard"
+          className="mt-5 flex h-12 w-full items-center justify-center rounded-2xl bg-accent text-[15px] font-extrabold text-white shadow-[var(--shadow-card)] hover:brightness-110"
+        >
+          افتح فيكس لاب
+        </Link>
+        <p className="mt-3 text-center text-[12px] leading-6 text-muted">
+          بيفتح من المتصفح على الموبايل، وتقدر تضيفه على الشاشة الرئيسية زي أي تطبيق. مفيش متجر
+          ومفيش تحميل.
+        </p>
       </section>
 
-      <section className="mt-14 grid gap-4 sm:grid-cols-2">
-        {FEATURES.map((feature) => (
-          <div key={feature.title} className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-            <h2 className="font-bold text-fg">{feature.title}</h2>
-            <p className="mt-1 text-sm text-muted">{feature.body}</p>
-          </div>
+      <section className="mt-10 space-y-4">
+        {SHOTS.map((shot) => (
+          <figure key={shot.src} className="overflow-hidden rounded-[24px] border border-line bg-surface shadow-[var(--shadow-card)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`${base}${shot.src}`}
+              alt={shot.title}
+              width={390}
+              height={844}
+              loading="lazy"
+              className="block w-full"
+            />
+            <figcaption className="border-t border-line px-4 py-3">
+              <div className="text-sm font-extrabold text-fg">{shot.title}</div>
+              <p className="mt-0.5 text-[12px] leading-6 text-muted">{shot.body}</p>
+            </figcaption>
+          </figure>
         ))}
       </section>
 
-      <section className="mt-14 rounded-2xl border border-line bg-surface p-6 shadow-sm">
-        <h2 className="font-bold text-fg">إزاي بيشتغل</h2>
-        <ol className="mt-3 grid gap-3 text-sm text-muted sm:grid-cols-3">
-          <li className="rounded-xl bg-surface-2 p-4">
-            <span className="font-bold text-fg">1. سجّل مؤسستك</span>
-            <p className="mt-1">اسم المؤسسة ورقم التواصل، وحسابك بيبقى المالك.</p>
-          </li>
-          <li className="rounded-xl bg-surface-2 p-4">
-            <span className="font-bold text-fg">2. أضف حصصك والطلبة</span>
-            <p className="mt-1">يدوي أو باستيراد ملف CSV فيه الأسماء والأكواد وأرقام أولياء الأمور.</p>
-          </li>
-          <li className="rounded-xl bg-surface-2 p-4">
-            <span className="font-bold text-fg">3. سجّل الحضور</span>
-            <p className="mt-1">افتح الحصة، امسح الكروت أو سجّل يدوي، والحضور بيتحفظ في ثواني.</p>
-          </li>
+      <section className="mt-10">
+        <h2 className="text-base font-extrabold text-fg">إزاي بيشتغل</h2>
+        <ol className="mt-3 space-y-2">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="rounded-2xl border border-line bg-surface px-4 py-3">
+              <div className="flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent/12 text-[11px] font-extrabold text-link">
+                  {index + 1}
+                </span>
+                <span className="text-sm font-bold text-fg">{step.title}</span>
+              </div>
+              <p className="mt-1 text-[12px] leading-6 text-muted">{step.body}</p>
+            </li>
+          ))}
         </ol>
       </section>
 
-      <footer className="mt-14 border-t border-line pt-6 text-xs text-muted">
+      <section className="mt-10 rounded-2xl border border-line bg-surface p-4">
+        <h2 className="text-sm font-extrabold text-fg">لمين؟</h2>
+        <ul className="mt-2 grid gap-1.5 text-[13px] leading-6 text-muted">
+          <li>مدرسة أو سنتر بيشتغل على أكتر من فصل ومدرس.</li>
+          <li>مدرس خصوصي عايز يعرف مين حاضر ومين عليه.</li>
+          <li>مركز بيدير مجموعات صغيرة وبيحتاج تقرير لكل ولي أمر.</li>
+        </ul>
+      </section>
+
+      <footer className="mt-10 border-t border-line pt-4 text-center text-[11px] leading-6 text-muted">
         فيكس لاب — VexLap. الحضور والاشتراكات في مكان واحد.
       </footer>
     </main>
