@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandMark from "@/components/BrandMark";
 
 const FEATURES = [
   {
@@ -24,9 +25,7 @@ export default function HomePage() {
     <main className="mx-auto w-full max-w-5xl px-5 py-10">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-sm font-black text-white">
-            V
-          </span>
+          <BrandMark size={36} />
           <span className="text-base font-extrabold text-fg">فيكس لاب</span>
         </div>
         <nav className="flex items-center gap-2 text-sm">

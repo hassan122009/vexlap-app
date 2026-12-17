@@ -64,6 +64,11 @@ export default function AppShell({
   }).map((tab) =>
     tab.href === "/groups" ? { ...tab, label: terms.screen } : tab,
   );
+  // While the school is still loading every gated tab filters out, which made
+  // the bar look broken. Draw all of them, inert, until the role arrives.
+  const barTabs = school.loading
+    ? TABS.map((tab) => (tab.href === "/groups" ? { ...tab, label: terms.screen } : tab))
+    : tabs;
   const resolvedTitle =
     title ??
     (pathname.startsWith("/groups") || pathname.startsWith("/classes")
@@ -355,14 +360,20 @@ export default function AppShell({
       <nav className="fixed inset-x-0 bottom-0 z-30 pb-3">
         <div className="mx-auto w-full max-w-3xl px-3">
           <div className="flex items-stretch justify-between gap-1 rounded-[24px] border border-line/60 bg-surface/95 px-2 py-2 shadow-[0_-10px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur">
-            {tabs.map((tab) => {
+            {barTabs.map((tab) => {
               const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
               return (
                 <Link
                   key={tab.href}
                   href={tab.href}
+                  aria-disabled={school.loading || undefined}
+                  tabIndex={school.loading ? -1 : undefined}
                   className={`flex flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-bold transition ${
-                    active ? "bg-accent/15 text-link" : "text-muted"
+                    school.loading
+                      ? "pointer-events-none text-muted/50"
+                      : active
+                        ? "bg-accent/15 text-link"
+                        : "text-muted"
                   }`}
                 >
                   <Icon name={tab.icon} className="h-5 w-5" strokeWidth={active ? 2 : 1.7} />

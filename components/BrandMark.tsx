@@ -12,6 +12,9 @@ export default function BrandMark({
   className?: string;
 }) {
   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  // Small, preloaded files: the full-size artwork is a megabyte, and at header
+  // size it left the tile blank while it downloaded.
+  const file = size >= 64 ? "/logo-256.png" : "/logo-128.png";
   return (
     <span
       className={`inline-flex shrink-0 items-center justify-center overflow-hidden bg-white ring-1 ring-black/[0.06] ${className}`}
@@ -19,7 +22,9 @@ export default function BrandMark({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`${base}/logo-full.png`}
+        src={`${base}${file}`}
+        width={size}
+        height={size}
         alt="فيكس لاب"
         style={{ width: "82%", height: "82%", objectFit: "contain" }}
       />
