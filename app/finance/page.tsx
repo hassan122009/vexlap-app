@@ -791,7 +791,9 @@ export default function FinancePage() {
         </div>
       </div>
 
-      <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      {/* one control, four equal segments: a row of loose pills reads as four
+          separate filters and leaves a ragged edge on a phone */}
+      <div className="mt-4 flex rounded-[18px] border border-line bg-surface-2 p-1">
         {(
           [
             ["all", "الكل"],
@@ -804,8 +806,8 @@ export default function FinancePage() {
             key={key}
             type="button"
             onClick={() => setChip(key)}
-            className={`shrink-0 rounded-2xl border px-3 py-2 text-xs font-bold transition ${
-              chip === key ? "border-accent/40 bg-accent/15 text-link" : "border-line bg-surface text-muted"
+            className={`h-9 flex-1 rounded-[14px] px-1 text-[11px] font-bold transition ${
+              chip === key ? "bg-surface text-fg shadow-[var(--shadow-card)]" : "text-muted"
             }`}
           >
             {label}
