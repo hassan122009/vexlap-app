@@ -833,6 +833,7 @@ export default function FinancePage() {
         <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-danger/40 bg-danger/10 px-3 py-2">
           <span className="text-[11px] font-bold text-danger">
             {owing.count} طلبة عليهم متأخرات بإجمالي {egp(owing.total)}
+            {totals.credit > 0 ? ` · رصيد دائن ${egp(totals.credit)} · الصافي ${egp(Math.abs(totals.due - totals.credit))}` : ""}
           </span>
           <button
             type="button"
