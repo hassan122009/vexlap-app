@@ -144,10 +144,10 @@ export default function FinancePage() {
         .eq("period", period),
       supabase
         .from("payments")
-        .select("amount")
+        .select("amount, period, paid_at")
         .eq("school_id", school.schoolId)
-        .eq("period", period)
-        .is("cancelled_at", null),
+        .is("cancelled_at", null)
+        .or(`period.eq.${period},and(period.is.null,paid_at.gte.${monthStart},paid_at.lt.${monthEnd})`),
       supabase
         .from("expenses")
         .select("amount, spent_at")
@@ -698,7 +698,7 @@ export default function FinancePage() {
         </div>
         {totals.credit > 0 ? (
           <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2 py-1 text-[11px] font-bold text-success">
-            رصيد دائن عند الطلبة {egp(totals.credit)}
+            رصيد دائن عند الطلبة {egp(totals.credit)} · مدفوع زيادة، بيتخصم من المستحقات الجاية
           </div>
         ) : null}
         <div className="mt-3 rounded-xl bg-surface-2 px-3 py-2">
@@ -772,17 +772,20 @@ export default function FinancePage() {
         ) : null}
         <div className="mt-4 grid grid-cols-3 divide-x divide-line/60 text-center">
           <div>
-            <div className="text-sm font-extrabold text-danger">{egp(totals.due)}</div>
-            <div className="text-[10px] text-muted">الباقي للتحصيل</div>
-          </div>
-          <div>
             <div className="text-sm font-extrabold text-fg">{egp(totals.charged)}</div>
-            <div className="text-[10px] text-muted">إجمالي المطلوب</div>
+            <div className="text-[10px] text-muted">المطلوب</div>
           </div>
           <div>
-            <div className="text-sm font-extrabold text-warn">{egp(expenses)}</div>
-            <div className="text-[10px] text-muted">{`مصاريف ${t.orgDef}`}</div>
+            <div className="text-sm font-extrabold text-success">{egp(totals.paid)}</div>
+            <div className="text-[10px] text-muted">اتحصل</div>
           </div>
+          <div>
+            <div className="text-sm font-extrabold text-danger">{egp(Math.max(0, totals.charged - totals.paid))}</div>
+            <div className="text-[10px] text-muted">الباقي</div>
+          </div>
+        </div>
+        <div className="mt-2 text-center text-[10px] text-muted">
+          المطلوب ناقص اللي اتحصل. مصاريف {t.orgDef} {egp(expenses)}، والصافي بعدها {egp(Math.abs(totals.due - totals.credit - expenses))}.
         </div>
       </div>
 
