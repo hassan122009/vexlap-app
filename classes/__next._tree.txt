@@ -1,0 +1,5 @@
+:HL["/vexlap-app/_next/static/css/12d23b257e72ccab.css","style"]
+:HL["/vexlap-app/logo.png","image"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"classes","h":96,"c":"$Q2"}]]
+0:{"b":"CplMaFLVDim61gkzgFE-B","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
