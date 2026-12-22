@@ -63,6 +63,18 @@ export default function HomePage() {
           بيفتح من المتصفح على الموبايل، وتقدر تضيفه على الشاشة الرئيسية زي أي تطبيق. مفيش متجر
           ومفيش تحميل.
         </p>
+
+        <div className="mt-5 rounded-2xl border border-line bg-surface px-4 py-3 text-center">
+          <p className="text-[12px] leading-6 text-muted">عندك سؤال قبل ما تبدأ؟</p>
+          <a
+            href="https://m.me/1529770743550465"
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-link hover:underline"
+          >
+            كلّمنا على ماسنجر
+          </a>
+        </div>
       </section>
 
       <section className="mt-10 space-y-4">
